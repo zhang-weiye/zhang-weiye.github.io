@@ -1,0 +1,19 @@
+---
+import BlogEntry from '../../components/BlogEntry.astro';
+import HeroFrame from '../../components/HeroFrame.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { listBlog } from '../../lib/content';
+
+/** 博客入口与详情路由共用发布列表，条目组件只处理单篇文章的展示。 */
+const articles = await listBlog();
+---
+
+<SiteLayout title="Blog" world="magic">
+  <HeroFrame title="Blog" world="magic">
+    {articles.length ? (
+      <ul class="blog-list">
+        {articles.map((entry) => <BlogEntry entry={entry} />)}
+      </ul>
+    ) : <p class="entry-copy">Notes and essays will appear here.</p>}
+  </HeroFrame>
+</SiteLayout>

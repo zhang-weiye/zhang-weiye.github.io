@@ -1,0 +1,190 @@
+/* Markdown 正文、首页介绍与补充小节。宽表格和代码块只在所在内容列内滚动。 */
+.stage-hero--with-sections .hero-content {
+  min-height: var(--hero-height);
+}
+
+.intro-copy > :first-child,
+.reading-prose > :first-child {
+  margin-block-start: 0;
+}
+
+.intro-copy > :last-child,
+.reading-prose > :last-child {
+  margin-block-end: 0;
+}
+
+.intro-copy p {
+  margin-block: 0 0.82em;
+}
+
+.entry-links,
+.reading-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reading-page {
+  padding: clamp(50px, 9vh, 96px) max(22px, env(safe-area-inset-right)) 96px max(22px, env(safe-area-inset-left));
+  scroll-margin-top: var(--header-height);
+}
+
+.reading-column,
+.about-sections {
+  width: min(100%, 46rem);
+}
+
+.reading-column {
+  margin-inline: auto;
+}
+
+.about-sections {
+  position: relative;
+  z-index: 4;
+  box-sizing: border-box;
+  width: min(var(--copy-width), 46rem);
+  margin-inline-start: var(--copy-start);
+  padding-block: 0 84px;
+}
+
+.about-section {
+  overflow-wrap: anywhere;
+  margin-block-end: clamp(32px, 6vw, 60px);
+}
+
+@media (max-width: 700px) {
+  .stage-hero--with-sections .hero-content {
+    min-height: var(--mobile-scene-end);
+  }
+
+  .stage-hero .about-sections {
+    width: auto;
+    margin-inline-start: 0;
+    padding-block: 8px 54px;
+  }
+}
+
+.reading-back {
+  display: inline-block;
+  margin: 0 0 24px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.22em;
+}
+
+.reading-header {
+  margin-block-end: 29px;
+}
+
+.reading-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 5.25vw, 4.55rem);
+  font-weight: var(--title-weight);
+  line-height: 1.08;
+  letter-spacing: var(--title-tracking);
+  overflow-wrap: anywhere;
+}
+
+.reading-meta {
+  overflow-wrap: anywhere;
+  margin: 14px 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reading-prose {
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 2.1vw, 1.1875rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.about-section .reading-prose {
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+}
+
+.reading-prose :is(h2, h3, h4) {
+  margin: 1.9em 0 0.55em;
+  line-height: 1.28;
+}
+
+.reading-prose h2 {
+  font-size: 1.4em;
+  font-weight: 600;
+}
+
+.reading-prose h3 {
+  font-size: 1.2em;
+}
+
+.reading-prose :is(p, ul, ol, figure, pre, table, blockquote) {
+  margin-block: 0 1.2em;
+}
+
+.reading-prose :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+
+.reading-prose a,
+.intro-copy a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+.reading-prose img,
+.intro-copy img {
+  max-width: 100%;
+  height: auto;
+}
+
+.reading-prose figcaption {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+}
+
+.reading-prose blockquote {
+  padding-inline-start: 18px;
+  margin-inline: 0;
+  border-inline-start: 2px solid var(--accent);
+  color: var(--ink-secondary);
+}
+
+.reading-prose blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+.reading-prose code {
+  font-family: inherit;
+  font-size: 0.9em;
+}
+
+:is(.intro-copy, .reading-prose) :is(pre, table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.reading-prose pre {
+  padding: 16px;
+  border-radius: 4px;
+  font-size: 0.83em;
+}
+
+.reading-prose td,
+.reading-prose th {
+  padding: 0.4em 0.65em;
+  border-bottom: 1px solid rgb(229 221 204 / .18);
+  text-align: start;
+}
+
+.assembly-page :is(.reading-back, .intro-copy a, .reading-prose a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}

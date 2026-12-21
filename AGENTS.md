@@ -1,0 +1,36 @@
+# 接手指南
+
+本文件适用于整个仓库。网站由 Astro 静态生成，公开主页为 [zhang-weiye.github.io](https://zhang-weiye.github.io/)。日常写作、页面结构、美术与发布分层维护。推送到 `main` 会触发公开部署。
+
+## 阅读顺序
+
+1. 先读本文件和 [README.md](README.md)，了解目前面向作者的操作和公开范围。检查 `git status --short`，保留作者已有的改动。
+2. 读 [docs/architecture.md](docs/architecture.md) 的目录与依赖表，确定要改的最小层。根据下表选读相关指南和源码，按从左到右的顺序。
+3. 查看同类组件、模板或测试，再修改。若变更作者操作或目录约定，同步更新文档、模板与相应检查。
+4. 按下方验收方法核对。交接时写清已改内容、实测结果、尚未验证的环境以及有没有发布。
+
+| 任务 | 优先阅读 |
+| --- | --- |
+| 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
+| 新字段、分类、分页、排序 | `src/content.config.ts` → `src/lib/content.ts` → `src/pages/` 的列表与详情 → 对应组件 → `tests/publishing.test.mjs` |
+| 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
+| 新页面或首页新模块 | `src/lib/site.ts` → `src/layouts/` → 目标路由 → `src/components/` → 对应样式 |
+| 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
+| 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `HeroFrame.astro` → `world-navigation.ts` → `world-motion.ts` → `world-transition.css` |
+| 修改构建或发布 | [部署与回退](docs/deployment.md) → `package.json` → `astro.config.mjs` → `scripts/verify-build.mjs` → `.github/workflows/pages.yml` |
+
+## 修改边界
+
+- 一般内容变更只动对应的 `content/` 条目。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
+- 字段定义放在内容配置中，过滤与排序集中在查询层。列表、详情和下载都使用同一组已发布条目。不要为了填满空页面而提交示例文章。正文配图使用 `figures/`，下载使用 `files/`。
+- 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
+- 三页导航顺序、主画裁切和主题字体是现有设计约定。首页与详情页通过普通网址互通。保留键盘焦点、减少动效、无脚本导航、后退恢复和响应式阅读。
+- 三个入口只有一个常驻的 `.hero-artboard`，内部使用同一个 `.hero-rotor` 和 `.hero-art`。替换 `.hero-scene` 时不得复制或搬移主画。对齐依据是实际彩绘主环。任何新动画均要检查重影、归位跳动和文字遮挡。
+- `dist/`、`.astro/`、`node_modules/` 是生成物。不要手改或纳入版本库。依赖变更同步更新锁文件。不要上传私钥、访问令牌、私密草稿、缓存、截图或测试数据。
+- 发布需要作者明确授权。已有的发布授权只针对当次任务。不要强制推送或覆盖他人的新提交。
+
+## 验收
+
+使用 `.node-version` 指定的 Node 版本。首次或锁文件变化后执行 `npm ci`，然后执行 `npm run verify`。构建使用临时测试内容验证有条目时的行为，正式站点允许空列表。修改正文后确认新内容确实在预期页面出现，且没有误发草稿。
+
+改动视觉或交互时，再打开 `npm run preview` 显示的地址。至少检查 1440 × 900 和 390 × 844、三个入口的六个切换方向、连续改选、键盘焦点和减少动效。详情页要能直接进入和刷新。涉及路径时用 `SITE_BASE=/preview npm run build` 复测，并恢复普通构建。具体故障定位见 [部署指南](docs/deployment.md)。

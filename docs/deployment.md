@@ -1,0 +1,44 @@
+# 开发、发布与回退
+
+生产地址是 [zhang-weiye.github.io](https://zhang-weiye.github.io/)。当前仓库的 `main` 保存源码。你只需要提交内容，发布流程会生成静态网站。
+
+## 本地检查
+
+1. 安装 Node.js 24，进入仓库根目录，执行 `npm ci`。
+2. `npm run dev` 启动本机预览。编辑 Markdown 后可直接查看变化。默认只监听本机。
+3. `npm run verify` 依次运行类型检查、自动化测试和正式构建。项目还未添加研究、博客或首页小节时，Astro 可能提示集合为空，这是允许的初始状态。
+4. `npm run preview` 查看正式构建。对照新内容检查标题、排序、正文图片、文件下载和返回链接。独立打开并刷新详情地址。
+5. 若部署在子路径，在 macOS 或 Linux 使用 `SITE_BASE=/preview npm run build` 检查。生产主页位于根路径，不设该变量。完成后重新执行 `npm run build` 恢复根路径版本。
+
+`npm test` 在临时目录创建文章、项目与小节，覆盖草稿过滤、中文标题、本地图片、下载附件、重命名、同名保护与路径限制。测试不会把示例发布到正式站。运行 `npm run build` 后，`postbuild` 自动附带字体许可，并检查入口和本地链接。遇到错误先处理日志中最早的具体文件与行号。
+
+## 发布
+
+[Pages 工作流](../.github/workflows/pages.yml) 在拉取请求中只做检查，推送至 `main` 或在主分支手动运行时才会发布。构建成功后只上传 `dist/`。源码中的草稿、开发脚本与测试文件仍然在公开 Git 仓库里，敏感资料不要提交。
+
+- 在 GitHub 网页编辑时，提交后到 [Actions](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml) 检查 `build` 和 `deploy`。两者均成功后刷新主页。
+- 本地写作时先执行 `git status` 和 `git diff`，只暂存准备公开的文件。下面示例假设当前在 `main`，文章目录是 `first-note`。
+
+```sh
+git add -- content/blog/first-note
+git diff --cached --stat
+git commit -m "Publish first note"
+git push origin main
+```
+
+- 若下载了 ZIP，里面没有 Git 历史。长期本地维护可用 `git clone https://github.com/zhang-weiye/zhang-weiye.github.io.git` 获取已连接远端的工作副本。不要把 ZIP 的最外层目录再嵌套进仓库。
+- 在新仓库重用时，需要在 **Settings → Pages → Build and deployment** 将来源设为 **GitHub Actions**，并检查工作流的分支、站点前缀和文档中的仓库地址。参见 [GitHub Pages 自定义工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
+
+## 故障与回退
+
+| 现象 | 先检查 |
+| --- | --- |
+| 构建失败 | 日志中的 YAML 格式、日期、必填字段、文件名大小写和缺失的图片或文档 |
+| 文章未显示 | 是否已合并至主分支，是否误留 `draft: true`，目录下是否是 `index.md` |
+| 本地正常，线上资源缺失 | 发布的是 `dist/`，站内 URL 是否使用部署前缀，文件名大小写是否完全相同 |
+| 发布失败 | [工作流记录](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)、Pages 来源、`github-pages` 环境授权和部署分支。修正后重新运行 |
+| 切换后出现重影 | 检查画板节点是否被重复插入、主画是否被其他动画叠加、最后一帧是否与静止样式相符 |
+
+**日常回退**。只需撤下某篇时改回草稿。要撤销一次错误提交，可在干净工作区用 `git revert <提交号>` 创建反向提交，检查后推送。不要重写远端历史。
+
+**退回迁移前的旧站**。旧源码保留在 [archive/al-folio-source-5d87688](https://github.com/zhang-weiye/zhang-weiye.github.io/tree/archive/al-folio-source-5d87688)，旧发布内容保留在 [archive/al-folio-pages-dd6ff15](https://github.com/zhang-weiye/zhang-weiye.github.io/tree/archive/al-folio-pages-dd6ff15)。原 `gh-pages` 分支保留作为快速回退。确需回退时先暂停新版 Pages 工作流，确认该分支指向旧发布版本，再在 Pages 设置选择从 `gh-pages` 的根目录发布。恢复新版时将来源改回 GitHub Actions，启用工作流并在 `main` 上手动运行。

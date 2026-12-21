@@ -1,0 +1,106 @@
+/* 自托管字体、基础色和几何参数。艺术层与正文通过同一组变量避开右侧彩绘主环。 */
+@font-face {
+  font-family: "Philosopher";
+  src: url("../assets/fonts/philosopher-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tomorrow";
+  src: url("../assets/fonts/tomorrow-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tomorrow";
+  src: url("../assets/fonts/tomorrow-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Marcellus";
+  src: url("../assets/fonts/marcellus-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.assembly-page {
+  --page-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ink: #E5DDCC;
+  --ink-secondary: #BBB3A5;
+  --header-height: 80px;
+  --viewport-block: 100vh;
+  --hero-height: calc(var(--viewport-block) - var(--header-height));
+  --art-center: 98%;
+  --art-painted-radius: calc(var(--hero-height) * 0.45);
+  --art-left-edge: calc(var(--art-center) - var(--art-painted-radius));
+  --art-image-width: calc(var(--hero-height) * 1.163076923);
+  --ornament-width: 64px;
+  --copy-start: 96px;
+  --copy-end: 24px;
+  --art-gap: 24px;
+  --copy-minimum: 11rem;
+  --copy-width: min(
+    840px,
+    calc(100% - var(--copy-start) - var(--copy-end)),
+    max(var(--copy-minimum), calc(var(--art-left-edge) - var(--copy-start) - var(--art-gap)))
+  );
+
+  min-height: var(--viewport-block);
+  margin: 0;
+  background: var(--base);
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: var(--page-font);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+@supports (height: 100svh) {
+  .assembly-page {
+    --viewport-block: 100svh;
+  }
+}
+
+.assembly-page[data-world="nature"] {
+  --base: #0B1A13;
+  --accent: #A4B991;
+  --texture-scale: 0.935;
+  --texture-shift-x: 2.8%;
+  --page-font: Philosopher, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --title-size: clamp(3rem, 5.8vw, 5.375rem);
+  --title-weight: 400;
+  --title-tracking: -0.032em;
+}
+
+.assembly-page[data-world="technology"] {
+  --base: #0B1926;
+  --accent: #A3C1D3;
+  --page-font: Tomorrow, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --title-size: clamp(2.85rem, 5.42vw, 5rem);
+  --title-weight: 500;
+  --title-tracking: -0.048em;
+}
+
+.assembly-page[data-world="magic"] {
+  --base: #211216;
+  --accent: #CAA0AA;
+  --texture-scale: 0.89;
+  --texture-shift-x: 2.3%;
+  --page-font: Marcellus, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --title-size: clamp(2.8rem, 5.7vw, 5.125rem);
+  --title-weight: 400;
+  --title-tracking: 0.008em;
+}
+
+.assembly-page[data-typography="article"] {
+  --title-weight: 600;
+  --title-tracking: -0.025em;
+}

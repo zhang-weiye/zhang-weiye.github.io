@@ -1,0 +1,34 @@
+---
+import { render } from 'astro:content';
+import type { InferGetStaticPropsType } from 'astro';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { formatDate, listBlog } from '../../lib/content';
+import { sitePath } from '../../lib/paths';
+
+/** 为每篇已发布的文章生成固定路径，目录 ID 与列表中的详情链接保持一致。 */
+export async function getStaticPaths() {
+  return (await listBlog()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry } = Astro.props;
+const { title, description, date, tags } = entry.data;
+const { Content } = await render(entry);
+---
+
+<ReadingLayout
+  title={title}
+  description={description}
+  world="magic"
+  backHref={sitePath('blog/')}
+  backLabel="Back to Blog"
+>
+  <Fragment slot="meta">
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    {tags.length > 0 && <span> · {tags.join(' / ')}</span>}
+  </Fragment>
+  <Content />
+</ReadingLayout>

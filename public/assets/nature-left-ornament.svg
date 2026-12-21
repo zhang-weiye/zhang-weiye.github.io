@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="480" viewBox="0 0 64 480" aria-hidden="true" focusable="false" opacity="0.74">
+  <defs>
+    <linearGradient id="nature-rail-stem" x1="0" y1="22" x2="0" y2="458" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#88A678" stop-opacity="0"/>
+      <stop offset="0.13" stop-color="#88A678" stop-opacity="0.66"/>
+      <stop offset="0.37" stop-color="#92AA7A" stop-opacity="0.8"/>
+      <stop offset="0.63" stop-color="#88A678" stop-opacity="0.75"/>
+      <stop offset="0.88" stop-color="#7A996C" stop-opacity="0.57"/>
+      <stop offset="1" stop-color="#7A996C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M35 456 C29 434 26 409 28 386 C29 367 32 351 32 327 C31 304 36 284 36 260 C36 234 29 224 28 203 C26 178 29 156 33 139 C37 123 37 106 34 90 C31 72 27 51 31 24"
+    fill="none" stroke="url(#nature-rail-stem)" stroke-width="1.15" stroke-linecap="round"/>
+
+  <g fill="#88A678" fill-opacity="0.09" stroke="#88A678" stroke-width="0.94" stroke-linecap="round" stroke-linejoin="round">
+    <g opacity="0.7">
+      <path d="M43.4 100 C43 88 48 78 51 68 L50.5 82 Q49.2 93 43.4 100 Z"/>
+      <path d="M33 139 C38 124 40 113 43.4 100 Q47 86 51 68" fill="none"/>
+    </g>
+    <g opacity="0.59">
+      <path d="M20 176 Q13 169 11.5 150 L17.5 156 Q23 165 20 176 Z"/>
+      <path d="M28 203 Q23 194 20 176 L14 157" fill="none"/>
+    </g>
+    <g opacity="0.73">
+      <path d="M43.8 239 C43 228 47.5 221 52 215 L51.8 225 Q48.7 234 43.8 239 Z"/>
+      <path d="M36 260 Q42 247 43.8 239 Q47.8 226 51 219" fill="none"/>
+      <path d="M49 221.5 L52 215" fill="none" stroke="#BAA86A" stroke-width="0.72" opacity="0.67"/>
+    </g>
+    <g opacity="0.65">
+      <path d="M20.8 301 Q13 294 13.5 276 L20.4 284 Q24.6 294 20.8 301 Z"/>
+      <path d="M32 327 C27 320 23 309 20.8 301 Q18 293 16 283" fill="none"/>
+    </g>
+    <g opacity="0.58">
+      <path d="M33.2 380 Q36 369 46.4 364 L43.4 371 Q39.5 377 33.2 380 Z"/>
+      <path d="M28 386 Q34 380 43 368" fill="none"/>
+    </g>
+  </g>
+</svg>

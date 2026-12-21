@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="20" viewBox="0 0 72 20" aria-hidden="true">
+  <g fill="none" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M0 10.5h24.5l4-4h14l4 4H72" stroke="#7CA4BB" stroke-opacity="0.60" stroke-width="1"/>
+    <path d="M34 9.25l-2 2 M38.5 9.25l-2 2" stroke="#7CA4BB" stroke-opacity="0.45" stroke-width="0.9"/>
+  </g>
+</svg>

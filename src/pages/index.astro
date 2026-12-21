@@ -1,0 +1,18 @@
+---
+import { render } from 'astro:content';
+import AboutSections from '../components/AboutSections.astro';
+import HeroFrame from '../components/HeroFrame.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getAboutPage } from '../lib/content';
+
+/** 首页由固定的个人介绍和可选小节组成。只有存在小节时才预留完整的首屏高度。 */
+const { intro, sections } = await getAboutPage();
+const { Content: Intro } = await render(intro);
+---
+
+<SiteLayout title={intro.data.title} description={intro.data.description} world="nature">
+  <HeroFrame title={intro.data.title} world="nature" withSections={sections.length > 0}>
+    <div class="intro-copy"><Intro /></div>
+    <AboutSections slot="after" sections={sections} />
+  </HeroFrame>
+</SiteLayout>

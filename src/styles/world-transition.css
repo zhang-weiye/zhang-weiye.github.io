@@ -1,0 +1,56 @@
+/* The header stays live. Only the three index pages load the wheel. */
+:root {
+  view-transition-name: none;
+}
+
+body[data-crossing] .site-header {
+  background: transparent;
+}
+
+body[data-crossing] .site-nav a[data-destination] {
+  color: var(--nav-hover-ink);
+}
+
+.site-nav:has(a[data-destination="nature"]) {
+  --nav-preview-start: 0px;
+  --nav-preview-width: var(--nav-side-width);
+}
+
+.site-nav:has(a[data-destination="technology"]) {
+  --nav-preview-start: var(--nav-research-start);
+  --nav-preview-width: var(--nav-research-width);
+}
+
+.site-nav:has(a[data-destination="magic"]) {
+  --nav-preview-start: var(--nav-blog-start);
+  --nav-preview-width: var(--nav-side-width);
+}
+
+/* One live painting throughout. Its contact shadow and rim ride the same rotor. */
+body[data-crossing] {
+  background: #070a0d;
+}
+
+body[data-crossing] .stage-hero {
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Keep the image on its original layer, including the last frame. */
+body[data-crossing] :is(.hero-content, .hero-margin, .about-sections) {
+  z-index: 1;
+}
+
+body[data-crossing="release"] :is(.hero-backdrop, .hero-margin, .hero-heading, .page-content, .about-sections) {
+  opacity: 0;
+}
+
+body[data-crossing="release"] .hero-sky {
+  clip-path: circle(0 at right center);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-backing {
+    view-transition-name: none;
+  }
+}

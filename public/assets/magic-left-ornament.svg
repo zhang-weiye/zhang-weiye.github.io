@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="480" viewBox="0 0 64 480" aria-hidden="true" focusable="false">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 25v24m0 387v19" stroke="#956676" stroke-width=".9" opacity=".16"/>
+    <path d="M32 49v29m0 38v30m0 206v22m0 36v26"
+      stroke="#a47381" stroke-width=".92" opacity=".31"/>
+    <path d="M32 146v28m0 15v16m0 62v36m0 35v14"
+      stroke="#bf8790" stroke-width=".93" opacity=".43"/>
+
+    <!-- A small offset pair marks the first break in the axis. -->
+    <path d="m32 87 5 7-5 7-5-7Z" stroke="#bc838e" stroke-width="1.03" opacity=".65"/>
+    <path d="m32 105 2.3 3.2-2.3 3.2-2.3-3.2Z" stroke="#996777" stroke-width=".91" opacity=".57"/>
+
+    <!-- Four unequal facets give the central spark a cut-pigment edge. -->
+    <path d="M32 213l3.6 15L47 234l-11.4 4.2L32 255l-3.4-16.8L18 234l10.6-5.5Z"
+      fill="#bf8790" fill-opacity=".07" stroke="#bf8790" stroke-width="1.14" stroke-opacity=".84"/>
+    <path d="m32 213 1.1 20.8L47 234m-13.9-.2L32 255m1.1-21.2L18 234"
+      stroke="#b97d8d" stroke-width=".92" opacity=".46"/>
+    <path d="m23 227-2.4-2.4m19.4 16.4 2.1 2.8" stroke="#926071" stroke-width=".91" opacity=".57"/>
+
+    <path d="m25.5 311 6.5 5.5 6.5-5.5m-13 16.5 6.5-5.5 6.5 5.5"
+      stroke="#b87e8a" stroke-width="1.05" opacity=".69"/>
+    <path d="m32 386 3.2 5.4-3.2 5.4-3.2-5.4Z" stroke="#ae7485" stroke-width=".99" opacity=".52"/>
+  </g>
+</svg>

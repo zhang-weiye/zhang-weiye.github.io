@@ -1,0 +1,57 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { sitePath } from '../lib/paths';
+import { site, type World } from '../lib/site';
+import '../styles/foundation.css';
+import '../styles/visual.css';
+import '../styles/entries.css';
+import '../styles/reading.css';
+
+/** 全站共享的文档、字体与导航。仅三个主入口启用客户端转场。 */
+interface Props {
+  title: string;
+  description?: string;
+  world: World;
+  typography?: 'article';
+}
+
+const { title, description, world, typography } = Astro.props;
+const { navigation } = site;
+const isWorldIndex = navigation.some(({ path }) => sitePath(path) === Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {site.title}</title>
+    {description && <meta name="description" content={description} />}
+    {isWorldIndex && <ClientRouter fallback="swap" />}
+    <style is:inline media="(prefers-reduced-motion: no-preference)">
+      :root { view-transition-name: none; }
+      .site-nav-backing { view-transition-name: site-nav-backing; }
+    </style>
+    <link rel="stylesheet" href={sitePath('assets/three-worlds-lighting.css')} />
+    <link rel="stylesheet" href={sitePath('assets/three-worlds-dividers.css')} />
+  </head>
+  <body class="assembly-page" data-world={world} data-typography={typography}>
+    <header class="site-header">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        {navigation.map((item) => (
+          <a
+            href={sitePath(item.path)}
+            data-nav-world={item.world}
+            aria-current={item.world === world ? 'page' : undefined}
+          >
+            {item.label}
+            {item.world === world && <span class="site-nav-indicator" aria-hidden="true"></span>}
+          </a>
+        ))}
+        <span class="site-nav-backing" aria-hidden="true"></span>
+      </nav>
+    </header>
+    <slot />
+  </body>
+</html>

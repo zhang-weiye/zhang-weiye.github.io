@@ -1,0 +1,47 @@
+/* Use a native <hr class="tw-divider" data-world="nature"> between content sections.
+   The 72 px detail keeps its size while the two outer rails adapt to available width. */
+.tw-divider[data-world="nature"] {
+  --tw-divider-detail: url("./nature-divider.svg");
+  --tw-divider-ink: 136 166 120;
+  --tw-divider-anchor: .25;
+}
+
+.tw-divider[data-world="technology"] {
+  --tw-divider-detail: url("./technology-divider.svg");
+  --tw-divider-ink: 124 164 187;
+  --tw-divider-anchor: .75;
+}
+
+.tw-divider[data-world="magic"] {
+  --tw-divider-detail: url("./magic-divider.svg");
+  --tw-divider-ink: 191 135 144;
+  --tw-divider-anchor: .5;
+}
+
+.tw-divider {
+  --tw-divider-motif-width: min(100%, 72px);
+  --tw-divider-free-width: calc(100% - var(--tw-divider-motif-width));
+  --tw-divider-rim: rgb(var(--tw-divider-ink, 128 128 128) / .12);
+  --tw-divider-join: rgb(var(--tw-divider-ink, 128 128 128) / .60);
+
+  box-sizing: border-box;
+  width: 100%;
+  height: 20px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image:
+    var(--tw-divider-detail, none),
+    linear-gradient(to right, var(--tw-divider-rim), var(--tw-divider-join)),
+    linear-gradient(to right, var(--tw-divider-join), var(--tw-divider-rim));
+  background-size:
+    var(--tw-divider-motif-width) 20px,
+    calc(var(--tw-divider-free-width) * var(--tw-divider-anchor, .5)) 1px,
+    calc(var(--tw-divider-free-width) * (1 - var(--tw-divider-anchor, .5))) 1px;
+  background-position:
+    calc(100% * var(--tw-divider-anchor, .5)) center,
+    left 10px,
+    right 10px;
+  background-repeat: no-repeat;
+}

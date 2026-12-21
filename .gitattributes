@@ -1,2 +1,1 @@
-# Force LF line endings, needed for Docker to work on Windows
-*.sh text eol=lf
+licenses/fonts/OFL-*.txt -text whitespace=-blank-at-eol

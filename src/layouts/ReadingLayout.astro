@@ -1,0 +1,27 @@
+---
+import SiteLayout from './SiteLayout.astro';
+
+/** 博客与研究详情使用同一阅读栏。meta 插槽接收日期、类型等信息，默认插槽接收正文。 */
+interface Props {
+  title: string;
+  description?: string;
+  world: 'technology' | 'magic';
+  backHref: string;
+  backLabel: string;
+}
+
+const { title, description, world, backHref, backLabel } = Astro.props;
+---
+
+<SiteLayout title={title} description={description} world={world} typography={world === 'magic' ? 'article' : undefined}>
+  <main id="main" class="reading-page" tabindex="-1">
+    <article class="reading-column">
+      <a class="reading-back" href={backHref}>{backLabel}</a>
+      <header class="reading-header">
+        <h1 class="reading-title">{title}</h1>
+        <div class="reading-meta"><slot name="meta" /></div>
+      </header>
+      <div class="reading-prose"><slot /></div>
+    </article>
+  </main>
+</SiteLayout>

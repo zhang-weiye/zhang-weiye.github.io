@@ -1,0 +1,9 @@
+---
+title: "文章标题"
+date: "2026-01-01" # 改为实际发布日期，格式为 YYYY-MM-DD
+draft: true
+# description: "可选，写一句显示在博客列表中的摘要。"
+# tags: [notes]
+---
+
+<!-- 在下方写正文，图片放 figures/，附件放 files/。检查标题、日期和正文后将 draft 改为 false。 -->

@@ -1,0 +1,18 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { sitePath } from '../lib/paths';
+
+/** GitHub Pages 对无效地址直接返回这个页面，链接始终从部署根目录解析。 */
+---
+
+<SiteLayout title="Page not found" world="nature">
+  <main id="main" class="reading-page" tabindex="-1">
+    <div class="reading-column">
+      <p class="reading-meta">404</p>
+      <h1 class="reading-title">Page not found</h1>
+      <div class="reading-prose">
+        <p>This page may have moved. <a href={sitePath()}>Return home</a></p>
+      </div>
+    </div>
+  </main>
+</SiteLayout>
