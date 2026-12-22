@@ -1,0 +1,16 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ProfileRecords from './ProfileRecords.astro';
+import ExperienceTimeline from './ExperienceTimeline.astro';
+import { profileRows } from '../lib/profile';
+
+/** 首页和履历共用一个分派入口。只有显式选择 records 的小节才解析为履历行。 */
+interface Props { entry: CollectionEntry<'aboutSections'>; full?: boolean }
+const { entry, full = false } = Astro.props;
+const rows = entry.data.format === 'records' ? profileRows(entry) : null;
+const Content = rows ? null : (await render(entry)).Content;
+---
+{Content && <div class="reading-prose"><Content /></div>}
+{rows && (!full && entry.id === 'experience'
+  ? <ExperienceTimeline rows={rows} />
+  : <ProfileRecords rows={rows} compact={!full} />)}

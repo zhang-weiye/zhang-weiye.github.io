@@ -1,10 +1,18 @@
 ---
 title: "Reading noisy labels"
-kind: "Example study"
 date: "2026-12-15"
-description: "An example study of what happens when two readers use the same label for different reasons."
-emblem: stack
+description: "Two readers choose the same label. Do their explanations agree?"
+emblem: laptop
 draft: false
+links:
+  - label: GitHub
+    url: "https://github.com/search?q=noisy+labels&type=repositories"
+  - label: Hugging Face
+    url: "https://huggingface.co/datasets?search=noisy%20labels"
+  - label: arXiv
+    url: "https://arxiv.org/search/?query=noisy+labels&searchtype=all"
+  - label: Kaggle
+    url: "https://www.kaggle.com/datasets?search=noisy+labels"
 ---
 
 *Illustrative study design.*

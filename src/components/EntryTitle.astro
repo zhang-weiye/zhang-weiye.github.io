@@ -1,0 +1,36 @@
+---
+import { sitePath } from '../lib/paths';
+
+/** 标题是唯一的详情链接。箭头与正文共享该链接，不增加焦点或点击区域。 */
+type Props = { title: string } & (
+  | { section: 'about'; id: string | undefined }
+  | { section: 'research' | 'blog'; id: string }
+);
+const { section, id, title } = Astro.props;
+---
+<h2 class="entry-title">
+  <a href={sitePath(id ? `${section}/${id}/` : `${section}/`)}>{title}<svg class="entry-arrow" aria-hidden="true" focusable="false" viewBox="0 0 36 22" fill="currentColor">
+    {section === 'about' ? (
+      <>
+        <path class="arrow-tail" d="M1 3q10 0 13 8Q4 11 1 3Zm2 15q5-7 12-6-5 7-12 6Z"/>
+        <path class="arrow-shaft" d="M9 11q11-2.3 22-.8l2.5 1.5q-14-.7-24 1.5Z"/>
+        <path d="M20 1q7 1 16 10-10 3-17 10l4-7 7-3Q23 8 20 1Z"/>
+        <path fill="#fff5c3" opacity=".65" d="M22 2q7 3 13 9l-5-2ZM2 4l9 5-5-4Z"/>
+      </>
+    ) : section === 'research' ? (
+      <>
+        <path class="arrow-tail" d="M0 12.5 2.5 9H6l-2.5 3.5Zm6 0L8.5 9H11l-2.5 3.5Z"/>
+        <path class="arrow-shaft" d="M10 12.5 12.5 9H27l2 2-1.5 1.5Z"/>
+        <path d="M20 1h5.5l10 10-10 10H20l10-10Z"/>
+        <path fill="#fffce2" opacity=".56" d="M20 1h5.5l3 3-5.5-1ZM30 11h5.5l-6 6 2-3h-4Z"/>
+      </>
+    ) : (
+      <>
+        <path class="arrow-tail" fill-rule="evenodd" d="M0 11 5 6.5 10 11l-5 4.5Zm3 0 2 1.6L7 11 5 9.4Z"/>
+        <path class="arrow-shaft" d="M8 11q10-2 23-1l2 2q-11-.7-23 .5l4-1Z"/>
+        <path d="M21 1q5 6 15 10-8 3-16 10l5-7-2 1 6-4q-6-4-8-10Z"/>
+        <path fill="#fff4c8" opacity=".64" d="m22 2 6 6 7 3-5-1Zm1 16 6-6 4-.5Z"/>
+      </>
+    )}
+  </svg></a>
+</h2>

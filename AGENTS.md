@@ -12,11 +12,12 @@
 | 任务 | 优先阅读 |
 | --- | --- |
 | 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
+| Home 简介与履历 | [写作手册](docs/writing.md) → `src/content.config.ts` → `src/lib/content.ts`、`src/lib/profile.ts` → `src/pages/index.astro`、`src/pages/about/` → `ProfileBiography`、`ProfileContacts`、`ProfileSection`、`ExperienceTimeline` → `tests/publishing.test.mjs` |
 | 新字段、分类、分页、排序 | `src/content.config.ts` → `src/lib/content.ts` → `src/pages/` 的列表与详情 → 对应组件 → `tests/publishing.test.mjs` |
 | 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
 | 新页面或首页新模块 | `src/lib/site.ts` → `src/layouts/` → 目标路由 → `src/components/` → 对应样式 |
 | 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `world-art.ts` → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
-| 首页卡片与其他卡片动效 | `docs/architecture.md` → `HomeCard.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`home-cards.css`、`card-motion.css`、`nature-motion.css`、`instrument-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
+| 卡片布局与动效 | `docs/architecture.md` → `ProfileSection.astro`、`ResearchCard.astro`、`BlogEntry.astro` → `EntryTitle.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`profile-botany.css`、`research-card.css`、`card-motion.css`、`nature-motion.css`、`instrument-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
 | 右侧主画的悬停与点击 | `docs/assets.md` → `site.ts` → `HeroFrame.astro` → `WorldPortal.astro` → `visual.css`、`portal.css` → `world-portal.ts`、`world-navigation.ts` |
 | 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts` → `world-timing.ts` → `world-motion.ts` → `world-transition.css` |
 | 修改构建或发布 | [部署与回退](docs/deployment.md) → `package.json` → `astro.config.mjs` → `scripts/verify-build.mjs` → `.github/workflows/pages.yml` |
@@ -26,6 +27,8 @@
 - 一般内容变更只动对应的 `content/` 条目。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
 - 字段定义放在内容配置中，过滤与排序集中在查询层。列表、详情和下载都使用同一组已发布条目。作者已选择公开 Research 和 Blog 各三篇示例，按已发布条目维护。临时测试数据另放。正文配图使用 `figures/`，下载使用 `files/`。
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
+- Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。当前明确公开的 Rowan Lin 及履历均为虚构示例，保留标注和个人页的 noindex，直到作者提供真实资料。
+- 普通小节使用 Markdown，`format: records` 按行解析。所有公开小节进入主页，只有 `placement: card` 才进入 CV 和独立详情。详情地址沿用原目录名。示例和正式资料都不要写死在组件中。
 - 三页导航顺序、主画裁切和主题字体是现有设计约定。首页与详情页通过普通网址互通。保留键盘焦点、减少动效、无脚本导航、后退恢复和响应式阅读。
 - 三个入口只有一个常驻的 `.hero-artboard`，内部使用同一个 `.hero-rotor` 和 `.hero-art`。替换 `.hero-scene` 时不得复制或搬移主画。对齐依据是实际彩绘主环。任何新动画均要检查重影、归位跳动和文字遮挡。
 - `dist/`、`.astro/`、`node_modules/` 是生成物。不要手改或纳入版本库。依赖变更同步更新锁文件。不要上传私钥、访问令牌、私密草稿、缓存、截图或测试数据。
@@ -37,7 +40,11 @@
 
 改动视觉或交互时，再打开 `npm run preview` 显示的地址。至少检查 1440 × 900 和 390 × 844、三个入口的六个切换方向、连续改选、键盘焦点和减少动效。详情页要能直接进入和刷新。涉及路径时用 `SITE_BASE=/preview npm run build` 复测，并恢复普通构建。具体故障定位见 [部署指南](docs/deployment.md)。
 
-卡片的标题链接应覆盖整张卡，同时保留论文与代码链接的独立点击位置。检查窄屏单列和桌面双列，确认导航滑块、固定色条及键盘焦点行为一致。
+Research 和 Blog 的标题链接应覆盖整张卡。悬停和键盘聚焦主链接时，标题与箭头变金，插画按主题响应。分别用鼠标和键盘核对 GitHub、论文和代码等独立链接只点亮自身。用慢加载的外链验证快速改选时不会跳回详情。确认导航滑块、固定色条及键盘焦点行为一致。
+
+Research、Blog 单列排版。研究装置与日期在桌面左侧、手机顶部。分别核对笔记本开盖、芯片分层、机械臂夹取。研究资源链接在列表与详情一致。博客道具保持独立动效。两页箭头在桌面右侧居中，手机右上。
+
+检查首页简介的展开与收起、联系按钮、View CV 和 Back to Home。核对短说明、CV 长说明、每行经历的叶节、普通 Markdown 附件和草稿过滤。直达与刷新小节详情也要可用。
 
 大标题使用普通光标，悬停时保持静止。检查 `portal.css`、`heading-motion.css`、`scene-light.css` 的联动。悬停主画时仅标题、左饰、分隔线、底纹和光影响应，卡片独立，圆内不显示去向提示。右侧圆的点击区只覆盖彩绘主环，手机正文滚到圆上方时优先响应正文。点圆切换后保持鼠标不动，确认新画静止，再稍微移动鼠标检查预览。点击卡片后立即改选、后退或撤销时，不能有旧页面补跳。
 

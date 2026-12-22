@@ -1,6 +1,5 @@
 ---
 import CardArt from './CardArt.astro';
-import CardInlay from './CardInlay.astro';
 import { render, type CollectionEntry } from 'astro:content';
 
 /** 按内容层提供的顺序渲染首页补充小节。整个区块作为一层参与收拢和展开。 */
@@ -20,7 +19,6 @@ const sections = await Promise.all(Astro.props.sections.map(async (section) => {
       <section class="about-section" data-emblem={emblem}>
         <h2>{title}</h2>
         <div class="reading-prose"><Content /></div>
-        <CardInlay world="nature" />
         <CardArt emblem={emblem} cardId={`section-${id}`} />
       </section>
     ))}

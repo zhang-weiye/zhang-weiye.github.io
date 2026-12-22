@@ -1,0 +1,88 @@
+/* 时间、叶节、经历分别占一列。一条主茎从上到下穿过各行的中线。 */
+#experience .profile-record {
+  --leaf-shadow: #204333;
+  --leaf-face: #527d51;
+  --leaf-edge: #94aa66;
+  --leaf-glint: #c5c480;
+  --pulse: 0;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 6.2em clamp(78px,11.3cqi,102px) minmax(0,1fr);
+  grid-template-areas: "date node copy";
+  align-items: center;
+  gap: 0 .32em;
+  padding-block: 0;
+  min-height: 4.6em;
+}
+.experience-stem .record-year {
+  grid-area: date;
+  color: #b2c7a6;
+  text-align: right;
+  padding: 0;
+  font-size: .88em;
+}
+.experience-copy { grid-area: copy; padding-block: .65em; }
+.experience-copy strong { color: #e3e6cf; }
+.experience-copy .record-description { max-width: 32em; text-wrap: pretty; }
+.tree-branch {
+  grid-area: node;
+  align-self: stretch;
+  position: relative;
+  pointer-events: none;
+}
+.tree-branch svg { display: block; position: absolute; overflow: visible; width: 100%; }
+.tree-branch .stem-piece { height: calc(100% + 1px); top: -.5px; }
+.tree-branch .stem-node { top: 50%; transform: translateY(-50%); }
+.stem-shadow { stroke: #385840; stroke-width: 3.7; }
+.stem-ink { stroke: #9fb677; stroke-width: 1.15; }
+.stem-curl { stroke: var(--leaf-edge); stroke-width: .85; }
+.stem-light { stroke: #e3f089; stroke-width: 2; opacity: var(--pulse); }
+.leaf-bud { fill: var(--leaf-edge); }
+.tree-branch::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%,-50%);
+  width: 140%;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse closest-side,#cef0653b,transparent);
+  opacity: var(--pulse);
+}
+#experience .profile-record[data-lit] {
+  --leaf-shadow: #54732e;
+  --leaf-face: #abc648;
+  --leaf-edge: #e2ed79;
+  --leaf-glint: #fff2ae;
+  --pulse: 1;
+}
+.experience-stem [data-lit] .leaf-bud { fill: #ffe89b; filter: drop-shadow(0 0 5px #fada69); }
+.experience-stem [data-lit] .record-year { color: #e0e89d; }
+.experience-stem [data-lit] strong { color: #ffe29c; }
+.experience-stem [data-lit] .record-description { color: #d5dfc1; }
+@media (prefers-reduced-motion: no-preference) {
+  .experience-stem :is(.record-year,strong,.record-description) { transition: color 230ms; }
+  .tree-branch::before { transition: opacity 330ms; }
+  .stem-light {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--pulse));
+    transition: stroke-dashoffset 330ms ease-out, opacity 175ms;
+  }
+  .stem-leaf {
+    transform: scale(calc(.87 + .18 * var(--pulse))) rotate(calc(var(--fan-angle) * var(--pulse)));
+    transition: transform 380ms cubic-bezier(.2,.73,.25,1.32) calc(var(--bud-delay) * var(--pulse));
+  }
+}
+@container hero-copy (max-width: 39rem) {
+  #experience .profile-record {
+    grid-template-columns: clamp(48px,16cqi,76px) minmax(0,1fr);
+    grid-template-areas: "node date" "node copy";
+    grid-template-rows: 1fr auto;
+    gap: .12em .75em;
+    min-height: 6.75em;
+  }
+  .experience-stem .record-year { padding-top: .96em; align-self: end; text-align: left; }
+  .experience-copy { padding-block: 0 1em; }
+}
+@container hero-copy (max-width: 20rem) {
+  #experience .profile-record { grid-template-columns: 14cqi minmax(0,1fr); gap: .12em .48em; }
+}

@@ -7,7 +7,7 @@ import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 export function prepareEntry(route: TransitionBeforePreparationEvent, reduced: MediaQueryList) {
   const link = route.sourceElement;
   const card = link?.matches('.entry-title > a')
-    ? link.closest<HTMLElement>('.research-card, .blog-entry')
+    ? link.closest<HTMLElement>('.home-card, .research-card, .blog-entry')
     : null;
   if (!card || reduced.matches || document.hidden || route.signal.aborted) {
     route.preventDefault();
@@ -25,6 +25,7 @@ export function prepareEntry(route: TransitionBeforePreparationEvent, reduced: M
       delete card.dataset.entryOpening;
       route.signal.removeEventListener('abort', finish);
       reduced.removeEventListener('change', finish);
+      window.removeEventListener('click', onResource);
       window.removeEventListener('pagehide', cleanup);
       window.removeEventListener('popstate', cleanup);
     };
@@ -33,8 +34,20 @@ export function prepareEntry(route: TransitionBeforePreparationEvent, reduced: M
       resolve();
     }
 
+    // 跨站的个人资料、论文与代码链接由浏览器直接打开，不会触发 Astro 的 abort。
+    // 只在普通同标签页改选时撤销旧跳转，保留下载和在新标签页打开的行为。
+    function onResource(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const resource = event.target.closest<HTMLAnchorElement>('a.entry-link[href], .home-summary a[href]');
+      if (!resource || resource.hasAttribute('download') ||
+          (resource.target && resource.target !== '_self')) return;
+      cleanup();
+    }
+
     route.signal.addEventListener('abort', finish);
     reduced.addEventListener('change', finish);
+    window.addEventListener('click', onResource);
     // 已离开历史项时撤销定时任务。不能再唤醒旧 loader，否则从往返缓存
     // 恢复列表时，浏览器可能再次跳向刚才点过的详情。
     window.addEventListener('pagehide', cleanup);

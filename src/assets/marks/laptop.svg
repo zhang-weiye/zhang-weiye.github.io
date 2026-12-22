@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="shell" x1=".1" y1=".1" x2=".88" y2=".9">
+      <stop stop-color="#fce4bb"/><stop offset=".16" stop-color="#a6c6d5"/>
+      <stop offset=".43" stop-color="#5983aa"/><stop offset=".74" stop-color="#214774"/>
+      <stop offset="1" stop-color="#8cb8d5"/>
+    </linearGradient>
+    <linearGradient id="palm" x1=".06" y1=".24" x2=".89" y2=".82">
+      <stop stop-color="#bad0d3"/><stop offset=".23" stop-color="#77a9c3"/>
+      <stop offset=".38" stop-color="#527ba1"/><stop offset=".64" stop-color="#34577d"/>
+      <stop offset="1" stop-color="#7192ab"/>
+    </linearGradient>
+    <linearGradient id="display" x1=".17" y1="1" x2=".78" y2="0">
+      <stop stop-color="#115ba0"/><stop offset=".34" stop-color="#0b376c"/>
+      <stop offset=".78" stop-color="#081d38"/><stop offset="1" stop-color="#15395c"/>
+    </linearGradient>
+    <radialGradient id="bloom">
+      <stop stop-color="#91faff"/><stop offset=".42" stop-color="#23c7ff" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#008bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cast" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#9cffff" stop-opacity=".88"/><stop offset=".35" stop-color="#34cdff" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#028eff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="keys">
+      <path fill="#112d4e" d="M0 0h8v6H0Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Zm10 0h8v6h-8Z"/>
+      <path fill="#4a7699" d="M0 0h8l-2 3H0Zm10 0h8l-3 3h-5Zm10 0h8l-3 2h-5Zm10 0h8l-4 3h-4Zm10 0h8l-3 3h-5Zm10 0h8l-2 2h-6Zm10 0h8l-3 3h-5Zm10 0h8l-4 2h-4Zm10 0h8l-2 2h-6Zm10 0h8l-3 2h-5Z"/>
+    </g>
+  </defs>
+
+  <!-- The screen and keyboard share the hinge at y=0, in the same oblique view. -->
+  <g transform="matrix(1 -.29 0 1 24 126)">
+    <path fill="#051626" d="M-5-4 120-4 174 57 172 69 166 72 54 72 46 68-4 11Z"/>
+    <path fill="#163658" d="M-3 0 52 56 54 70 48 67-3 10Z"/>
+    <path fill="#5982a8" d="M-2 3 47 56 51 68 39 55 41 55 17 29 25 40 0 10Z"/>
+    <path fill="#eab373" d="M-1 2 12 14 16 23 11 20 0 10ZM36 46l11 12 1 7-9-10Z"/>
+    <path fill="#071b33" d="M17 25 33 43 33 48 17 31Z"/>
+    <path fill="#284968" d="M48 57 173 56 170 68 164 70 54 70 49 66Z"/>
+    <path fill="#0b2239" d="M50 63 172 60 169 67 151 68 156 66 103 68 58 67Z"/>
+    <path fill="#89cef1" d="M52 62 105 62 93 64 98 65 63 65Zm100-1 18-2-3 4-11 1Z"/>
+    <path fill="#f9b15e" d="M53 65 74 65 70 69 55 69Zm92-2 8-1-2 4-7 1Z"/>
+
+    <g class="laptop-lid">
+      <path fill="#06192d" d="M-5-80 1-86 114-86 122-80 123-1 119 4 1 4-5 0Z"/>
+      <path fill="url(#shell)" d="M-4-78 2-84 114-84 120-80 121-2 117 2 0 1-4-3Z"/>
+      <path fill="#ffe1ad" d="M-4-79 2-84 51-84 40-82 43-81 7-80 1-76-2-57Z"/>
+      <path fill="#c3e9f7" d="M40-82 72-84 110-84 115-81 90-80 96-82ZM-4-52-1-62 1-29-2-17Z"/>
+      <path fill="#b97a43" d="M-4-25 1-30 4-8 0-2-4-5ZM103-83 115-83 120-78 119-66 115-74 109-80Z"/>
+      <path fill="#0b233c" d="M1-77 5-81 115-81 119-76 119-3 2-3Z"/>
+      <path fill="#457697" d="M4-76 6-78 114-78 116-76 116-10 6-8Z"/>
+      <path fill="url(#display)" d="M6-76 114-76 114-10 6-10Z"/>
+      <path fill="#397dad" opacity=".45" d="M6-76H57L31-63 40-70 16-55 21-55 6-45Zm68 66 40-18v8L97-13l9-2-5 5Z"/>
+      <path fill="#6defff" opacity=".8" d="M6-75H34L8-73 6-60Zm4 64 50-2 29 1-11 2H11Zm96-2 7-7v9h-12Z"/>
+      <path fill="#8dd2ed" d="M12-70h16l-3 3H12Zm19 0h5v3h-5Z"/>
+      <path fill="#ffbd66" d="M100-71h9v4h-9Z"/>
+      <ellipse cx="34" cy="-42" rx="32" ry="31" fill="url(#bloom)" opacity=".75"/>
+      <path fill="#319aeb" d="M21-59 40-42 23-24 17-31 30-42 16-54Zm17 29 18-1v7H36Z"/>
+      <path fill="#d8ffff" d="M20-61 40-44 21-27 16-33 29-44 15-55Zm18 28 18-1-1 7H36Z"/>
+      <path fill="#fff" d="M17-55 20-61 34-48 24-54 27-50ZM20-33 32-44 35-43Z"/>
+      <g class="laptop-code">
+        <path fill="#ffbc6d" d="M56-60h17v5H56Z"/><path fill="#58d9ff" d="M77-60h25v5H77Z"/>
+      </g>
+      <g class="laptop-code">
+        <path fill="#a6f4ff" d="M64-50h28v5H64Z"/><path fill="#4cc2ed" d="M96-50h10v5H96Z"/>
+      </g>
+      <g class="laptop-code">
+        <path fill="#5bdcff" d="M64-40h14v5H64Z"/><path fill="#ffd597" d="M82-40h17v5H82Z"/>
+      </g>
+      <g class="laptop-code">
+        <path fill="#83e4ff" d="M61-30h22v5H61Z"/><path fill="#ceffff" d="M87-30h5v6h-5Z"/>
+      </g>
+      <path fill="#6587a5" d="M3-7 60-6 35-4 6-4Zm74 1 40-2-1 4-20-1 4-1Z"/>
+      <path fill="#82c6d9" d="M56-80h7v2h-7Z"/>
+    </g>
+
+    <g transform="matrix(1 0 .85 1 0 0)">
+      <path fill="url(#palm)" d="M-2 0H121V57L117 61H3L-2 57Z"/>
+      <path fill="#dbedf0" d="M-2 0 1 3 2 38 5 31 3 54 14 60H2L-2 57Z"/>
+      <path fill="#709bbd" d="M94 38 120 16 120 49 102 56 108 52 93 55Z"/>
+      <path fill="#dba05f" d="M4 1h23v6H5ZM94 1h22v6H94Z"/>
+      <path fill="#ffe2ad" d="M5 1h19l-5 2H6ZM94 1h16l-4 2H94Z"/>
+      <path fill="#0e2741" d="M8 7H113V40H8Z"/>
+      <path fill="#67a6c5" d="M10 9H111V39H10Z"/>
+      <use href="#keys" x="11" y="9"/>
+      <use href="#keys" x="13" y="17"/>
+      <use href="#keys" x="11" y="25"/>
+      <path fill="#0e2a45" d="M11 33H29V39H11ZM31 33H38V39H31ZM40 33H80V39H40ZM82 33H93V39H82ZM95 33H109V39H95Z"/>
+      <path fill="#ffbd75" d="M11 9h8v5h-8Zm90 16h8v5h-8Z"/>
+      <path fill="#183854" d="M39 43 81 43 81 56 78 57H39Z"/>
+      <path fill="#5885a4" d="M40 44H79L78 55 40 56Z"/>
+      <path fill="#a6cadd" d="m40 44 35 0-23 3 5-2-16 5Zm-35-2 28 0-19 5 5-1-10 6Z"/>
+      <path fill="#ffcc7f" d="M99 44h12v8H99Z"/>
+      <path fill="#b8e8ef" d="M2 58 45 59 39 61H4Zm54 2 61-3-2 4H73Z"/>
+      <g class="laptop-spill">
+        <path fill="url(#cast)" d="M2 1H117L113 47 20 58 3 51Z"/>
+        <path fill="#a6ffff" d="M5 5H94L60 8H18ZM19 23H54L31 25H16Zm17 9H94L52 34Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

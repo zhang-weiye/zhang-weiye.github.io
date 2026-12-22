@@ -1,0 +1,27 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import ProfileSection from '../../components/ProfileSection.astro';
+import { getAboutPage } from '../../lib/content';
+import { sitePath } from '../../lib/paths';
+import '../../styles/profile.css';
+
+/** 可打印履历和独立小节共用同一份记录。 */
+export async function getStaticPaths() {
+  const { intro, cards, sections } = await getAboutPage();
+  return cards.map(({title, slug}) => ({
+    params: {slug}, props: {intro, title: slug ? title : intro.data.title, parts: sections.filter(section => section.data.placement === 'card' && (!slug || section.id === slug)), full: !slug},
+  }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { intro, title, parts, full } = Astro.props;
+---
+<ReadingLayout title={title} world="nature" noindex={intro.data.sample} backHref={sitePath()} backLabel="Back to Home">
+  <Fragment slot="meta">{intro.data.sample ? 'Fictional profile · Example CV' : intro.data.title}</Fragment>
+  {full && <p>{intro.data.role}</p>}
+  {full && intro.data.contacts?.email && <p>{intro.data.contacts.email}</p>}
+  {parts.map(entry => <section class="cv-section">
+    {full && <h2>{entry.data.title}</h2>}
+    <ProfileSection entry={entry} full />
+  </section>)}
+</ReadingLayout>

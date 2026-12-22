@@ -1,0 +1,22 @@
+---
+import BotanicalVine from './BotanicalVine.astro';
+import { sitePath } from '../lib/paths';
+
+/**
+ * 先让 Astro 解析 Markdown 图片和附件，再以第一条分隔线划分简介。
+ * 两个片段都来自已渲染的内容插槽，不从浏览器或文件头接收 HTML。
+ */
+const html = await Astro.slots.render('default');
+const divider = /<hr\s*\/?>/i.exec(html);
+const lead = divider ? html.slice(0, divider.index) : html;
+const extra = divider ? html.slice(divider.index + divider[0].length).trim() : '';
+---
+<div class="bio-copy" set:html={lead} />
+<div class="bio-actions">
+  {extra && <details id="profile-bio" class="bio-more">
+    <summary><span class="closed-label">More about me</span><span class="open-label">Show less</span></summary>
+    <div class="bio-copy" set:html={extra} />
+  </details>}
+  <a class="profile-cv" href={sitePath('about/')}>View CV <span aria-hidden="true">→</span></a>
+  <BotanicalVine />
+</div>

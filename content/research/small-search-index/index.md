@@ -1,10 +1,14 @@
 ---
 title: "A small search index"
-kind: "Example project"
 date: "2026-11-08"
-description: "A sample project exploring how a notebook search tool might connect questions to short passages."
-emblem: satellite
+description: "Finding a half-remembered passage by searching notebook titles and paragraphs separately."
+emblem: chip
 draft: false
+links:
+  - label: GitHub
+    url: "https://github.com/search?q=passage+retrieval&type=repositories"
+  - label: arXiv
+    url: "https://arxiv.org/search/?query=passage+retrieval&searchtype=all"
 ---
 
 *An example project brief.*

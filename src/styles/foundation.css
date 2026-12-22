@@ -48,6 +48,7 @@
   --copy-end: 24px;
   --art-gap: 24px;
   --copy-minimum: 11rem;
+  --reading-width: 51rem;
   --copy-width: min(
     840px,
     calc(100% - var(--copy-start) - var(--copy-end)),

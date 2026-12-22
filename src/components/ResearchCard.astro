@@ -1,12 +1,14 @@
 ---
 import CardArt from './CardArt.astro';
+import '../styles/research-card.css';
 import CardInlay from './CardInlay.astro';
+import EntryTitle from './EntryTitle.astro';
+import ResearchResources from './ResearchResources.astro';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
 import { researchEmblems, defaultEmblem } from '../lib/emblems';
-import { sitePath } from '../lib/paths';
 
-/** 渲染一张研究卡片，标题进入站内详情，附加链接指向论文或项目资源。 */
+/** 设备插画和日期共用左栏。文章保留独立的详情链接和资源入口。 */
 interface Props {
   entry: CollectionEntry<'research'>;
 }
@@ -17,20 +19,15 @@ const emblem = data.emblem ?? defaultEmblem(id, researchEmblems);
 
 <li class="research-card" data-emblem={emblem}>
   <CardInlay world="technology" />
-  <div class="entry-top">
+  <div class="instrument-bay">
     <CardArt emblem={emblem} cardId={id} />
-    <p class="entry-meta">
-      <span class="entry-kind">{data.kind}</span>
-      {data.date && <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>}
-    </p>
+    {data.date && (
+      <p class="entry-meta"><time datetime={data.date.toISOString()}>{formatDate(data.date)}</time></p>
+    )}
   </div>
-  <h2 class="entry-title"><a href={sitePath(`research/${id}/`)}>{data.title}</a></h2>
-  <p class="entry-copy">{data.description}</p>
-  {data.links.length > 0 && (
-    <ul class="entry-links">
-      {data.links.map(({ label, url }) => (
-        <li><a class="entry-link" href={url}>{label}</a></li>
-      ))}
-    </ul>
-  )}
+  <article>
+    <EntryTitle section="research" id={id} title={data.title} />
+    <p class="entry-copy">{data.description}</p>
+    <ResearchResources links={data.links} />
+  </article>
 </li>

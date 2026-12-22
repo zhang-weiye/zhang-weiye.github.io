@@ -4,6 +4,11 @@ import type { World } from '../lib/site';
 import { moveWorld, type Direction, type Painting } from './world-motion';
 import type { WorldTempo } from './world-timing';
 import { preparePaint, warmWorlds } from './world-paint';
+// 自定义场景切换只替换 hero-scene。三个入口均需预先注册首页交互。
+import './profile-state';
+import './profile-contacts';
+import './profile-touch';
+import './experience-timeline';
 import { prepareEntry } from './entry-activation';
 import { ignitePortal, resetPortal, restOnArrival } from './world-portal';
 

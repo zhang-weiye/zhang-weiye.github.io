@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="ceramic" x1=".03" x2=".9" y1="0" y2=".78">
+      <stop stop-color="#9cc9df"/><stop offset=".22" stop-color="#38658d"/><stop offset=".51" stop-color="#163451"/>
+      <stop offset=".78" stop-color="#2e5276"/><stop offset="1" stop-color="#6996ab"/>
+    </linearGradient>
+    <linearGradient id="contacts" x1=".16" y1=".12" x2=".78" y2=".8">
+      <stop stop-color="#ffdfaa"/><stop offset=".34" stop-color="#cb8544"/><stop offset=".58" stop-color="#6c4c3e"/><stop offset=".8" stop-color="#f4b56d"/><stop offset="1" stop-color="#a1673f"/>
+    </linearGradient>
+    <linearGradient id="wafer" x1=".14" y1=".13" x2=".83" y2=".64">
+      <stop stop-color="#70b3d8"/><stop offset=".18" stop-color="#245885"/><stop offset=".6" stop-color="#0b203c"/><stop offset="1" stop-color="#326b98"/>
+    </linearGradient>
+    <radialGradient id="plasma"><stop stop-color="#f5ffff"/><stop offset=".25" stop-color="#69faff"/><stop offset=".71" stop-color="#0083ce"/><stop offset="1" stop-color="#16477a"/></radialGradient>
+    <radialGradient id="glare"><stop stop-color="#81faff" stop-opacity=".92"/><stop offset="1" stop-color="#14aaff" stop-opacity="0"/></radialGradient>
+    <!-- A package lead has a vertical shoulder, a copper bend and a silvered foot. -->
+    <g id="pin">
+      <path fill="#0a2137" d="M-2-3 6 1 3 6 1 13-5 19-12 15-6 7Z"/>
+      <path fill="url(#contacts)" d="m0-3 5 3-3 9-2 4-6 4-5-3 6-5Z"/>
+      <path fill="#ffe2ac" d="M0-3 4 0-1 4-3 11-10 14-6 9-4 2Z"/>
+      <path fill="#bd7f47" d="M-1 4 3 2 0 10-4 14Z"/>
+      <path fill="#ffdaad" d="M-11 14-3 11-3 13-7 16Z"/>
+    </g>
+    <g id="bank">
+      <use href="#pin"/><use href="#pin" x="9" y="5.8"/><use href="#pin" x="18" y="11.6"/>
+      <use href="#pin" x="27" y="17.4"/><use href="#pin" x="36" y="23.2"/><use href="#pin" x="45" y="29"/><use href="#pin" x="54" y="34.8"/>
+    </g>
+    <g id="pathways" fill="none" stroke-linejoin="bevel">
+      <path pathLength="1" d="M21 28H11L8 25H2M20 35H3M21 42h-9l-5 5H2M24 51l-4 4h-6l-3 3H3M21 22l-5-6H9l-3-3H1"/>
+      <path pathLength="1" d="M50 20V12l6-6V1M41 20V7l3-3V1M34 20V2M27 20V9l-5-5V1M21 23l-6-7V3"/>
+    </g>
+    <g id="bus">
+      <use href="#pathways"/><use href="#pathways" transform="rotate(180 36 36)"/>
+    </g>
+  </defs>
+  <!-- Rear contacts protrude behind the bevel. Front contacts wrap over its lower lip. -->
+  <g opacity=".95">
+    <use href="#bank" transform="translate(151 63) rotate(180)"/>
+    <use href="#bank" transform="translate(29 63) scale(1 -1)"/>
+  </g>
+  <path fill="#061931" d="M18 74 87 34 95 35 163 78 161 113 94 156 85 154 18 112Z"/>
+  <path fill="#285780" d="m19 85 70 40 1 24-69-41Z"/>
+  <path fill="#163759" d="m90 125 71-39-2 25-68 40Z"/>
+  <path fill="#376e94" d="m98 127 60-33 1 12-46 28 8-8-19 13Z"/>
+  <path fill="#6c9bc4" d="m21 86 67 42 1 8-51-32 8 7-24-12Z"/>
+  <path fill="#91e2ff" d="m14 95 76 43 75-44-32 23-42 25-26-15 7 3-47-27Z"/>
+  <use href="#bank" transform="translate(27 101)"/>
+  <use href="#bank" transform="translate(153 101) scale(-1 1)"/>
+  <path fill="#08182a" d="m16 75 75-45 73 44-2 21-68 43-9-1-67-43Z"/>
+  <path fill="#41759d" d="m19 77 71 43v13L19 89Z"/>
+  <path fill="#2a537a" d="m90 120 72-45-1 14-71 45Z"/>
+  <path fill="#71b9df" d="m19 83 24 15-8-3 14 9-16-7 5 4-16-11Zm52 34 18 6v10l-13-9 6 2ZM98 125l60-40-49 36 6-2Z"/>
+  <path fill="#0a97d5" d="m20 78 70 40 70-40-1 6-67 43-4 1-60-37Z"/>
+  <path class="chip-gap" fill="#79ffff" d="m19 74 72-40 70 41-3 8-68 43L21 84Z"/>
+  <g class="chip-lid">
+    <path fill="#0b233c" d="m18 66 71-46 73 45-1 13-70 45-72-44Z"/>
+    <path fill="url(#ceramic)" d="m18 66 71-46 73 45-4 8-68 44L24 76Z"/>
+    <path fill="#d8eced" d="m19 67 64-44-25 20 2-4-21 16 6-2-18 15 20 15-21-9Z"/>
+    <path fill="#d8a665" d="m90 20 48 31-21-9 6 6-24-18-10-3-7 2Zm50 34 13 7 8 6-6 4-13 7 8-9Z"/>
+    <path fill="#9ac8d6" d="m91 114 29-21-3 4 34-21-30 23-31 19-24-18Z"/>
+    <path fill="#0e2e4c" d="m28 68 62-40 62 40-62 40Z"/>
+    <g transform="matrix(.9 .57 -.9 .57 90 27)">
+      <path fill="url(#wafer)" d="M4 0h64l4 4v63l-5 5H6l-6-6V5Z"/>
+      <use href="#bus" stroke="#89bdd0" stroke-width="1.35" opacity=".78"/>
+      <path d="M3 21V7l4-4h11M53 3h12l4 4v11M69 54v12l-3 3H53M19 69H7l-4-4V54" stroke="#f6b868" fill="none" stroke-width="2.8"/>
+      <g class="chip-pulse" stroke="#9fffff" stroke-width="2.5"><use href="#bus"/></g>
+    </g>
+    <path fill="#c4ecf8" d="m20 69 24 15-13-7 25 18-14-8-18-12Zm120 13 15-11-5 7-28 17Z"/>
+    <path fill="#173a58" d="M49 69 87 42l8 2 35 25-1 9-39 24-41-24Z"/>
+    <path fill="#52ccf7" d="m50 74 39 22 40-23-3 7-36 23-37-22Z"/>
+    <g class="chip-die">
+      <path fill="#071f3c" d="M48 60 90 32l42 27-1 11-41 28-42-27Z"/>
+      <path fill="url(#ceramic)" d="m48 60 42-28 42 27-42 28Z"/>
+      <path fill="#ebcb93" d="m48 60 23-16-2 5-13 10 8 8Zm43 26 37-26-9 9-15 11Z"/>
+      <path fill="#113552" d="m54 60 36-24 36 24-36 23Z"/>
+      <path fill="url(#plasma)" d="m61 59 29-20 31 20-31 21Z"/>
+      <path fill="#51d2fc" d="m62 59 28-19 18 12-16-6 7 5-11-3-17 12 16 13Z"/>
+      <path fill="#055596" d="m69 67 19-24 23 23-18 6Z"/>
+      <path fill="#75ebff" d="M70 67 89 44l21 22-17 3Z"/>
+      <path fill="#e1ffff" d="m77 64 12-15 3 8 7 6-8-2Z"/>
+      <path fill="#9eebff" d="m49 64 40 24 42-26-4 5-36 24-18-10 5 1Z"/>
+      <ellipse class="die-light" cx="90" cy="61" rx="44" ry="32" fill="url(#glare)"/>
+      <path fill="#f4ffff" d="m84 61 5-7 7 7Z"/>
+    </g>
+  </g>
+</svg>

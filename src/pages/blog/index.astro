@@ -11,7 +11,7 @@ const articles = await listBlog();
 <SiteLayout title="Blog" world="magic">
   <HeroFrame title="Blog" world="magic">
     {articles.length ? (
-      <ul class="blog-list">
+      <ul class="entry-list blog-list">
         {articles.map((entry) => <BlogEntry entry={entry} />)}
       </ul>
     ) : <p class="entry-copy">Notes and essays will appear here.</p>}

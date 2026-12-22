@@ -1,10 +1,10 @@
 ---
 import CardArt from './CardArt.astro';
 import CardInlay from './CardInlay.astro';
+import EntryTitle from './EntryTitle.astro';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
 import { blogEmblems, defaultEmblem } from '../lib/emblems';
-import { sitePath } from '../lib/paths';
 
 /** 渲染博客列表中的一篇文章，使用目录 ID 生成稳定的详情链接。 */
 interface Props {
@@ -20,7 +20,7 @@ const emblem = data.emblem ?? defaultEmblem(id, blogEmblems);
   <CardArt emblem={emblem} cardId={id} />
   <article>
     <time class="entry-meta" datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
-    <h2 class="entry-title"><a href={sitePath(`blog/${id}/`)}>{data.title}</a></h2>
+    <EntryTitle section="blog" id={id} title={data.title} />
     {data.description && <p class="entry-copy">{data.description}</p>}
   </article>
 </li>

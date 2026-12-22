@@ -11,7 +11,7 @@ const research = await listResearch();
 <SiteLayout title="Research" world="technology">
   <HeroFrame title="Research" world="technology">
     {research.length ? (
-      <ul class="research-grid">
+      <ul class="entry-list research-grid">
         {research.map((entry) => <ResearchCard entry={entry} />)}
       </ul>
     ) : <p class="entry-copy">Projects and papers will appear here.</p>}

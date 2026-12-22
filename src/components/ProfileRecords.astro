@@ -1,0 +1,15 @@
+---
+import type { ProfileRow } from '../lib/profile';
+
+/** 同一份资料用于单行成果索引与可打印的完整简历。 */
+interface Props { rows: ProfileRow[]; compact?: boolean }
+const { rows, compact } = Astro.props;
+---
+<ul class="profile-records">
+  {rows.map(({ year, title, summary, detail }) => (
+    <li class="profile-record">
+      <span class="record-year">{year}</span>
+      <div><strong>{title}</strong><span class="record-description">{compact ? summary : detail}</span></div>
+    </li>
+  ))}
+</ul>

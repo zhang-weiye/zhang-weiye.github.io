@@ -1,23 +1,24 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { AboutCard } from '../lib/content';
 import CardArt from './CardArt.astro';
 import CardInlay from './CardInlay.astro';
+import EntryTitle from './EntryTitle.astro';
 
-/** 首页的介绍与短卡共用布局。标题和正文来自 Markdown，只有正文链接可点击。 */
-interface Props {
-  entry: CollectionEntry<'about'> | CollectionEntry<'aboutSections'>;
-}
-const { entry } = Astro.props;
+/** 首页卡片与详情共用条目。未指定摘要时保留 Markdown 正文及其独立链接。 */
+type Props = AboutCard;
+const { entry, slug, title } = Astro.props;
+const { emblem, summary } = entry.data;
 const { Content } = await render(entry);
-const { emblem } = entry.data;
-const intro = entry.collection === 'about';
 ---
 
-<div class="home-card intro-copy" data-emblem={emblem}>
-  <div class="intro-text">
-    {!intro && <h2>{entry.data.title}</h2>}
-    <Content />
-  </div>
+<li class="home-card intro-copy" data-emblem={emblem}>
   <CardInlay world="nature" />
-  <CardArt emblem={emblem} cardId={intro ? 'intro' : `section-${entry.id}`} />
-</div>
+  <div class="intro-text">
+    <EntryTitle section="about" id={slug} title={title} />
+    <div class="home-summary">
+      {summary ? <p>{summary}</p> : <Content />}
+    </div>
+  </div>
+  <CardArt emblem={emblem} cardId={slug ? `section-${slug}` : 'intro'} />
+</li>

@@ -1,0 +1,72 @@
+---
+import type { ProfileRow } from '../lib/profile';
+import '../styles/experience-timeline.css';
+
+/**
+ * 每段履历只对应主茎上的一个叶节。茎段两端在相同坐标相接，叶片独立等比缩放。
+ * 文字自然换行时只延长藤茎，不会拉长叶片。最早的经历位于根部。
+ */
+interface Props { rows: ProfileRow[] }
+const { rows } = Astro.props;
+const leafShapes = [
+  [[-4,9,-61,1.18],[3,-4,34,1.03],[0,-19,-26,.63]],
+  [[-2,4,69,1.19],[-4,6,-31,.79],[4,17,61,.62]],
+  [[-6,12,-47,1.14],[0,2,46,.85],[-6,18,-96,.65]],
+  [[3,7,31,1.21],[0,2,-66,.95],[5,-13,74,.72]],
+  [[-1,7,-67,1.1],[3,-4,58,.92],[1,-12,-28,.66]],
+  [[-2,1,56,1.02],[-1,5,-37,1.11],[2,17,92,.65]],
+];
+---
+<ol class="profile-records experience-stem" aria-label="Experience, most recent first">
+  {rows.map(({year, title, summary}, i) => {
+    const first = i === 0;
+    const last = i === rows.length - 1;
+    const bend = i % 2 ? -1 : 1;
+    const stalk = (first ? 'M52 7Q39 18 48 32T50 60' : 'M50 0C50 20 30 27 50 60')
+      + (last ? 'C69 92 35 103 44 119' : 'C70 93 50 100 50 120');
+    return (
+      <li class="profile-record">
+        <span class="record-year">{year}</span>
+        <span class="tree-branch" aria-hidden="true">
+          <svg class="stem-piece" preserveAspectRatio="none" viewBox="0 0 100 120" fill="none">
+            <g transform={`translate(${bend < 0 ? 100 : 0} 0) scale(${bend} 1)`}>
+              <path d={stalk} class="stem-shadow"/>
+              <path d={stalk} class="stem-ink"/>
+              <path d={stalk} class="stem-light" pathLength="1"/>
+              <path d="M51 58C38 38 61 34 49 17M51 64C63 80 76 81 74 69Q73 63 68 67M56 74Q68 85 55 98" class="stem-curl"/>
+            </g>
+          </svg>
+          <svg class="stem-node" viewBox="-50 -50 100 100" fill="none">
+            <defs>
+              <g id={'time-leaf-'+i}>
+                <path fill="var(--leaf-shadow)" d="M0 0Q-10-9-2-24L1-25 0-27 10-39Q14-31 12-23L9-21 12-22Q11-8 0 0Z"/>
+                <path fill="var(--leaf-face)" d="M0-1Q3-21 10-38L10-24 6-17 11-21Q8-9 0-1Z"/>
+                <path fill="var(--leaf-edge)" d="M-1 1Q0-15 10-38L5-20 9-25 3-13 0-2ZM-4-10Q-6-15-1-24L-3-16-1-18Z"/>
+                <path fill="var(--leaf-glint)" d="M0 0Q2-13 5-18L2-7 6-11ZM6-27L10-37 9-30Z"/>
+              </g>
+            </defs>
+            <g transform={`scale(${bend} 1)`}>
+              <path d="M-5 14Q-3-8 2-23M2 14Q10 6 25-2" stroke="var(--leaf-face)" stroke-width="1.5"/>
+            </g>
+            {leafShapes[i % leafShapes.length].map(([x,y]) => (
+              <path d={`M0 0Q${x * .45} ${y * .82} ${x} ${y}`} stroke="var(--leaf-edge)" stroke-width="1.2"/>
+            ))}
+            {leafShapes[i % leafShapes.length].map(([x,y,a,k], j) => (
+              <g transform={`translate(${x} ${y}) rotate(${a}) scale(${k})`}>
+                <g class="stem-leaf" style={{'--fan-angle': (a < 0 ? -10 : 11) + 'deg', '--bud-delay': j*52 + 'ms'}}>
+                  <use href={'#time-leaf-'+i}/>
+                </g>
+              </g>
+            ))}
+            <path class="leaf-bud" d="M-1-9 5-2 2 6-4 3-5-3Z"/>
+            <path d="M0-7 3-2-2 2Z" fill="var(--leaf-glint)"/>
+          </svg>
+        </span>
+        <div class="experience-copy">
+          <strong>{title}</strong>
+          <span class="record-description">{summary}</span>
+        </div>
+      </li>
+    );
+  })}
+</ol>

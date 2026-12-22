@@ -3,12 +3,12 @@
   min-height: var(--hero-height);
 }
 
-.intro-text > :first-child,
+.home-summary > :first-child,
 .reading-prose > :first-child {
   margin-block-start: 0;
 }
 
-.intro-text > :last-child,
+.home-summary > :last-child,
 .reading-prose > :last-child {
   margin-block-end: 0;
 }
@@ -182,7 +182,7 @@
 }
 
 .reading-prose a,
-.intro-copy a {
+.home-summary a {
   color: var(--accent);
   text-underline-offset: 0.18em;
 }
@@ -233,7 +233,7 @@
   text-align: start;
 }
 
-.assembly-page :is(.reading-back, .intro-copy a, .reading-prose a):focus-visible {
+.assembly-page :is(.reading-back, .home-summary a, .reading-prose a):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 2px;

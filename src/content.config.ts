@@ -28,21 +28,34 @@ function entries(base: string) {
 
 const about = defineCollection({
   loader: glob({ base: './content/about', pattern: 'index.md', generateId: () => 'index' }),
-  schema: z.object({ title: text, description: text.optional(), emblem: z.enum(natureEmblems).default('branch') }),
+  schema: z.object({
+    title: text, description: text.optional(),
+    sample: z.boolean().default(true),
+    contacts: z.object({
+      email: z.email().optional(),
+      github: text.regex(/^[a-zA-Z0-9-]+$/).optional(),
+      kaggle: text.regex(/^[a-zA-Z0-9_-]+$/).optional(),
+      scholar: text.regex(/^[a-zA-Z0-9_-]+$/).optional(),
+    }).optional(),
+    role: text.optional(), cardTitle: text.default('Introduction'), summary: text.optional(),
+    emblem: z.enum(natureEmblems).default('branch'),
+  }),
 });
 
 const aboutSections = defineCollection({
   loader: entries('./content/about/sections'),
   schema: z.object({
-    title: text, order: z.number().int().default(0), draft,
+    title: text, summary: text.optional(), order: z.number().int().default(0), draft,
     placement: z.enum(['card', 'section']).default('section'),
+    format: z.enum(['markdown', 'records']).default('markdown'),
     emblem: z.enum(natureEmblems).default('branch'),
   }),
 });
 
 /** 旧名称仅在读取 Markdown 时转换，不参与自动分配或插图文件查找。 */
 const researchEmblem = z.preprocess(value => {
-  if (value === 'lens') return 'satellite';
+  if (value === 'optic' || value === 'lens' || value === 'spectrometer' || value === 'gyroscope') return 'laptop';
+  if (value === 'stack' || value === 'satellite' || value === 'turbine') return 'chip';
   if (value === 'prism') return 'arm';
   return value;
 }, z.enum(researchEmblems));
@@ -52,7 +65,7 @@ const research = defineCollection({
   schema: z.object({
     title: text,
     description: text,
-    kind: text,
+    kind: text.optional(),
     emblem: researchEmblem.optional(),
     date: date.optional(),
     links: z.array(z.object({

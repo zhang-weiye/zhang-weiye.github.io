@@ -1,7 +1,8 @@
 ---
 title: "小节标题"
 order: 10 # 数字小的排在前面
-placement: section # 改为 card 可在首页简介下显示短卡
+placement: section # 改为 card 可同时纳入 CV 并生成独立详情页
+format: markdown # 结构化履历可改为 records，正文格式见 docs/writing.md
 emblem: branch # 可选 branch、bloom、butterfly
 draft: true
 ---

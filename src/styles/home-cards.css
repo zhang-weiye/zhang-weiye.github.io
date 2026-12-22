@@ -1,38 +1,43 @@
-/* 简介占一整行。其他短卡共用正文栏，正文变长时随内容自然增高。 */
-.home-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(14px, 2.2cqi, 20px);
-  max-width: 49rem;
-}
-.home-cards .home-card {
-  --mark-size: clamp(102px, 17cqi, 145px);
+/* 叶片从右下生长。卡片用独立的右栏留出插画和悬停时的舒展空间。 */
+.home-card {
+  --surface: url('../assets/panels/herbarium.svg');
+  --arrow-ink: #daefab;
+  --mark-size: clamp(98px, 14cqi, 125px);
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr);
-  max-width: none;
-  min-height: clamp(138px, 19cqi, 162px);
-  padding: 24px var(--mark-size) 25px clamp(23px, 3.6cqi, 31px);
+  min-height: clamp(134px, 17.8cqi, 153px);
+  padding: 24px calc(var(--mark-size) + 45px) 25px clamp(24px, 4cqi, 34px);
   color: #d5d9bc;
   font-size: clamp(1.125rem, 2.5cqi, 1.25rem);
   line-height: 1.42;
 }
-.home-cards .home-card:first-child {
-  --mark-size: clamp(115px, 23cqi, 199px);
-  grid-column: 1 / -1;
+.home-card:first-child {
+  --mark-size: clamp(115px, 19cqi, 160px);
   min-height: clamp(158px, 21cqi, 184px);
-  font-size: clamp(1.1875rem, 2.75cqi, 1.42rem);
 }
 .home-card .intro-text h2 {
   margin-block: 0 .3em;
   font-size: clamp(1.6rem, 3.7cqi, 2rem);
   font-weight: 400;
   line-height: 1.13;
+  letter-spacing: normal;
   color: var(--card-gold, #f4eacb);
+  overflow-wrap: anywhere;
 }
-.home-card:first-child h2 { font-size: clamp(1.875rem, 4.9cqi, 2.7rem); }
-.home-card .intro-text a { color: var(--card-gold, #afd6b8); }
-.home-card .intro-text a[href^="https://"]::after {
+/* 箭头单独占用右上角。标题和链接均不定位，整卡保持可点击。 */
+.home-card .entry-title > a { color: inherit; }
+.home-card .entry-arrow { top: 21px; right: 28px; }
+.home-cards .home-card::before {
+  /* 让右上叶纹在箭头背后渐暗，保留手绘的亮边。 */
+  background-image: radial-gradient(ellipse 42px 21px at calc(100% - 42px) 31px, #081f19b0 10%, transparent), var(--surface);
+}
+.home-card .home-summary a {
+  position: relative;
+  z-index: 2;
+  color: #afd6b8;
+}
+.home-card .home-summary a[href^="https://"]::after {
   content: "";
   display: inline-block;
   width: .64em;
@@ -42,9 +47,17 @@
   clip-path: polygon(13% 0, 100% 0, 100% 87%, 88% 87%, 84% 24%, 11% 100%, 0 90%, 76% 14%, 13% 12%);
 }
 .home-card .botanical-spray {
+  right: 22px;
+  bottom: 6px;
   width: var(--mark-size);
-  max-height: none;
-  opacity: 1;
+  height: min(var(--mark-size), 100% - 48px);
+}
+.home-card .botanical-spray > svg {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  right: 50%;
+  translate: 50% 0;
 }
 .home-card[data-emblem="bloom"] {
   --surface: url('../assets/panels/meadow.svg');
@@ -56,52 +69,29 @@
 }
 .home-card[data-emblem="bloom"] .vine-trace { color: #eed488; }
 .home-card[data-emblem="butterfly"] .vine-trace { color: #9ed9ac; }
-.home-card:not([data-emblem="branch"]) .botanical-spray > svg {
-  top: 50%;
-  right: 3%;
-  translate: 0 -50%;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .home-card h2 { transition: color 180ms; }
+  .home-card h2 { transition: color 135ms; }
+  .home-card .home-summary a::after {
+    transition: transform 175ms cubic-bezier(.2,.8,.3,1);
+  }
+  .home-card .home-summary a:focus-visible::after { transform: translate(2px, -2px); }
+  @media (hover: hover) and (pointer: fine) {
+    .home-card .home-summary a:hover::after { transform: translate(2px, -2px); }
+  }
+  .home-card .home-summary a:active::after { transform: none; transition-duration: 60ms; }
 }
-@media (min-width: 701px) {
-  .hero-content:has(.home-cards > :nth-child(2)) {
-    padding-block: clamp(52px, calc(var(--hero-height) * .166), 172px) 60px;
+@container hero-copy (max-width: 32rem) {
+  .home-card, .home-card:first-child {
+    --mark-size: clamp(73px, 21cqi, 96px);
+    min-height: 130px;
+    padding: 20px calc(var(--mark-size) + 17px) 21px 20px;
   }
-  @container hero-copy (min-width: 39rem) {
-    .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .home-cards .home-card:not(:first-child) {
-      align-items: start;
-      padding-top: clamp(28px, 4.4cqi, 38px);
-    }
-    .home-card:last-child:nth-child(even) { grid-column: 1 / -1; }
-  }
-}
-/* 横向平板上的三张卡通常排成三行，为最末一张保留阅读空间。 */
-@media (min-width: 701px) and (max-width: 1110px) {
-  .hero-content:has(.home-cards > :nth-child(2)) {
-    padding-block: clamp(44px, calc(var(--hero-height) * .085), 104px) 32px;
-  }
-}
-@container hero-copy (max-width: 29rem) {
-  .home-cards .home-card,
-  .home-cards .home-card:first-child {
-    --mark-size: clamp(80px, 26cqi, 108px);
-    min-height: 126px;
-    padding-block: 20px;
-    padding-left: 20px;
-  }
-  .home-card:first-child h2 { font-size: 1.65rem; }
+  .home-card .botanical-spray { right: 9px; bottom: 7px; }
+  .home-card .entry-arrow { right: 22px; width: 28px; }
 }
 
-/* 手机启用大字时优先保持完整单词，插画移入卡片底部的留白。 */
-@media (max-width: 700px) {
-  @container hero-copy (width < 19rem) {
-    .home-cards .home-card,
-    .home-cards .home-card:first-child {
-      padding: 20px 20px 74px;
-    }
-    .home-card .intro-text h2 { font-size: min(1.6rem, 11.5cqi); }
-    .home-card .botanical-spray { height: 68px; right: 6px; }
-  }
+/* 小屏放大字体时把插画移到正文下方，保留完整的单词。 */
+@container hero-copy (width < 20rem) {
+  .home-card, .home-card:first-child { padding: 20px 20px calc(var(--mark-size) + 9px); }
+  .home-card .intro-text h2 { font-size: min(1.6rem, 10cqi); padding-right: 38px; }
 }

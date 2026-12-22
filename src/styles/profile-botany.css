@@ -1,0 +1,133 @@
+/* 只有插画和窄幅的藤蔓着色。各区独立控制，不移动文字，不启用常驻动画。 */
+.hero-heading:has(.name-sprig), .profile-intro, .profile-chapter {
+  --engaged: 0;
+  --sap-color: #c4e678;
+  --spray-light: #aed74d62;
+}
+.profile-chapter[data-emblem="bloom"] { --sap-color: #f6d68d; --spray-light: #ffb64660; }
+.profile-chapter[data-emblem="butterfly"] { --sap-color: #94e6bf; --spray-light: #52d7b35c; }
+.name-sprig {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  width: clamp(100px,21cqi,176px);
+  aspect-ratio: 1;
+  transform: translate(83%,9%) rotate(4deg);
+}
+.name-sprig .botanical-spray, .chapter-heading .botanical-spray {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+.name-sprig .botanical-spray::before, .chapter-heading .botanical-spray::before {
+  inset: -18%;
+  background: radial-gradient(ellipse closest-side, var(--spray-light), transparent);
+}
+.name-sprig .botanical-spray > svg { filter: brightness(1.29) saturate(1.15); }
+.name-sprig .new-shoot path:first-child { fill: #a7d045; }
+.name-sprig .new-shoot path:last-child { fill: #fff8ae; }
+.name-sprig .new-shoot { filter: drop-shadow(0 0 6px #d6f576b0); }
+.chapter-heading .botanical-spray {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(95px,15.75cqi,132px);
+  aspect-ratio: 1;
+  height: auto;
+  margin: -.4em 0 -.4em -.43em;
+}
+#experience .chapter-heading .botanical-spray { width: clamp(99px,16.5cqi,140px); margin-left: -.63em; }
+.chapter-heading .botanical-spray > svg { filter: saturate(1.15) brightness(1.09); }
+.vine {
+  pointer-events: none;
+  overflow: visible;
+  color: var(--sap-color);
+  display: block;
+  opacity: calc(.18 + var(--engaged) * .82);
+}
+.vine-base, .vine-thread { vector-effect: non-scaling-stroke; stroke: currentColor; stroke-linecap: round; }
+.vine-base { stroke-width: 1; }
+.vine-thread { stroke-width: .9; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--engaged)); }
+.vine-thread:nth-child(2) { stroke-width: 1.5; }
+.vine-thread:nth-child(3) { stroke: #f3e7b1; }
+.vine-leaf { transform: scale(calc(.67 + var(--engaged) * .33)); }
+.vine-line { width: 0; min-width: 0; height: 38px; flex: 1; }
+.profile-signature .vine-line {
+  position: absolute;
+  width: 104%;
+  height: 33px;
+  bottom: -8px;
+  left: 0;
+  opacity: var(--engaged);
+}
+.vine-margin {
+  position: absolute;
+  top: .15em;
+  left: -42px;
+  width: 38px;
+  height: min(100%, 440px);
+  opacity: var(--engaged);
+}
+.bio-actions .vine-line {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  width: calc(100% - 15.5em);
+  transform: scaleX(-1);
+  opacity: var(--engaged);
+}
+.profile-intro::before, .chapter-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -30px -14px auto -24px;
+  height: min(330px, calc(100% + 65px));
+  opacity: var(--engaged);
+  background: radial-gradient(ellipse closest-side at 37% 45%, #95ae4820, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vine { filter: drop-shadow(0 0 4px color-mix(in srgb,var(--sap-color) 65%,transparent)); }
+  .profile-intro::before, .chapter-heading::before, .vine { transition: opacity 340ms ease-out; }
+  .vine-thread {
+    transition: stroke-dashoffset 565ms cubic-bezier(.28,.56,.36,1) calc(var(--unwind) * var(--engaged));
+  }
+  .vine-leaf {
+    transform: rotate(calc(-26deg * (1 - var(--engaged)))) scale(var(--engaged));
+    transition: transform 340ms cubic-bezier(.28,.58,.25,1.32) calc(var(--unwind) * var(--engaged));
+  }
+  .profile-cv span, .profile summary::after { transition: transform 210ms var(--settle); }
+  .profile-cv:is(:hover,:focus-visible) span { transform: translateX(4px); }
+  .profile summary:is(:hover,:focus-visible)::after { transform: scale(1.23); }
+  .profile-chapter:has(:focus-visible), .hero-content:has(.profile-intro :focus-visible) :is(.profile-intro, .hero-heading) { --engaged: 1; }
+  .hero-scene:has(.world-portal:is(:hover,:focus-visible)) .name-sprig { --engaged: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    body:not([data-crossing]) .profile-chapter:hover,
+    body:not([data-crossing]) .hero-content:has(.profile-intro:hover, .name-sprig:hover, .profile-role:hover) :is(.profile-intro, .hero-heading) { --engaged: 1; }
+  }
+  @media (hover: none) {
+    .profile-chapter:has(.chapter-heading[data-growing]),
+    .hero-content:has(.profile-signature[data-growing], .profile-contacts button[aria-expanded=true]) :is(.profile-intro, .hero-heading),
+    .hero-content:has(.bio-more[open]) :is(.profile-intro, .hero-heading),
+    .hero-content:has(.name-sprig:active) :is(.profile-intro, .hero-heading) { --engaged: 1; }
+  }
+}
+@media (max-width: 1000px) {
+  .vine-margin { left: -28px; width: 24px; }
+}
+@media (max-width: 700px) {
+  .name-sprig { width: min(96px,19.8vw); bottom: 1px; right: 2%; transform: rotate(10deg); }
+  .profile-signature .vine-line { width: 76%; height: 21px; }
+  .profile-intro::before, .chapter-heading::before { inset-inline: 0; }
+  .vine-margin { left: calc(0px - var(--mobile-reading-inset) + 2px); width: calc(var(--mobile-reading-inset) - 5px); height: min(100%, 450px); }
+}
+@container hero-copy (max-width: 35rem) {
+  .bio-actions .vine-line { display: none; }
+  .chapter-heading .botanical-spray { width: min(26cqi,110px); }
+  #experience .chapter-heading .botanical-spray { width: min(28cqi,116px); }
+  .chapter-name .vine-line { height: 27px; }
+}
+@container hero-copy (max-width: 26rem) {
+  .chapter-name .vine-line { position: absolute; right: 0; bottom: -.6em; height: 16px; width: 70%; opacity: var(--engaged); }
+}

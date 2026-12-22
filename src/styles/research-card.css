@@ -1,0 +1,166 @@
+/* 卡片与主画共用冷蓝金属和暖色切面。日期只在仪器栏中出现一次。 */
+.research-card {
+  --surface: url('../assets/panels/dossier.svg');
+  --arrow-ink: #95c7df;
+  --meta-ink: #abc8db;
+  --script-ink: #cdd9e2;
+  --bay: clamp(128px,19.65cqi,160px);
+  display: grid;
+  grid-template-columns: var(--bay) minmax(0,1fr);
+  column-gap: clamp(15px,2.4cqi,22px);
+  padding: 0 clamp(50px,7.5cqi,65px) 0 6px;
+  min-height: clamp(151px,20.5cqi,170px);
+}
+.research-card .instrument-bay {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  min-width: 0;
+  padding: 12px 0 13px;
+  gap: 7px;
+}
+.instrument-bay::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 5px -2px 6px -2px;
+  background: linear-gradient(140deg,#3158794a 7%,#0a1e34b0 53%,#0a203283 91%);
+  clip-path: polygon(14% 0,100% 0,100% 14%,94% 21%,94% 80%,98% 85%,98% 100%,14% 100%,0 88%,0 12%);
+}
+.instrument-bay::after {
+  content: "";
+  position: absolute;
+  inset: 12% 3px 10% auto;
+  width: 7px;
+  background: linear-gradient(#9bc9de67, #72b3d4 16%, #6392b366 18%, #6eabcc44 82%, #82c9ee 84%, #659bc44a);
+  clip-path: polygon(82% 0,100% 0,100% 9%,22% 15%,22% 85%,100% 91%,100% 100%,82% 100%,82% 92%,0 86%,0 14%,82% 8%);
+}
+.research-card .entry-emblem {
+  width: min(68%, 106px);
+  flex: none;
+  isolation: isolate;
+}
+.research-card .entry-emblem::before, .research-card .entry-emblem::after {
+  content: "";
+  position: absolute;
+  inset: -6% -21%;
+  pointer-events: none;
+  z-index: -1;
+}
+.research-card .entry-emblem::before { background: url('../assets/panels/brush-light.svg') center / contain no-repeat; }
+.research-card .entry-emblem::after {
+  opacity: calc(.13 + .82 * var(--lit));
+  background: radial-gradient(ellipse closest-side,#34ddff60, #278bea35 55%,transparent 94%);
+}
+/* 按实心部分的视觉重量匹配三件装置，保留屏幕开启的空间。 */
+.research-card[data-emblem="laptop"] .entry-emblem > svg { scale: 1.02; }
+.research-card[data-emblem="chip"] .entry-emblem > svg { scale: 1.045; }
+.research-card[data-emblem="arm"] .entry-emblem > svg { scale: .93; translate: 0 1px; }
+.research-card .entry-meta {
+  text-align: center;
+  font-size: .875rem;
+  line-height: 1.32;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+.research-card > article {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-block: 24px 15px;
+}
+.research-card .entry-title {
+  font-size: clamp(1.45rem,3.15cqi,1.72rem);
+  line-height: 1.15;
+  letter-spacing: -.024em;
+}
+.research-card .entry-copy {
+  margin-top: .45em;
+  line-height: 1.43;
+  text-wrap: pretty;
+}
+.research-card .entry-arrow {
+  top: calc(50% - 10px);
+  right: 21px;
+  width: 30px;
+}
+.research-card .research-resources {
+  margin-top: auto;
+  padding-top: .48em;
+  column-gap: clamp(.8em,2.5cqi,1.5em);
+  position: static;
+}
+.research-card .research-resources .entry-link {
+  font-size: .93rem;
+  color: #a9cee0;
+  gap: .38em;
+}
+.research-card .entry-link svg { color: #69c6f6; }
+.research-card .research-resources .entry-link:is(:hover,:focus-visible,:active) { color: #ffda98; }
+.research-card .entry-link:is(:hover,:focus-visible,:active) svg { color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .research-card .entry-emblem::after { transition: opacity 280ms; }
+  .research-card .entry-emblem::before {
+    transform: translate(calc(4px * var(--engaged)), calc(-3px * var(--engaged)));
+    transition: transform 430ms cubic-bezier(.21,.75,.29,1.08);
+  }
+}
+@container hero-copy (max-width: 42rem) {
+  .research-card .research-resources {
+    display: grid;
+    grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
+    gap: 0 .65rem;
+    max-width: 18.2rem;
+  }
+  .research-card .entry-arrow { right: 15px; width: 26px; }
+  .research-card > article { padding-block: 21px 18px; }
+}
+@container hero-copy (max-width: 35rem) {
+  .research-card {
+    padding: 20px clamp(17px,5cqi,24px) 18px;
+    grid-template-columns: clamp(62px,19cqi,84px) minmax(0,1fr);
+    gap: 0 .95rem;
+    align-items: center;
+  }
+  .research-card .instrument-bay, .research-card > article { display: contents; }
+  .instrument-bay::before, .instrument-bay::after { display: none; }
+  .research-card .entry-emblem { width: 100%; grid-area: 1 / 1 / 3 / 2; }
+  .research-card .entry-emblem::before { inset: -5% -14%; }
+  .research-card .entry-meta { grid-area: 1 / 2; text-align: left; align-self: end; padding-right: 29px; }
+  .research-card .entry-title { grid-area: 2 / 2; align-self: start; margin-top: .22em; font-size: 1.37rem; }
+  .research-card:not(:has(.entry-meta)) .entry-title { grid-row: 1 / 3; padding-right: 29px; align-self: center; }
+  .research-card .entry-arrow { top: 20px; right: 16px; width: 24px; }
+  .research-card .entry-copy { grid-area: 3 / 1 / 4 / -1; margin-top: .92em; }
+  .research-card .research-resources { grid-area: 4 / 1 / 5 / -1; }
+  .research-card .research-resources .entry-link { min-height: 44px; font-size: 1rem; }
+}
+@container hero-copy (max-width: 23rem) {
+  .research-card .entry-emblem { grid-row: 1; }
+  .research-card .entry-meta { align-self: center; padding-right: 30px; }
+  .research-card .entry-title, .research-card:not(:has(.entry-meta)) .entry-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: .62em;
+    padding-right: 0;
+  }
+  .research-card .entry-copy { margin-top: .48em; }
+  .research-card .entry-arrow { top: 39px; }
+}
+
+/* 矮屏先减少顶部留白，卡片仍由实际内容撑开。 */
+@media (min-width: 1080px) and (max-height: 850px) {
+  .hero-content:has(.entry-list.research-grid) {
+    padding-block-start: clamp(25px, calc(var(--viewport-block) - 742px), calc(var(--hero-height) * .105));
+    padding-block-end: 17px;
+  }
+  .research-card { min-height: clamp(150px,20.8svh,166px); }
+  .research-card .instrument-bay { padding-block: 10px 11px; }
+  .research-card .entry-emblem { width: min(68%,100px); }
+  .research-card > article { padding-block: 21px 13px; }
+  .research-card .research-resources { padding-top: .3em; }
+}

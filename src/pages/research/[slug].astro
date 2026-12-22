@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import ResearchResources from '../../components/ResearchResources.astro';
 import { formatDate, listResearch } from '../../lib/content';
 import { sitePath } from '../../lib/paths';
 
@@ -15,7 +16,7 @@ export async function getStaticPaths() {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { entry } = Astro.props;
-const { title, description, kind, date, links, tags } = entry.data;
+const { title, description, date, links, tags } = entry.data;
 const { Content } = await render(entry);
 ---
 
@@ -27,22 +28,15 @@ const { Content } = await render(entry);
   backLabel="Back to Research"
 >
   <Fragment slot="meta">
-    <span>{kind}</span>
-    {date && (
-      <>
-        <span aria-hidden="true"> · </span>
-        <time datetime={date.toISOString()}>{formatDate(date)}</time>
-      </>
-    )}
-    {tags.length > 0 && <span> · {tags.join(' / ')}</span>}
+    {date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
+    {date && tags.length > 0 && <span aria-hidden="true"> · </span>}
+    {tags.length > 0 && <span>{tags.join(' / ')}</span>}
   </Fragment>
   <Content />
   {links.length > 0 && (
     <section>
-      <h2>Related links</h2>
-      <ul class="reading-links">
-        {links.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
-      </ul>
+      <h2>Resources</h2>
+      <ResearchResources links={links} detail />
     </section>
   )}
 </ReadingLayout>

@@ -17,6 +17,7 @@ interface Props {
   title: string;
   description?: string;
   world: World;
+  noindex?: boolean;
   typography?: 'article';
 }
 
@@ -29,6 +30,7 @@ const isWorldIndex = navigation.some(({ path }) => sitePath(path) === Astro.url.
 <html lang={site.language}>
   <head>
     <meta charset="utf-8" />
+    {Astro.props.noindex && <meta name="robots" content="noindex" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · {site.title}</title>
     {description && <meta name="description" content={description} />}

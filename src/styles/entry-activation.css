@@ -1,21 +1,35 @@
 /* 保留标题链接的整卡命中区。按住只压下插画，真正触发链接后才确认。 */
 @media (prefers-reduced-motion: no-preference) {
+  .home-card:has(.entry-title > a:active) .botanical-spray,
   :is(.research-card, .blog-entry):has(.entry-title > a:active) .entry-emblem {
     scale: .91;
     transition: scale 65ms ease-out, transform 160ms var(--settle);
   }
-  :is(.research-card, .blog-entry)[data-entry-opening] { --lit: 1; }
+  .entry-title > a:active .entry-arrow {
+    transform: translateX(1px);
+    transition-duration: 55ms;
+    transition-delay: 0ms;
+  }
+  :is(.home-card, .research-card, .blog-entry)[data-entry-opening] { --lit: 1; }
   [data-entry-opening] .card-inlay,
   [data-entry-opening] .card-inlay .draw-line {
     transition: none;
   }
   [data-entry-opening] .entry-title a,
-  :is(.research-card, .blog-entry)[data-entry-opening]::after {
+  [data-entry-opening] .entry-arrow {
     color: #fff2c8;
     transition: color 55ms;
   }
-  [data-entry-opening]::after {
+  [data-entry-opening] .entry-arrow {
     animation: entry-depart 180ms cubic-bezier(.15,.7,.23,1) both;
+  }
+
+  /* Home 沿用卡面的叶脉和插画，在确认的一拍点亮叶梢。 */
+  .home-card[data-entry-opening] .vine-trace { color: #ffdf97; }
+  .home-card[data-entry-opening] .vine-tip,
+  .home-card[data-entry-opening] .botanical-spray::before {
+    opacity: 1;
+    transition: none;
   }
 
   /* Research：零件合拢，机匣的两侧同时扣紧，蓝白色锁齿落位。 */
@@ -24,14 +38,17 @@
     color: #ffe6a2;
     animation: entry-latch 165ms steps(5, end) both;
   }
-  .research-card[data-entry-opening] :is(.plate-low, .plate-high) {
-    transition: transform 115ms cubic-bezier(.25,.81,.39,1.22);
+  .research-card[data-entry-opening] .laptop-spill {
+    opacity: 1;
+    transition: opacity 65ms ease-out;
   }
-  .research-card[data-entry-opening] .plate-high { transform: translateY(3px); }
-  .research-card[data-entry-opening] .plate-low { transform: translateY(-3px); }
-  .research-card[data-entry-opening] .sat-drive {
-    transform-origin: 56px 83px;
-    animation: entry-thrust 165ms ease-out both;
+  .research-card[data-entry-opening] :is(.chip-lid, .chip-die) {
+    transform: translateY(1px);
+    transition: transform 130ms cubic-bezier(.22,.71,.25,1.23);
+  }
+  .research-card[data-entry-opening] .die-light {
+    transform-origin: 90px 61px;
+    animation: entry-grip 160ms ease-out both;
   }
   .research-card[data-entry-opening] .arm-glow {
     transform-origin: 85px 78px;
@@ -69,11 +86,6 @@
     transform: scale(1.55);
   }
 
-  @keyframes entry-thrust {
-    from { opacity: 0; transform: scaleY(.1); }
-    42% { opacity: 1; transform: scaleY(1.3); }
-    to { opacity: .8; transform: scaleY(.75); }
-  }
   @keyframes entry-grip {
     from { opacity: .6; transform: scale(.6); }
     45% { opacity: 1; transform: scale(1.6); }

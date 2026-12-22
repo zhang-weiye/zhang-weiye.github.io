@@ -1,0 +1,58 @@
+/* 静态标题用亮蓝，交互沿用卡片的金色与开启反馈。 */
+.research-card:not([data-entry-opening]) .entry-title a {
+  color: var(--card-gold, #96dbff);
+}
+[data-world="technology"] .reading-title { color: #96dbff; }
+[data-world="technology"] .reading-meta:empty { display: none; }
+
+/* 链接置于整卡的命中层之上，沿用 entry-link 的焦点轮廓和颜色反馈。 */
+ul.research-resources {
+  margin-block: .5rem 0;
+  padding: 0;
+  gap: 0 1rem;
+}
+.research-resources > li { min-width: 0; max-width: 100%; }
+.research-resources .entry-link {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: .35em;
+  max-width: 100%;
+  min-height: 2rem;
+  margin: 0;
+  color: #afdff7;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.research-resources svg {
+  flex: none;
+  width: 1.08em;
+  height: 1.08em;
+  color: #77caff;
+}
+.research-resources .entry-link:is(:hover, :active, :focus-visible) svg { color: inherit; }
+.reading-prose .research-search-note {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 1rem;
+}
+@media (any-pointer: coarse) {
+  .research-resources .entry-link { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .research-resources .entry-link { text-decoration: underline; }
+  .research-resources svg { color: LinkText; }
+}
+
+/* 阅读页去掉普通正文列表的缩进。手机保持与主卡相同的两列。 */
+.reading-prose ul.research-resources { padding: 0; }
+@media (max-width: 35rem) {
+  .reading-prose .research-resources {
+    display: grid;
+    grid-template-columns: minmax(0,.8fr) minmax(0,1fr);
+    gap: 0 .5rem;
+    max-width: 19rem;
+  }
+  .reading-prose .research-resources .entry-link { min-height: 44px; }
+}

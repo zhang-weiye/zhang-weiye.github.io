@@ -1,4 +1,5 @@
 ---
+import CardArt from './CardArt.astro';
 import { getWorldArt } from '../lib/world-art';
 import type { World } from '../lib/site';
 import WorldPortal from './WorldPortal.astro';
@@ -15,9 +16,10 @@ interface Props {
   title: string;
   world: World;
   withSections?: boolean;
+  sample?: boolean;
 }
 
-const { title, world, withSections = false } = Astro.props;
+const { title, world, withSections = false, sample = false } = Astro.props;
 const worldArt = await getWorldArt();
 const [paintingPath, texturePath, ornamentPath] = worldArt[world];
 ---
@@ -67,8 +69,23 @@ const [paintingPath, texturePath, ornamentPath] = worldArt[world];
     <WorldPortal world={world} />
     <div class="hero-content">
       <header class="hero-heading">
-        <h1 class="hero-title"><span>{title}</span></h1>
-        <hr class="tw-divider hero-divider" data-world={world} aria-hidden="true" />
+        {world === 'nature' ? (
+          <>
+            <div class="profile-signature">
+              {sample && <span class="sample-label">Fictional profile</span>}
+              <h1 class="hero-title"><span>{title}</span></h1>
+              <slot name="vine" />
+              <div class="name-sprig" data-emblem="branch"><CardArt emblem="branch" cardId="name" /></div>
+              <hr class="tw-divider hero-divider" data-world={world} aria-hidden="true" />
+            </div>
+            <slot name="byline" />
+          </>
+        ) : (
+          <>
+            <h1 class="hero-title"><span>{title}</span></h1>
+            <hr class="tw-divider hero-divider" data-world={world} aria-hidden="true" />
+          </>
+        )}
       </header>
       <div class="page-content"><slot /></div>
     </div>

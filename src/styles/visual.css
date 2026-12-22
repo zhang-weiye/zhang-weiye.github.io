@@ -191,12 +191,12 @@
   overflow-wrap: anywhere;
 }
 
-/* 条目增多时为两排卡片留出空间。标题保持主题设定的字号。 */
+/* 三页的单列列表共用起始位置，标题保持主题设定的字号。 */
 @media (min-width: 701px) {
-  .hero-content:has(.research-grid, .blog-list) {
+  .hero-content:has(.entry-list) {
     padding-block: clamp(50px, calc(var(--hero-height) * .105), 150px) 52px;
   }
-  .hero-content:has(.research-grid, .blog-list) .hero-divider { margin-block: 14px 20px; }
+  .hero-content:has(.entry-list) .hero-divider { margin-block: 14px 20px; }
 }
 
 @media (max-width: 700px) {

@@ -17,10 +17,17 @@ function newestFirst(a: DatedEntry, b: DatedEntry) {
   return bDate.getTime() - aDate.getTime() || byId(a, b);
 }
 
-/** 获取必需的首页简介与按 order 升序排列的已发布模块。 */
+export interface AboutCard {
+  entry: CollectionEntry<'about'> | CollectionEntry<'aboutSections'>;
+  title: string;
+  slug: string | undefined;
+}
+
+/** 首页和详情共享卡片顺序、标题与地址。简介用 /about/，不占用小节的目录名。 */
 export async function getAboutPage(): Promise<{
   intro: CollectionEntry<'about'>;
   sections: CollectionEntry<'aboutSections'>[];
+  cards: AboutCard[];
 }> {
   const [intro, sections] = await Promise.all([
     getEntry('about', 'index'),
@@ -28,10 +35,12 @@ export async function getAboutPage(): Promise<{
   ]);
   if (!intro) throw new Error('Missing the Home introduction at content/about/index.md.');
 
-  return {
-    intro,
-    sections: sections.sort((a, b) => a.data.order - b.data.order || byId(a, b)),
-  };
+  sections.sort((a, b) => a.data.order - b.data.order || byId(a, b));
+  const cards: AboutCard[] = [{ entry: intro, title: intro.data.cardTitle, slug: undefined }];
+  for (const entry of sections) {
+    if (entry.data.placement === 'card') cards.push({ entry, title: entry.data.title, slug: entry.id });
+  }
+  return { intro, sections, cards };
 }
 
 /** 获取公开研究记录。以后按 kind、tags 分类可在这一层扩展。 */

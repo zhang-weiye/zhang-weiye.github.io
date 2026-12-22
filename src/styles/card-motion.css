@@ -1,27 +1,28 @@
-/*
- * 一次进入、定格、反向退出。只改变绘画层，卡片的文字与点击框固定。
- * --lit 控制静态反馈，--engaged 只在允许动画时启用，0/1 同时决定进场延时。
- */
-:is(.intro-copy, .about-section, .research-card, .blog-entry) {
-  --lit: 0;
+/* 仅详情链接触发整卡反馈。资源和正文链接单独响应。 */
+:is(.research-card, .blog-entry, .home-card, .about-section) {
   --engaged: 0;
   --settle: cubic-bezier(.2,.83,.26,1);
 }
+:is(.home-card, .research-card, .blog-entry) { --lit: 0; }
+
 @media (hover: hover) and (pointer: fine) {
-  body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog-entry):hover {
+  body:not([data-crossing]) :is(.home-card, .research-card, .blog-entry):has(.entry-title > a:hover):not(:has(.entry-link:focus-visible, .home-summary a:focus-visible)) {
     --lit: 1;
     --card-gold: #ffda98;
   }
+  body:not([data-crossing]) :is(.home-summary a, .about-section a, .entry-link):hover {
+    color: #ffda98;
+    text-decoration-thickness: .1em;
+  }
 }
-body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog-entry):has(:focus-visible),
-:is(.research-card, .blog-entry):active {
+body:not([data-crossing]) :is(.home-card, .research-card, .blog-entry):has(.entry-title > a:is(:focus-visible, :active)) {
   --lit: 1;
   --card-gold: #ffda98;
 }
-
-.entry-title a { color: var(--card-gold, #f6ead7); }
-:is(.research-card, .blog-entry)::after { color: var(--card-gold, var(--arrow-ink)); }
-.intro-copy a { color: var(--card-gold, #ccda92); }
+body :is(.home-summary a, .about-section a, .entry-link):is(:focus-visible, :active) {
+  color: #ffda98;
+  text-decoration-thickness: .1em;
+}
 
 .botanical-spray > svg,
 .entry-emblem > svg {
@@ -63,7 +64,7 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
 }
 .botanical-spray::before {
   inset: 0;
-  background: radial-gradient(ellipse at 63% 58%, var(--spray-light, #bdcd5942), transparent 63%);
+  background: radial-gradient(ellipse closest-side, var(--spray-light, #bdcd5942), transparent);
 }
 .blog-entry .entry-emblem::before {
   inset: -18%;
@@ -71,7 +72,10 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.intro-copy, .about-section, .research-card, .blog-entry) {
+  @media (hover: hover) and (pointer: fine) {
+    body:not([data-crossing]) .about-section:hover .botanical-spray { --engaged: 1; }
+  }
+  :is(.home-card, .research-card, .blog-entry) {
     --engaged: var(--lit);
   }
   .card-inlay { transition: opacity 155ms ease-out; }
@@ -80,12 +84,29 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
     stroke-dashoffset: calc(1 - var(--engaged));
     transition: stroke-dashoffset 450ms var(--settle);
   }
-  .entry-title a, .intro-copy a { transition: color 135ms; }
-  :is(.research-card, .blog-entry)::after {
+  .entry-title a, .home-summary a, .entry-link { transition: color 135ms; }
+
+  /* 箭头向右，尾迹留在原处，文字和命中范围不移动。 */
+  .entry-arrow {
     transform: translateX(calc(5px * var(--engaged)));
-    transition: transform 235ms var(--settle) calc(90ms * var(--engaged)), color 140ms;
+    transition: transform 225ms var(--settle) calc(40ms * var(--engaged)), color 135ms;
   }
-  :is(.research-card, .blog-entry):active::after { transform: translateX(2px); transition-duration: 55ms; }
+  .arrow-tail {
+    opacity: calc(.68 + .32 * var(--engaged));
+    transform: translateX(calc(-5px * var(--engaged)));
+    transition: transform 225ms var(--settle), opacity 140ms;
+  }
+  .arrow-shaft {
+    transform-origin: 29px 11px;
+    transform: scaleX(calc(1 + .24 * var(--engaged)));
+    transition: transform 225ms var(--settle);
+  }
+  .research-card .entry-arrow { transition-timing-function: cubic-bezier(.22,.8,.24,1.28), ease; }
+  .blog-entry .arrow-tail {
+    transform-origin: 5px 11px;
+    transform: translateX(calc(-5px * var(--engaged))) rotate(calc(90deg * var(--engaged)));
+    transition-duration: 390ms, 160ms;
+  }
 
   /* 自然：枝干先迎风偏转，叶片从根到梢依次舒展。 */
   [data-emblem="branch"] .botanical-spray > svg {
@@ -108,6 +129,7 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
     stroke-dashoffset: calc(1 - var(--engaged));
     transition: stroke-dashoffset 490ms ease-out, opacity 170ms;
   }
+
   .vine-tip, .botanical-spray::before {
     opacity: var(--engaged);
     transition: opacity 310ms ease-out calc(135ms * var(--engaged));

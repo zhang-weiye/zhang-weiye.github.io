@@ -1,5 +1,10 @@
-/* Research 三个装置共用同一张卡面的开关。只有零件受力，文字和链接位置不变。
-   芯片使用 96 单位画布，卫星与机械臂的铰链坐标在 112 单位的局部画布内。 */
+/* 单次动作由研究卡上的 --engaged 驱动。未交互时没有动画或逐帧脚本。 */
+.chip-gap { opacity: .35; }
+.chip-pulse { opacity: 0; }
+.die-light { opacity: .28; }
+.laptop-lid { transform-origin: 0 0; transform: skewX(13deg) scaleY(.92); }
+.laptop-code { opacity: .7; }
+.laptop-spill { opacity: .12; }
 @media (prefers-reduced-motion: no-preference) {
   .circuit-trace .draw-line { transition-duration: 285ms; transition-timing-function: ease-in-out; }
   .lock-teeth {
@@ -7,43 +12,45 @@
     transition: transform 156ms cubic-bezier(.1,.72,.21,1.34) calc(150ms * var(--engaged));
   }
 
-  /* 芯片的上下两层从中心错开。 */
-  .research-card[data-emblem="stack"] .entry-emblem {
-    transform: scale(calc(1 + .095 * var(--engaged)));
-    transition: transform 205ms var(--settle);
+  /* 铰链位于屏幕局部坐标的 y=0。屏幕和底座共用同一条边，开合时键盘保持静止。 */
+  .laptop-lid {
+    transform: skewX(calc(13deg - 10deg * var(--engaged))) scaleY(calc(.92 + .10 * var(--engaged)));
+    transition: transform 410ms cubic-bezier(.18,.72,.18,1.16);
   }
-  .plate-low, .plate-high {
-    transition: transform 325ms cubic-bezier(.2,.65,.14,1.3) calc(45ms * var(--engaged));
+  .laptop-code {
+    --line: 0;
+    opacity: calc(.5 + .5 * var(--engaged));
+    transform: scaleX(calc(.72 + .28 * var(--engaged)));
+    transform-origin: 57px 0;
+    transition: transform 165ms ease-out, opacity 120ms ease-out;
+    transition-delay: calc((95ms + 75ms * var(--line)) * var(--engaged));
   }
-  .plate-high { transform: translateY(calc(-11px * var(--engaged))); }
-  .plate-low { transform: translateY(calc(10px * var(--engaged))); }
-
-  /* 卫星转向，外翼滑出，天线独立调整俯仰后送出一道信号。 */
-  .sat-flight {
-    transform-origin: 56px 56px;
-    transform: translateY(calc(-4px * var(--engaged))) rotate(calc(14deg * var(--engaged)));
-    transition: transform 420ms cubic-bezier(.24,.76,.24,1.16);
-  }
-  .sat-wing {
-    transform: translateX(calc(-16px * var(--engaged)));
-    transition: transform 320ms cubic-bezier(.22,.74,.22,1.14) calc(55ms * var(--engaged));
-  }
-  .sat-dish {
-    transform-origin: 56px 36px;
-    transform: rotate(calc(-26deg * var(--engaged)));
-    transition: transform 310ms var(--settle) calc(135ms * var(--engaged));
-  }
-  .sat-signal {
-    opacity: var(--engaged);
-    transform-origin: 55px 5px;
-    transform: scale(calc(.28 + .72 * var(--engaged)));
-    transition: transform 260ms var(--settle) calc(280ms * var(--engaged)),
-      opacity 110ms ease-out calc(280ms * var(--engaged));
+  .laptop-code + .laptop-code { --line: 1; }
+  .laptop-code + .laptop-code + .laptop-code { --line: 2; }
+  .laptop-code + .laptop-code + .laptop-code + .laptop-code { --line: 3; }
+  .laptop-spill {
+    opacity: calc(.1 + .7 * var(--engaged));
+    transition: opacity 255ms ease-out calc(130ms * var(--engaged));
   }
 
-  .sat-echo {
+  /* 计算。封装与晶片分两拍升起，铜线按总线方向点亮。 */
+  .chip-lid {
+    transform: translateY(calc(-6px * var(--engaged)));
+    transition: transform 330ms cubic-bezier(.23,.79,.25,1.18);
+  }
+  .chip-die {
+    transform: translateY(calc(-12px * var(--engaged)));
+    transition: transform 380ms cubic-bezier(.23,.75,.24,1.22) calc(65ms * var(--engaged));
+  }
+  .chip-pulse {
     opacity: var(--engaged);
-    transition: opacity 130ms ease-out calc(410ms * var(--engaged));
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--engaged));
+    transition: stroke-dashoffset 305ms ease-out calc(160ms * var(--engaged)), opacity 135ms ease-out calc(140ms * var(--engaged));
+  }
+  .chip-gap, .die-light {
+    opacity: calc(.32 + .68 * var(--engaged));
+    transition: opacity 230ms ease-out calc(120ms * var(--engaged));
   }
 
   /* 肩、肘、腕共用一条速度曲线，角度之和为零，夹爪下探时始终竖直。

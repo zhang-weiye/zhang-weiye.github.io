@@ -1,28 +1,27 @@
 # Three Worlds, One Universe
 
-[Weiye Zhang 的个人主页](https://zhang-weiye.github.io/) · [Research](https://zhang-weiye.github.io/research/) · [Blog](https://zhang-weiye.github.io/blog/)
+[Home](https://zhang-weiye.github.io/) · [Research](https://zhang-weiye.github.io/research/) · [Blog](https://zhang-weiye.github.io/blog/)
 
-个人介绍、研究与博客都用 Markdown 维护。每篇内容有独立目录，图片、附件和正文放在一起。提交到 `main` 后，GitHub Actions 自动检查、构建并更新主页。
+在 `content/` 里编辑 Markdown，就能更新主页、研究和博客。提交到 `main` 后，GitHub Actions 自动检查、构建并部署到 GitHub Pages。[查看最近一次发布](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)
 
-## 只想更新内容
+**当前公开的是示例内容。** Rowan Lin、学校、履历和成果均为虚构。Research 和 Blog 各有三篇示例。示例联系方式只展示样例值，研究资源会打开外部检索页。示例模式会要求搜索引擎跳过 Home 和 CV，访客仍可直接打开。
 
-| 想做什么 | 编辑位置 | 可复制的起点 |
+## 从哪里改
+
+| 想更新的内容 | 编辑位置 | 写法 |
 | --- | --- | --- |
-| 修改首页简介或放简历 | [content/about/index.md](content/about/index.md) | [直接编辑简介](https://github.com/zhang-weiye/zhang-weiye.github.io/edit/main/content/about/index.md) |
-| 修改首页的两张短卡 | [Achievements](content/about/sections/achievements/index.md) 与 [Experience](content/about/sections/experience/index.md) | 编辑各自的 Markdown 正文 |
-| 加经历、发表或奖项 | [content/about/sections/](content/about/sections/) | [首页小节模板](templates/section/index.md) |
-| 加论文或项目 | [content/research/](content/research/) | [研究模板](templates/research/index.md) |
-| 写博客 | [content/blog/](content/blog/) | [博客模板](templates/blog/index.md) |
+| 姓名、身份、简介和联系方式 | [首页简介](content/about/index.md) · [在 GitHub 编辑](https://github.com/zhang-weiye/zhang-weiye.github.io/edit/main/content/about/index.md) | 正文直接显示在 Home。正文中用前后留空行的 `---` 分出 **More about me** 的内容 |
+| 论文、项目、奖项 | [Achievements](content/about/sections/achievements/index.md) | 每行一项，可另写 CV 长说明 |
+| 教育与工作经历 | [Experience](content/about/sections/experience/index.md) | 每行一段，按文件顺序生成藤蔓时间轴 |
+| 首页新增一节 | [小节模板](templates/section/index.md) | 用 Markdown 写图文，设 `placement: card` 可将本节加入 CV 并生成详情页 |
+| 新研究 | [研究目录](content/research/) · [模板](templates/research/index.md) | 填写标题和摘要，可选 `laptop`、`chip` 或 `arm` 插画，用 `links` 添加项目资源 |
+| 新博客 | [博客目录](content/blog/) · [模板](templates/blog/index.md) | 填写标题、日期和正文，图片放 `figures/`，下载资料放 `files/` |
 
-Research 和 Blog 各有三篇公开示例，用于展示卡片、插图与详情页。想撤下某一篇时，将对应目录中 `index.md` 顶部的 `draft` 改为 `true`，提交后它会从网站移除。
+**换成自己的资料**　先替换简介、`contacts`、成果和经历，再将简介里的 `sample` 改为 `false`，启用真实的邮件和个人主页链接。**View CV** 会从同一份资料生成[可打印履历](https://zhang-weiye.github.io/about/)。[查看联系方式与履历的填写示例](docs/writing.md#首页和履历)
 
-Home 的 Introduction 放个人介绍与联系方式。Achievements 和 Experience 目前只有类别提示，分别预留给代表成果、奖项，以及教育与工作经历。短卡适合写一两条重点，较长的经历或清单可另加首页小节。
+**发一篇新博客**　在[博客目录](content/blog/)选择 **Add file → Create new file**，文件名填 `my-first-post/index.md`。复制模板，替换示例字段和正文。确认配图与附件已放入对应目录，将 `draft` 改为 `false` 后提交。发布成功后，列表会出现新卡片，文章地址为 `/blog/my-first-post/`。研究项目同样按目录添加。
 
-**发一篇新博客** — 在 [博客目录](content/blog/) 中选 **Add file → Create new file**，文件名填 `my-first-post/index.md`。复制博客模板，改标题、日期和正文。配图放在这篇文章旁边的 `figures/`，下载材料放在 `files/`。准备好后把 `draft: true` 改为 `draft: false`，提交到 `main`。新文章会出现在列表和 `/blog/my-first-post/`。
-
-**这是公开仓库。** 草稿开关只控制网站展示，提交到仓库的文字、图片与附件仍可被别人看到。未公开论文、私人简历和密钥请留在本地。
-
-[完整写作指南](docs/writing.md) 介绍网页上传、图片引用、PDF、首页排序和撤下文章。[查看最近一次发布](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml) 可以确认网站是否更新成功。
+**撤下示例**　将对应研究、博客或履历小节的 `draft` 改为 `true` 并提交。公开仓库的文件和历史仍可见，私人材料和密钥请留在本地。[完整写作与上传指南](docs/writing.md)
 
 ## 在电脑上预览
 

@@ -1,23 +1,12 @@
-/* 保留语义化列表。绘制的底板独立于正文，随真实内容增高。 */
-.research-grid,
-.blog-list {
+/* 三页只共用列表的行宽和间距。各主题自行安排卡面上的文字和插画。 */
+.entry-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(14px, 1.4vw, 22px);
+  gap: clamp(12px, 1vw, 18px);
+  max-width: var(--reading-width);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* 双列时，左列离反应堆更远。只收暗底板，文字和装置保留原色。 */
-@media (min-width: 701px) {
-  @container hero-copy (min-width: 35rem) {
-    .research-card:nth-child(odd)::before { opacity: .79; }
-  }
-}
-
-@container hero-copy (min-width: 35rem) {
-  .research-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .research-card,
@@ -42,18 +31,11 @@
   pointer-events: none;
 }
 
-/* 叶脉与枝条只在右侧收笔，简介仍可包含普通 Markdown 与链接。 */
-.intro-copy,
+/* 首页正文小节独立排版，不随上方的卡片列表变动。 */
 .about-section {
   --surface: url('../assets/panels/herbarium.svg');
   max-width: 43rem;
   padding: clamp(24px, 4cqi, 36px) clamp(116px, 20cqi, 168px) clamp(26px, 4cqi, 38px) clamp(25px, 4cqi, 40px);
-}
-
-.intro-copy {
-  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
-  line-height: 1.56;
-  color: #f0e7ce;
 }
 
 .botanical-spray {
@@ -67,35 +49,13 @@
 }
 
 .about-section h2 { margin-block-start: 0; }
-.intro-copy a { color: #ccda92; }
-.intro-copy a:hover { color: #ffe0a0; }
 
-.research-card {
-  --surface: url('../assets/panels/dossier.svg');
-  --arrow-ink: #99cde0;
-  --meta-ink: #a4c6d9;
-  --script-ink: #c5d1d7;
-  padding: 20px clamp(21px, 3cqi, 28px) 26px;
-}
-.entry-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 54px;
-  margin: 0 28px 13px -3px;
-}
-
+/* 共用插画容器。研究装置的版面在 research-card.css。 */
 .entry-emblem {
   display: block;
-  width: 54px;
   aspect-ratio: 1;
   position: relative;
-  flex-shrink: 0;
   pointer-events: none;
-}
-.blog-list {
-  gap: clamp(12px, 1vw, 18px);
-  max-width: 51rem;
 }
 .blog-entry {
   --surface: url('../assets/panels/folio.svg');
@@ -109,7 +69,7 @@
   padding: 21px clamp(55px, 8cqi, 73px) 23px clamp(18px, 3.2cqi, 32px);
 }
 
-.blog-entry .entry-emblem { width: clamp(66px, 10cqi, 86px); }
+.blog-entry .entry-emblem { align-self: start; width: clamp(66px, 10cqi, 86px); }
 .entry-meta {
   display: block;
   margin: 0;
@@ -125,7 +85,6 @@
   font-size: 1.0625em;
   color: #b1def2;
 }
-.research-card time { color: #abbcc9; }
 .entry-title {
   margin: 0;
   font-weight: 500;
@@ -134,14 +93,14 @@
   letter-spacing: -.023em;
   text-wrap: pretty;
 }
+.entry-meta + .entry-title { margin-block-start: .16em; }
 .blog-entry .entry-title {
-  margin-block-start: .16em;
   font-size: clamp(1.5rem, 1.96vw, 1.9375rem);
   font-weight: 400;
   letter-spacing: -.012em;
 }
 .entry-title a {
-  color: #f6ead7;
+  color: var(--card-gold, #f6ead7);
   text-decoration: none;
 }
 .entry-copy {
@@ -169,27 +128,27 @@
   text-decoration: underline;
   text-underline-offset: .22em;
 }
-.entry-link:hover { color: var(--ink); }
 
-:is(.research-card, .blog-entry)::after {
-  content: "";
+/* 箭头由真实的标题链接绘制，始终让指针命中原链接。 */
+.entry-arrow {
   position: absolute;
-  top: 38px;
-  right: 24px;
-  width: 24px;
-  height: 17px;
-  color: var(--arrow-ink);
+  top: 24px;
+  right: 25px;
+  width: 32px;
+  height: 20px;
+  overflow: visible;
+  color: var(--card-gold, var(--arrow-ink));
   pointer-events: none;
-  background: currentColor;
-  clip-path: polygon(0 46%, 75% 43%, 56% 0, 70% 8%, 100% 50%, 64% 99%, 58% 95%, 76% 57%, 2% 59%);
 }
-.blog-entry::after { top: calc(50% - 8px); right: 25px; }
-:is(.research-card, .blog-entry):has(:focus-visible) {
+.arrow-tail { opacity: .68; }
+.blog-entry .entry-arrow { top: calc(50% - 10px); right: 24px; }
+
+:is(.home-card, .research-card, .blog-entry):has(.entry-title > a:focus-visible) {
   outline: 2px solid var(--arrow-ink);
   outline-offset: 2px;
 }
 .entry-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.entry-title a:focus-visible { outline: none; color: #ffdb98; }
+.entry-title a:focus-visible { outline: none; }
 
 @container hero-copy (max-width: 35rem) {
   .blog-entry {
@@ -200,21 +159,16 @@
   .blog-entry .entry-emblem { position: absolute; top: 13px; left: 16px; width: 54px; }
   .blog-entry .entry-meta { padding: 10px 28px 13px 58px; }
   .blog-entry .entry-title { margin-block-start: 10px; }
-  .blog-entry::after { top: 31px; right: 20px; }
+  .blog-entry .entry-arrow { top: 30px; right: 19px; width: 28px; }
   .entry-title, .blog-entry .entry-title { font-size: 1.4375rem; }
-  .entry-top { gap: 10px; }
   .entry-copy { line-height: 1.5; }
 }
-@media (max-width: 700px) {
-  .research-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (max-width: 1080px) {
-  .intro-copy, .about-section { padding: 23px 25px 34px; }
-  .intro-copy { font-size: 1.1875rem; line-height: 1.55; }
-  .botanical-spray { width: 24%; max-height: 72px; opacity: .63; }
+  .about-section { padding: 23px 25px 34px; }
+  .about-section .botanical-spray { width: 24%; max-height: 72px; opacity: .63; }
 }
 
 @media (forced-colors: active) {
   .research-card, .blog-entry, .intro-copy { outline: 1px solid CanvasText; }
+  .entry-arrow { color: LinkText; }
 }

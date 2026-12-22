@@ -46,59 +46,97 @@ draft: false
 
 最后确认 `draft: false`，提交到 `main`。查看 [发布记录](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)，等检查和发布都通过后打开 [Blog](https://zhang-weiye.github.io/blog/)。新文章地址是 `/blog/first-note/`。
 
-## 各类内容怎么填
+## 首页和履历
 
-| 类型 | 文件 | 必填字段 | 选填字段与顺序 |
+当前示例中的 Rowan Lin、学校和履历均为虚构。替换个人资料时，先改[首页简介](../content/about/index.md)，再改[成果](../content/about/sections/achievements/index.md)和[经历](../content/about/sections/experience/index.md)。首页直接展示简介和各小节。
+
+### 简介与联系方式
+
+`title` 是姓名，`role` 是身份或单位，`description` 是网页摘要。正文按空行分段，直接显示在 Home。要折叠长介绍，在正文里另写一行 `---`，前后各留一个空行。第一条分隔线之后的内容通过 **More about me** 展开。分隔线前后都支持 Markdown 链接、图片和附件。删掉这条分隔线可显示全文。首页简介没有草稿开关。
+
+在文件顶部两行 `---` 之间填写联系方式。下面沿用虚构示例。
+
+```yaml
+sample: true
+contacts:
+  email: rowan.lin@example.org
+  github: rowan-lin-demo
+  kaggle: rowanlindemo
+  scholar: DEMO_ONLY
+```
+
+- `sample: true` 或省略该字段时，联系按钮只显示示例值。再次点击或按 Esc 收起。示例模式会给首页、CV 和履历详情加上 `noindex`，请求搜索引擎跳过这些页面。**这些值仍会公开**，CV 也会列出填写的邮箱。
+- `email` 填完整邮箱，`github` 和 `kaggle` 填用户名，`scholar` 填 Google Scholar 个人网址中 `user=` 后、下一个 `&` 前的标识。删除不用的字段即可隐藏入口。
+- 换好自己的资料后，显式写 `sample: false` 启用真实链接。研究和博客示例需要分别替换或撤下。
+
+### 成果、经历和 CV
+
+成果和经历的文件头保留 `format: records` 与 `placement: card`。正文用纯文本，每项占一行，按 **年份或时段、名称、简述、可选的完整说明** 排列。分隔符是两边有空格的 ` | `。前三列均需填写，不写长说明时也删掉最后一个分隔符。
+
+```markdown
+- **2026** | Desk Hours | Library question dataset | Released paired questions and evidence annotations
+- **2023–present** | Ternwick University | PhD student, Language and Reading Lab
+```
+
+Home 按原文顺序展示全部记录。示例中有八项成果和六段经历，可直接增删行。保留 `experience` 目录名，每行就会对应时间轴上的一个叶节。**View CV** 打开 `/about/`，可用浏览器打印或另存为 PDF。履历使用第四列的长说明，缺省时沿用第三列。
+
+### 新增首页小节
+
+复制[小节模板](../templates/section/index.md)到 `content/about/sections/awards/index.md`。填写 `title`，用 `emblem` 选择插画 `branch`、`bloom` 或 `butterfly`。小节按 `order` 从小到大排列，默认 0。完成后设 `draft: false`。
+
+| 想要的展示方式 | 文件头设置 |
+| --- | --- |
+| 仅在首页展示图文 | 保留模板中的 `placement: section` 和 `format: markdown` |
+| 首页展示图文，同时加入 CV 和生成 `/about/awards/` 详情页 | 改用 `placement: card`，保留 `format: markdown` |
+| 按年份逐行列出奖项，并在 CV 展示完整说明 | 使用 `placement: card` 和 `format: records`，按上面的三列或四列格式填写 |
+
+省略 `format` 时默认使用 Markdown。改用 `records` 时，请把模板正文和注释全部换成记录行。
+
+想在经历之外增加一张时间线图，可在新小节的 `figures/` 上传图片，在正文写 `![经历时间线](./figures/timeline.png)`。
+
+## 研究与博客
+
+每篇只需一个 `index.md`。发布后列表自动增加一张卡片，点击标题或卡片空白处进入详情。目录名用小写英文、数字和单个连字符，如 `vision-2026`。标题可改，改目录名会改变网址。
+
+| 类型 | 文件 | 必填 | 可选 |
 | --- | --- | --- | --- |
-| 个人介绍 | `content/about/index.md` | `title` | `description` 为网页摘要，`emblem` 选择插画。简介直接公开，不使用草稿开关 |
-| [首页卡片和小节](../templates/section/index.md) | `content/about/sections/<目录名>/index.md` | `title` | `placement` 选择位置，`emblem` 选择插画，`order` 数字越小越靠前，默认 0。可用 `draft` |
-| [研究](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`kind`、`description` | `date`、`links`、`tags`、`emblem`、`draft`。有日期的从新到旧，无日期的在末尾 |
-| [博客](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date` | `description`、`tags`、`emblem`、`draft`。日期从新到旧 |
+| [研究模板](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`description` | `date`、`links`、`tags`、`emblem`、`draft` |
+| [博客模板](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date` | `description`、`tags`、`emblem`、`draft` |
 
-- 目录名用小写英文字母、数字和单个连字符，例如 `vision-2026`。中文标题可以直接写。改标题不改网址，改目录名会改变已分享的地址。排序相同时按目录名排列。
-- 日期建议加英文双引号，格式为 `"YYYY-MM-DD"`。日期只参与排序，未来日期也会立即发布。标题含冒号、井号时请用英文引号包住整个标题。
-- 每条内容都以 `index.md` 为入口。博客与研究的正文生成各自的详情页。首页小节依次显示在简介下方，适合放经历、发表、奖项、图表或材料清单。
-- 博客、研究与首页小节省略 `draft` 时默认发布。模板刻意将它设为 `true`。想暂时撤下内容就改回 `true`。删除条目时一并处理对应文件夹，旧网址随之失效。
-- **公开仓库可查看源码和提交历史。** 草稿不出现在网页上，但源码和附件仍然公开。切勿上传私人材料、未经许可的文章或凭据。
+- 日期写作 `"YYYY-MM-DD"`，从新到旧排列，同日按目录名排列。没有日期的研究放在末尾。未来日期也会立即发布。
+- 研究、博客和首页小节省略 `draft` 时默认发布。草稿用 `draft: true`，完成后改为 `false`。删除整个条目目录也会让旧网址失效。
+- **源码和提交历史公开可见。** 草稿只从网站隐藏，未公开论文、私人简历和凭据请勿提交。
 
-### 修改 Home 的三张卡
+### 选择卡片插画
 
-- [Introduction](../content/about/index.md) 的 `title` 是整页的大标题。第一张宽卡的标题用 Markdown 二级标题书写，正文可以放 GitHub、个人简历或邮箱链接。
-- [Achievements](../content/about/sections/achievements/index.md) 和 [Experience](../content/about/sections/experience/index.md) 分别维护代表成果与经历。用真实条目替换正文中的类别提示，保留文件顶部的 `placement: card` 即可。可用普通 Markdown 链接指向对应的研究详情。
-- 新增短卡时复制[小节模板](../templates/section/index.md)，设 `placement: card`。不写该字段或写 `placement: section` 会在首屏下方生成适合长文的小节。两个区域各按 `order` 升序排列，简介始终最先显示。卡片单独接受悬停，只有正文链接可以打开其他页面。
-
-### 选择卡片的插图
-
-每个已发布的研究项目或博客条目会自动生成一张卡片。未指定插图时按目录名称从对应的三张插图中选取。不同条目可能使用同一张图。新增文章、改标题或调整日期不会改变旧条目的配图。
-
-需要指定插图时，在 Markdown 顶部的两行 `---` 之间加入一行，例如 `emblem: book`。删除这一行即可恢复自动选择。
+在文件头加入 `emblem: laptop` 等指定值。省略时由目录名决定，新增其他条目不会改变已有插图。
 
 | 页面 | 可用值 |
 | --- | --- |
-| Home | `branch` 枝叶，`bloom` 野花，`butterfly` 蝴蝶。省略时使用枝叶 |
-| Research | `stack` 数据层、`satellite` 深空探测卫星、`arm` 精密机械臂 |
+| Research | `laptop` 笔记本电脑、`chip` 分层芯片、`arm` 机械臂 |
 | Blog | `quill` 羽毛笔、`hourglass` 沙漏、`book` 魔法书 |
 
-旧研究条目中的 `lens` 会自动显示为卫星，`prism` 会显示为机械臂。原文件无需修改。
+### 研究资源
 
-Research 和 Blog 的整张卡片都可进入详情，研究项目附带的论文或代码链接仍可独立打开。
-
-### 研究的外部链接
-
-在研究条目的顶部字段里加入下列结构。用真实链接替换示例，支持多个 HTTP 或 HTTPS 链接。论文 PDF 也可以直接放进该条目的 `files/`，在正文引用。
+研究项目不用填写 `kind`。把下面的 `links` 放在文件头，可按需要调整名称和顺序，或删除整个字段。卡片和详情共用这些链接，资源可独立打开。仅支持 HTTP 或 HTTPS 地址。
 
 ```yaml
-kind: "Paper"
 links:
-  - label: "Code"
-    url: "https://github.com/your-name/your-project"
-  - label: "Paper"
-    url: "https://example.org/paper"
+  - label: GitHub
+    url: "https://github.com/search?q=noisy+labels&type=repositories"
+  - label: Hugging Face
+    url: "https://huggingface.co/datasets?search=noisy%20labels"
+  - label: arXiv
+    url: "https://arxiv.org/search/?query=noisy+labels&searchtype=all"
+  - label: Kaggle
+    url: "https://www.kaggle.com/datasets?search=noisy%20labels"
 ```
 
-### 简历、插图与下载资料
+上面的地址会打开公共检索结果。发布真实研究时，请换成项目仓库、数据集或论文的实际地址。要提供本地论文 PDF，可以放入该项目的 `files/` 并在正文引用。
 
-所有路径都相对当前这份 `index.md`。例如首页简历放在 `content/about/files/cv.pdf`，在简介中写 `[下载简历](./files/cv.pdf)`。经历图可以放在 `content/about/sections/experience/figures/timeline.png`，小节中写 `![经历时间线](./figures/timeline.png)`。
+## 插图和附件
+
+简介、普通首页小节、研究与博客中的路径都相对当前这份 `index.md`。要另附一份简历 PDF，把文件放入 `content/about/files/cv.pdf`，在简介中写 `[下载简历](./files/cv.pdf)`。这份下载文件与 **View CV** 自动生成的网页履历分开维护。
 
 - **配图**优先用 PNG、JPEG 或 WebP。用 `![说明文字](./figures/文件名.png)` 显示，大小写须和文件一致。不要写电脑的绝对路径。
 - **下载**用 `[文字](./files/文件名.pdf)`。文件直接放在这个条目的 `files/` 下，不嵌套目录。中文名可用。文件名含空格时写 `[下载](<./files/论文 2026.pdf>)` 或将空格写作 `%20`。
@@ -111,7 +149,7 @@ links:
 ```sh
 npm run new -- blog first-note --title "第一篇笔记" --date 2026-12-21
 npm run new -- research my-paper --title "论文题目"
-npm run new -- section experience --title "经历"
+npm run new -- section awards --title "奖项"
 ```
 
 不传标题时使用目录名。研究和博客不传日期时使用电脑的本地日期。Git 不跟踪空目录，添加第一份图片或附件后目录才随文件提交。
@@ -119,5 +157,5 @@ npm run new -- section experience --title "经历"
 ## 页面没有更新时
 
 1. 先看 [Actions](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)。若失败，点开失败步骤，先查报错指向的文件名和行号。上一版通常仍可访问。
-2. 确认提交已到 `main`，文件叫 `index.md`，目录只多一层，`draft` 是布尔值 `false`。检查日期、英文冒号后的空格和缩进。
+2. 确认提交已到 `main`，文件叫 `index.md`，目录层次正确。模板生成的草稿要将 `draft` 改为布尔值 `false`。若首页记录报错，逐行核对列数和竖线两边的空格。若联系方式只显示样例值，检查 `sample`。
 3. 图片或附件不显示时，核对目录位置、扩展名、大小写、空格写法和文件是否一同提交。构建通过后强制刷新一次浏览器。
