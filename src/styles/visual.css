@@ -202,26 +202,44 @@
 @media (max-width: 700px) {
   .assembly-page {
     --header-height: 72px;
-    --ornament-width: 48px;
-    --copy-start: clamp(52px, 16vw, 62px);
+    /* 导航下方是一幅横向构图。按短视口高度安排首卡，细长屏再按宽度收紧。 */
+    --mobile-scene-end: clamp(144px, calc(var(--viewport-block) * .51 - var(--header-height)), min(94vw, 480px));
+    --mobile-axis: calc(var(--mobile-scene-end) / 2);
+    --ornament-width: min(44px, 9.5vw, calc(var(--mobile-scene-end) * .115));
+    --copy-start: clamp(32px, 10vw, 62px);
     --copy-end: 16px;
-    --copy-minimum: 7rem;
-    --art-center: 104%;
-    --art-painted-radius: 39vw;
-    --art-image-width: 100.8vw;
-    --art-gap: 9px;
-    --mobile-intro-start: clamp(43px, calc(var(--hero-height) * 0.11), 98px);
-    --mobile-scene-end: calc(min(var(--hero-height), var(--hero-height) / 2 + var(--art-painted-radius)) + 8px);
+    --copy-minimum: 0px;
+    --art-center: 95.5%;
+    --art-painted-radius: min(36.5vw, calc(var(--mobile-scene-end) * .425));
+    --art-gap: clamp(10px, 3.5vw, 20px);
     --mobile-reading-inset: clamp(20px, 6vw, 34px);
     --mobile-reading-surface: color-mix(in srgb, var(--base) 94%, transparent);
   }
 
   .assembly-page[data-world] {
-    --title-size: clamp(1.75rem, 8.2vw, 3.65rem);
+    /* 最宽的 Research 约占 4.22em。标题最多用 44vw，给右侧主环留出间距。 */
+    --title-size: clamp(min(1.75rem, 10.4vw), min(10.3vw, calc(var(--mobile-scene-end) * .207)), 3.65rem);
+  }
+
+  /* 主环与触控区同轴。保留全屏背景的测量范围，转场仍能移到整个屏幕的中央。 */
+  .hero-rotor, .world-portal {
+    top: calc(var(--header-height) + var(--mobile-axis));
+  }
+
+  .hero-margin, .hero-backdrop :is(.tw-light-field, .hero-ambience) {
+    height: var(--mobile-scene-end);
+  }
+
+  /* 底纹与两层描光共用位置，沿主画下半部延伸，给标题留出暗部。 */
+  .hero-backdrop :is(.hero-texture, .tw-texture-light, .hero-texture-glow) {
+    top: calc(var(--mobile-axis) + var(--mobile-scene-end) * .06);
+    right: 0;
+    width: min(125vw, calc(var(--mobile-scene-end) * 1.46));
   }
 
   .hero-content .hero-divider {
-    margin-block: 12px 17px;
+    width: min(100%, 17rem);
+    margin-block: 9px 0;
   }
 
   .hero-content {
@@ -239,7 +257,7 @@
     width: var(--copy-width);
     min-height: var(--mobile-scene-end);
     margin-inline-start: var(--copy-start);
-    padding-block-start: var(--mobile-intro-start);
+    padding-block-start: calc(var(--mobile-scene-end) * .215);
   }
 
   .page-content,

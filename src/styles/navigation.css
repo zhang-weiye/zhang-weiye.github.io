@@ -217,6 +217,7 @@ body[data-world="magic"] { --world-brush: url('../assets/nav/cinder.svg'); }
 }
 
 @media (max-width: 700px) {
+  .site-header { container: phone-nav / inline-size; }
   .site-nav {
     --nav-left: clamp(14px, 5vw, 32px);
     --space: clamp(5px, 1.8vw, 10px);
@@ -224,8 +225,17 @@ body[data-world="magic"] { --world-brush: url('../assets/nav/cinder.svg'); }
     --tab-height: 44px;
     --marker-height: 4px;
   }
-  .site-nav a { gap: .32em; font-size: clamp(1rem, 4.5vw, 1.1875rem); }
+  .site-nav a {
+    gap: .32em;
+    font-size: min(clamp(1rem, 4.5vw, 1.1875rem), calc(var(--unit) * .2));
+  }
   .world-mark { width: 1.15em; height: 1.15em; }
+
+  /* 放大文字后，先让出徽记的位置。导航字和触控区始终一一对应。 */
+  @container phone-nav (width < 19rem) {
+    .world-mark { display: none; }
+    .site-nav a { font-size: min(1rem, calc(var(--unit) * .265)); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
