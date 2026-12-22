@@ -50,8 +50,8 @@ draft: false
 
 | 类型 | 文件 | 必填字段 | 选填字段与顺序 |
 | --- | --- | --- | --- |
-| 个人介绍 | `content/about/index.md` | `title` | `description` 为网页摘要。简介直接公开，不使用草稿开关 |
-| [首页小节](../templates/section/index.md) | `content/about/sections/<目录名>/index.md` | `title` | `order` 数字越小越靠前，默认 0。可用 `draft` |
+| 个人介绍 | `content/about/index.md` | `title` | `description` 为网页摘要，`emblem` 选择插画。简介直接公开，不使用草稿开关 |
+| [首页卡片和小节](../templates/section/index.md) | `content/about/sections/<目录名>/index.md` | `title` | `placement` 选择位置，`emblem` 选择插画，`order` 数字越小越靠前，默认 0。可用 `draft` |
 | [研究](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`kind`、`description` | `date`、`links`、`tags`、`emblem`、`draft`。有日期的从新到旧，无日期的在末尾 |
 | [博客](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date` | `description`、`tags`、`emblem`、`draft`。日期从新到旧 |
 
@@ -61,7 +61,13 @@ draft: false
 - 博客、研究与首页小节省略 `draft` 时默认发布。模板刻意将它设为 `true`。想暂时撤下内容就改回 `true`。删除条目时一并处理对应文件夹，旧网址随之失效。
 - **公开仓库可查看源码和提交历史。** 草稿不出现在网页上，但源码和附件仍然公开。切勿上传私人材料、未经许可的文章或凭据。
 
-### 选择列表卡片的插图
+### 修改 Home 的三张卡
+
+- [Introduction](../content/about/index.md) 的 `title` 是整页的大标题。第一张宽卡的标题用 Markdown 二级标题书写，正文可以放 GitHub、个人简历或邮箱链接。
+- [Achievements](../content/about/sections/achievements/index.md) 和 [Experience](../content/about/sections/experience/index.md) 分别维护代表成果与经历。用真实条目替换正文中的类别提示，保留文件顶部的 `placement: card` 即可。可用普通 Markdown 链接指向对应的研究详情。
+- 新增短卡时复制[小节模板](../templates/section/index.md)，设 `placement: card`。不写该字段或写 `placement: section` 会在首屏下方生成适合长文的小节。两个区域各按 `order` 升序排列，简介始终最先显示。卡片单独接受悬停，只有正文链接可以打开其他页面。
+
+### 选择卡片的插图
 
 每个已发布的研究项目或博客条目会自动生成一张卡片。未指定插图时按目录名称从对应的三张插图中选取。不同条目可能使用同一张图。新增文章、改标题或调整日期不会改变旧条目的配图。
 
@@ -69,10 +75,11 @@ draft: false
 
 | 页面 | 可用值 |
 | --- | --- |
+| Home | `branch` 枝叶，`bloom` 野花，`butterfly` 蝴蝶。省略时使用枝叶 |
 | Research | `stack` 数据层、`lens` 透镜、`prism` 晶体 |
 | Blog | `quill` 羽毛笔、`hourglass` 沙漏、`book` 魔法书 |
 
-整张卡片都可进入详情，研究项目附带的论文或代码链接仍可独立打开。Home 的介绍和小节使用统一的枝叶装饰，不需要填写这个字段。
+Research 和 Blog 的整张卡片都可进入详情，研究项目附带的论文或代码链接仍可独立打开。
 
 ### 研究的外部链接
 

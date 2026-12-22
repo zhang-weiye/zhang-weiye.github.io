@@ -16,7 +16,12 @@ const { title, description, world, backHref, backLabel } = Astro.props;
 <SiteLayout title={title} description={description} world={world} typography={world === 'magic' ? 'article' : undefined}>
   <main id="main" class="reading-page" tabindex="-1">
     <article class="reading-column">
-      <a class="reading-back" href={backHref}>{backLabel}</a>
+      <a class="reading-back" href={backHref}>
+        <svg viewBox="0 0 32 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path transform="translate(32 0) scale(-1 1)" d="M0 8L25 6.9L19 1L31 8L19 15L25 9L7 10L11 9Z"/>
+        </svg>
+        {backLabel}
+      </a>
       <header class="reading-header">
         <h1 class="reading-title">{title}</h1>
         <div class="reading-meta"><slot name="meta" /></div>

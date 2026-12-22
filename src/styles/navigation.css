@@ -33,6 +33,11 @@
   outline-offset: 4px;
 }
 
+/* 导航滑块和详情页返回按钮共用一笔主题底色。 */
+body[data-world="nature"] { --world-brush: url('../assets/nav/canopy.svg'); }
+body[data-world="technology"] { --world-brush: url('../assets/nav/alloy.svg'); }
+body[data-world="magic"] { --world-brush: url('../assets/nav/cinder.svg'); }
+
 /* 三个等高热区。宽度比例和偏移只定义一次，让下沿与可移动的底色共用斜边。 */
 .site-nav {
   --unit: clamp(118px, 9.2vw, 144px);
@@ -48,7 +53,6 @@
   --marker-height: 5px;
   --nav-hover-ink: #f4cf86;
   --mark-ink: #c0d68c;
-  --blade: url('../assets/nav/canopy.svg');
   --edge: #93af6f;
   --glint: #e4dc88;
   --ease: cubic-bezier(.19,.8,.25,1);
@@ -68,7 +72,6 @@
   --selected: var(--research-x);
   --stretch: 1.3;
   --mark-ink: #93d8f4;
-  --blade: url('../assets/nav/alloy.svg');
   --edge: #6cb2d3;
   --glint: #bceffd;
 }
@@ -76,7 +79,6 @@
 [data-world="magic"] .site-nav {
   --selected: var(--blog-x);
   --mark-ink: #ffae7b;
-  --blade: url('../assets/nav/cinder.svg');
   --edge: #c85147;
   --glint: #ffa161;
 }
@@ -146,7 +148,7 @@
   top: calc(50% - var(--tab-height) / 2);
   width: var(--unit);
   height: calc(var(--tab-height) + 2px);
-  background: var(--blade) center / 100% 100% no-repeat;
+  background: var(--world-brush) center / 100% 100% no-repeat;
   transform-origin: left calc(var(--tab-height) / 2);
   transform: translate3d(var(--preview, var(--selected)), 0, 0) skewX(var(--nav-slant)) scaleX(var(--width-factor, var(--stretch)));
   transition: transform 245ms var(--ease);

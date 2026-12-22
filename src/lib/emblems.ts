@@ -1,4 +1,5 @@
 /** 列表插画的合法名称。内容校验与展示层共享这一份清单。 */
+export const natureEmblems = ['branch', 'bloom', 'butterfly'] as const;
 export const researchEmblems = ['stack', 'lens', 'prism'] as const;
 export const blogEmblems = ['quill', 'hourglass', 'book'] as const;
 

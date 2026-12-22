@@ -1,23 +1,23 @@
 ---
-import { render } from 'astro:content';
-import CardArt from '../components/CardArt.astro';
-import CardInlay from '../components/CardInlay.astro';
+import HomeCard from '../components/HomeCard.astro';
 import AboutSections from '../components/AboutSections.astro';
 import HeroFrame from '../components/HeroFrame.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getAboutPage } from '../lib/content';
+import '../styles/home-cards.css';
+import '../styles/nature-motion.css';
 
 /** 首页由固定的个人介绍和可选小节组成。只有存在小节时才预留完整的首屏高度。 */
-const { intro, sections } = await getAboutPage();
-const { Content: Intro } = await render(intro);
+const { intro, sections: modules } = await getAboutPage();
+const cards = modules.filter(entry => entry.data.placement === 'card');
+const sections = modules.filter(entry => entry.data.placement === 'section');
 ---
 
 <SiteLayout title={intro.data.title} description={intro.data.description} world="nature">
   <HeroFrame title={intro.data.title} world="nature" withSections={sections.length > 0}>
-    <div class="intro-copy">
-      <div class="intro-text"><Intro /></div>
-      <CardInlay world="nature" />
-      <CardArt emblem="branch" cardId="intro" />
+    <div class="home-cards">
+      <HomeCard entry={intro} />
+      {cards.map(entry => <HomeCard entry={entry} />)}
     </div>
     <AboutSections slot="after" sections={sections} />
   </HeroFrame>

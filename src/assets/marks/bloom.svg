@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMax meet">
+  <defs>
+    <!-- 两种花瓣都从花托向外生长，边缘留出不规则的折口。 -->
+    <g id="silk">
+      <path fill="#956039" d="M0 4Q-16-6-21-32L-19-45L-11-54L-2-53L2-57L16-53L20-42Q27-27 0 4Z"/>
+      <path fill="#dfae65" d="M0 1Q-22-22-20-39L-16-49L-8-53L-3-51L2-56L14-53L19-44L19-31L13-18L11-20L9-12Z"/>
+      <path fill="#efd99e" d="M-18-42L-12-51L-3-50L2-55L15-51L18-43L12-30L13-38L8-22L8-28L1-15L-4-24L-3-15Z"/>
+      <path fill="#fff3cc" d="M-15-47L-9-52L-1-48L2-54L16-51L4-45L4-35L0-42L-6-28L-5-35L-10-30Z"/>
+      <path fill="#c68139" d="M0 3L-12-28L-5-17L-3-25L0-11L7-28L4-13L11-23Z"/>
+      <path fill="#fff0b4" d="M-16-36L-8-26L-4-15ZM16-43L14-34L6-21Z"/>
+    </g>
+    <g id="fold">
+      <path fill="#aa7132" d="M0 5Q-29-26-17-46L-8-48L-6-52L8-55L18-49L24-39L16-21L15-25L10-10Z"/>
+      <path fill="#e7be79" d="M-1 2Q-21-20-18-40L-11-47L-5-46L-4-50L9-54L19-46L22-40L14-27L7-24L5-13Z"/>
+      <path fill="#ffebba" d="M-16-42L-9-47L-4-45L-4-50L7-54L18-48L8-44L4-34L3-41L-1-26L-2-33L-9-23Z"/>
+      <path fill="#fff8dc" d="M-16-40L-9-47L-4-44L-5-40L-10-39L-11-34ZM2-51L9-55L19-47L8-49Z"/>
+      <path fill="#c28743" d="M0 3L-12-26L-5-18L-5-30L0-11L8-30L6-11Z"/>
+      <path fill="#f5d895" d="M7-15L19-43L18-34Z"/>
+    </g>
+  </defs>
+  <!-- 茎的亮面延伸到右侧的花苞。 -->
+  <path fill="#607f42" d="M14 194Q89 184 105 78L110 74Q91 185 14 194ZM73 164Q136 156 159 118Q141 158 73 168Z"/>
+  <path fill="#bbad5a" d="M24 192Q86 173 105 91Q95 169 24 192ZM104 157Q144 144 160 119Q148 145 104 157Z"/>
+  <path fill="#2c6242" d="M75 160Q32 155 29 101L42 109L41 105Q73 119 75 160ZM64 183Q103 145 149 160L139 164L145 165Q105 193 64 183Z"/>
+  <path fill="#528e49" d="M32 108L51 120L48 114L61 126L66 143L62 140L71 156L48 137L45 129L44 132ZM70 181L95 169L115 161L142 161L117 172L119 168L96 179L100 175Z"/>
+  <path fill="#a1b957" d="M31 104L47 124L49 132L43 127L56 142L42 132ZM78 181L110 169L105 175L128 166L100 181Z"/>
+  <path fill="#e0c774" d="M39 116Q68 136 76 160L65 144L55 138L62 140ZM77 178Q109 161 144 161L112 166L104 172L107 167Z"/>
+  <g transform="translate(1 12)"><g class="bloom-bud">
+    <path fill="#527a39" d="M155 117Q125 102 142 75L147 91L161 102L184 94Q176 113 155 117Z"/>
+    <path fill="#df9946" d="M155 112L147 93L155 81L166 77L173 72L177 88L174 101Z"/>
+    <path fill="#f4d58b" d="M152 105L149 91L162 79L167 80L171 73L172 92L166 87Z"/>
+    <path fill="#fff3ca" d="M152 94L158 82L168 79L165 85Z"/>
+    <path fill="#95af58" d="M156 118L143 106L141 89L149 103L154 105L175 90L164 106L158 107Z"/>
+    <path fill="#eacf72" d="M150 107L175 91L161 103L156 114Z"/>
+  </g></g>
+  <g transform="translate(106 73) rotate(10) scale(.92 .8)">
+    <g class="bloom-corolla">
+      <g class="bloom-outer">
+        <use href="#silk" transform="rotate(-30) scale(1.09 1.13)"/>
+        <use href="#fold" transform="rotate(33) scale(.94 1.02)"/>
+        <use href="#silk" transform="rotate(104) scale(.97 1.05)"/>
+        <use href="#fold" transform="rotate(171) scale(1.04 .89)"/>
+        <use href="#silk" transform="rotate(225) scale(1 .96)"/>
+        <use href="#fold" transform="rotate(273) scale(.97 1.1)"/>
+      </g>
+      <g class="bloom-inner">
+        <use href="#fold" transform="scale(.84 .77)"/>
+        <use href="#silk" transform="rotate(71) scale(.94 .84)"/>
+        <use href="#fold" transform="rotate(136) scale(.8 .82)"/>
+        <use href="#silk" transform="rotate(202) scale(.82 .83)"/>
+        <use href="#fold" transform="rotate(251) scale(.8 .91)"/>
+        <use href="#silk" transform="rotate(308) scale(.83 .86)"/>
+      </g>
+      <path fill="#95532f" d="M-18-3L-13-15L-7-12L2-18L10-14L11-11L17-8L19 1L13 9L10 8L8 14L0 17L-6 12L-13 13L-15 5L-20 2Z"/>
+      <path fill="#e79935" d="M-16-7L-9-14L-3-11L0-16L8-13L10-9L15-7L16 2L8 8L3 7L1 13L-9 10L-14 3Z"/>
+      <path fill="#734332" d="M-10-5L-4-10L5-9L11-3L9 4L2 10L-6 7L-11 2Z"/>
+      <path fill="#fdcd58" d="M-17-2L-13-11L-6-13L-7-8L-12-6L-12-2ZM-3-13L0-18L4-12L1-10ZM7-9L10-13L14-6L9-5ZM15-3L20-2L17 4L13 1ZM4 12L9 7L11 11L6 15ZM-10 6L-5 10L-9 13L-14 9Z"/>
+      <path fill="#bb6832" d="M-8-4L-3-8L7-5L8 3L1 6L-7 3Z"/>
+      <path fill="#ffe59b" d="M-13-5L-8-9L0-10L-2-6L-8-7L-7-4L-12-1ZM1-9L5-9L8-5L3-7ZM-5 0L-3-4L0-2Z"/>
+    </g>
+  </g>
+</svg>

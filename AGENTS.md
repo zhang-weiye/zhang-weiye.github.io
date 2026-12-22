@@ -16,7 +16,8 @@
 | 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
 | 新页面或首页新模块 | `src/lib/site.ts` → `src/layouts/` → 目标路由 → `src/components/` → 对应样式 |
 | 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `world-art.ts` → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
-| 卡片悬停与焦点 | `docs/architecture.md` → `CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`card-motion.css`、`relic-motion.css` |
+| 首页卡片与其他卡片动效 | `docs/architecture.md` → `HomeCard.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`home-cards.css`、`card-motion.css`、`nature-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
+| 右侧主画的悬停与点击 | `docs/assets.md` → `site.ts` → `HeroFrame.astro` → `WorldPortal.astro` → `visual.css`、`portal.css` → `world-portal.ts`、`world-navigation.ts` |
 | 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts` → `world-motion.ts` → `world-transition.css` |
 | 修改构建或发布 | [部署与回退](docs/deployment.md) → `package.json` → `astro.config.mjs` → `scripts/verify-build.mjs` → `.github/workflows/pages.yml` |
 
@@ -37,5 +38,7 @@
 改动视觉或交互时，再打开 `npm run preview` 显示的地址。至少检查 1440 × 900 和 390 × 844、三个入口的六个切换方向、连续改选、键盘焦点和减少动效。详情页要能直接进入和刷新。涉及路径时用 `SITE_BASE=/preview npm run build` 复测，并恢复普通构建。具体故障定位见 [部署指南](docs/deployment.md)。
 
 卡片的标题链接应覆盖整张卡，同时保留论文与代码链接的独立点击位置。检查窄屏单列和桌面双列，确认导航滑块、固定色条及键盘焦点行为一致。
+
+大标题使用普通光标，悬停时保持静止。检查 `portal.css`、`heading-motion.css`、`scene-light.css` 的联动。悬停主画时仅标题、左饰、分隔线、底纹和光影响应，卡片独立，圆内不显示去向提示。右侧圆的点击区只覆盖彩绘主环，手机正文滚到圆上方时优先响应正文。点圆切换后保持鼠标不动，确认新画静止，再稍微移动鼠标检查预览。点击卡片后立即改选、后退或撤销时，不能有旧页面补跳。
 
 转场回归时清空缓存，分别延迟首屏主画、目标底纹或主画、目标 HTML，再测试首次点击、连续改选与切到其他标签页后返回。确认没有先收成黑幕等待，也没有用整页跳转跳过转动。窄屏从末条进入详情，分别核对浏览器后退、页内返回与直达详情的行为。临时示例只放在独立测试副本。

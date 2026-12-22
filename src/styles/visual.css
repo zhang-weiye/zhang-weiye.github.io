@@ -51,14 +51,19 @@
   --rim-r: 519.414;
 }
 
-.hero-rotor {
-  position: absolute;
+.world-portal { position: fixed; }
+.hero-rotor,
+.world-portal {
   left: var(--art-center);
   top: calc(var(--header-height) + var(--hero-height) / 2);
   width: calc(2 * var(--art-painted-radius));
   aspect-ratio: 1;
   transform: translate3d(-50%, -50%, 0);
   transform-origin: center;
+}
+
+.hero-rotor {
+  position: absolute;
   will-change: transform;
 }
 
@@ -69,13 +74,14 @@
 .hero-texture,
 .hero-art,
 .hero-ornament,
+.hero-texture-glow,
 .hero-backdrop .tw-texture-light {
   position: absolute;
   display: block;
   max-width: none;
 }
 
-.hero-backdrop :is(.hero-texture, .tw-texture-light) {
+.hero-backdrop :is(.hero-texture, .tw-texture-light, .hero-texture-glow) {
   top: 50%;
   /* Keep some pigment outside the artwork when a tall viewport brings it farther left. */
   right: max(0px, calc(65% - var(--art-left-edge)));
@@ -123,7 +129,9 @@
   width: calc(100% * 672 / var(--rim-r));
   height: auto;
   aspect-ratio: 1;
-  transform: translate(calc(-100% * var(--rim-x) / 1344), calc(-100% * var(--rim-y) / 1344));
+  transform-origin: calc(100% * var(--rim-x) / 1344) calc(100% * var(--rim-y) / 1344);
+  transform: translate(calc(-100% * var(--rim-x) / 1344), calc(-100% * var(--rim-y) / 1344))
+    rotate(var(--art-angle, 0deg));
   -webkit-mask-image: var(--art-edge-mask);
   mask-image: var(--art-edge-mask);
 }
@@ -221,6 +229,10 @@
     margin-inline-start: 0;
     padding-block: 0;
   }
+
+  /* 窄屏的内容容器横跨主画。只有真正的标题和阅读区应拦截圆上的点击。 */
+  body:not([data-crossing]) .hero-content { pointer-events: none; }
+  body:not([data-crossing]) .hero-content > :is(.hero-heading, .page-content) { pointer-events: auto; }
 
   .hero-heading {
     box-sizing: border-box;

@@ -1,0 +1,23 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import CardArt from './CardArt.astro';
+import CardInlay from './CardInlay.astro';
+
+/** 首页的介绍与短卡共用布局。标题和正文来自 Markdown，只有正文链接可点击。 */
+interface Props {
+  entry: CollectionEntry<'about'> | CollectionEntry<'aboutSections'>;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { emblem } = entry.data;
+const intro = entry.collection === 'about';
+---
+
+<div class="home-card intro-copy" data-emblem={emblem}>
+  <div class="intro-text">
+    {!intro && <h2>{entry.data.title}</h2>}
+    <Content />
+  </div>
+  <CardInlay world="nature" />
+  <CardArt emblem={emblem} cardId={intro ? 'intro' : `section-${entry.id}`} />
+</div>

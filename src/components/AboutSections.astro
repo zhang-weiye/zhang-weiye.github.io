@@ -10,18 +10,18 @@ interface Props {
 
 const sections = await Promise.all(Astro.props.sections.map(async (section) => {
   const { Content } = await render(section);
-  return { title: section.data.title, id: section.id, Content };
+  return { title: section.data.title, emblem: section.data.emblem, id: section.id, Content };
 }));
 ---
 
 {sections.length > 0 && (
   <div class="about-sections">
-    {sections.map(({ title, id, Content }) => (
-      <section class="about-section">
+    {sections.map(({ title, emblem, id, Content }) => (
+      <section class="about-section" data-emblem={emblem}>
         <h2>{title}</h2>
         <div class="reading-prose"><Content /></div>
         <CardInlay world="nature" />
-        <CardArt emblem="branch" cardId={`section-${id}`} />
+        <CardArt emblem={emblem} cardId={`section-${id}`} />
       </section>
     ))}
   </div>

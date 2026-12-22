@@ -1,0 +1,60 @@
+/* 原画坐标为 200 × 200。花瓣以局部花托为原点，两侧翅膀沿胸部镜像。
+   只继承所属卡片的 --engaged。退场取消延时，从当时的姿态复位。 */
+@media (prefers-reduced-motion: no-preference) {
+  .botanical-spray .bloom-corolla {
+    transform-origin: 0 0;
+    transform: rotate(calc(-9deg * var(--engaged, 0)));
+    transition: transform 595ms cubic-bezier(.18,.7,.23,1.14);
+  }
+  .botanical-spray .bloom-outer,
+  .botanical-spray .bloom-inner {
+    transform-origin: 0 0;
+    transform: rotate(calc(var(--open-angle) * var(--engaged, 0)))
+      scale(calc(1 + var(--open-size) * var(--engaged, 0)));
+    transition: transform 480ms cubic-bezier(.21,.66,.21,1.29) calc(var(--unfurl) * var(--engaged, 0));
+  }
+  .botanical-spray .bloom-outer {
+    --open-angle: -4deg;
+    --open-size: .23;
+    --unfurl: 0ms;
+  }
+  .botanical-spray .bloom-inner {
+    --open-angle: 23deg;
+    --open-size: .14;
+    --unfurl: 85ms;
+  }
+  .botanical-spray .bloom-bud {
+    transform-origin: 155px 116px;
+    transform: rotate(calc(15deg * var(--engaged, 0)));
+    transition: transform 410ms cubic-bezier(.25,.73,.2,1.34) calc(145ms * var(--engaged, 0));
+  }
+
+  /* 反向缓入让前翅先略收再舒展，后翅晚一拍跟进。 */
+  .botanical-spray .butterfly-rise {
+    transform-origin: 100px 100px;
+    transform: translateY(calc(-12px * var(--engaged, 0))) rotate(calc(-9deg * var(--engaged, 0)));
+    transition: transform 620ms cubic-bezier(.28,-.24,.2,1.27);
+  }
+  .botanical-spray .butterfly-fore,
+  .botanical-spray .butterfly-hind {
+    transform-origin: 100px 100px;
+    transform: rotate(calc(var(--wing-angle) * var(--engaged, 0)))
+      scaleX(calc(var(--rest-span) + (1 - var(--rest-span)) * var(--engaged, 0)));
+    transition: transform 445ms cubic-bezier(.27,-.84,.24,1.27) calc(var(--wing-delay) * var(--engaged, 0));
+  }
+  .botanical-spray .butterfly-fore {
+    --wing-angle: -5deg;
+    --rest-span: .81;
+    --wing-delay: 0ms;
+  }
+  .botanical-spray .butterfly-hind {
+    --wing-angle: -7deg;
+    --rest-span: .86;
+    --wing-delay: 90ms;
+  }
+  .botanical-spray .butterfly-far { --rest-span: .69; }
+  .botanical-spray .butterfly-sheen {
+    opacity: var(--engaged, 0);
+    transition: opacity 200ms ease-out calc(170ms * var(--engaged, 0));
+  }
+}

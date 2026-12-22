@@ -1,12 +1,12 @@
 ---
-import type { blogEmblems, researchEmblems } from '../lib/emblems';
+import { natureEmblems, type blogEmblems, type researchEmblems } from '../lib/emblems';
 
 /**
  * 将仓库内的插画拆件放入卡片。只接受固定清单中的图案名，正文不能插入 SVG。
  * 同一图案可出现多次。为渐变和图形引用分配局部名称，避免重复 ID。
  */
-type Emblem = (typeof blogEmblems)[number] | (typeof researchEmblems)[number];
-interface Props { emblem: Emblem | 'branch'; cardId: string }
+type Emblem = (typeof blogEmblems)[number] | (typeof researchEmblems)[number] | (typeof natureEmblems)[number];
+interface Props { emblem: Emblem; cardId: string }
 const { emblem, cardId } = Astro.props;
 const files = import.meta.glob<string>('../assets/marks/*.svg', {
   query: '?raw', import: 'default', eager: true,
@@ -17,6 +17,6 @@ const art = source
   .replace(/<!--[^]*?-->/g, '')
   .replace(/(\bid="|\bhref="#|url\(#)([a-zA-Z][\w-]*)/g, `$1art-${cardId}-$2`);
 ---
-<span class={emblem === 'branch' ? 'botanical-spray' : 'entry-emblem'} aria-hidden="true">
+<span class={natureEmblems.some(name => name === emblem) ? 'botanical-spray' : 'entry-emblem'} aria-hidden="true">
   <Fragment set:html={art} />
 </span>

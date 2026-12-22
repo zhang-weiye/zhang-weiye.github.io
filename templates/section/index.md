@@ -1,6 +1,8 @@
 ---
 title: "小节标题"
 order: 10 # 数字小的排在前面
+placement: section # 改为 card 可在首页简介下显示短卡
+emblem: branch # 可选 branch、bloom、butterfly
 draft: true
 ---
 

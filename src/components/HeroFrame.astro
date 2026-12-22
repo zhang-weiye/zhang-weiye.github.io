@@ -1,7 +1,11 @@
 ---
 import { getWorldArt } from '../lib/world-art';
 import type { World } from '../lib/site';
+import WorldPortal from './WorldPortal.astro';
 import '../styles/world-transition.css';
+import '../styles/heading-motion.css';
+import '../styles/scene-light.css';
+import '../styles/entry-activation.css';
 
 /**
  * 三个主入口的共享首屏。默认插槽放主内容，after 插槽放首屏以下的扩展区。
@@ -34,7 +38,7 @@ const [paintingPath, texturePath, ornamentPath] = worldArt[world];
   </div>
   <div class="hero-scene">
     <div class="hero-sky" aria-hidden="true"></div>
-    <div class="hero-backdrop" aria-hidden="true">
+    <div class="hero-backdrop" aria-hidden="true" style={{ '--tw-texture-mask': `url("${texturePath}")` }}>
       <img
         class="hero-texture"
         src={texturePath}
@@ -45,15 +49,13 @@ const [paintingPath, texturePath, ornamentPath] = worldArt[world];
       />
       <div class="tw-light-field" data-world={world}>
         {world !== 'technology' && (
-          <div
-            class="tw-texture-light"
-            data-world={world}
-            style={{ '--tw-texture-mask': `url("${texturePath}")` }}
-          ></div>
+          <div class="tw-texture-light" data-world={world}></div>
         )}
       </div>
+      <div class="hero-ambience"></div>
+      <div class="hero-texture-glow"></div>
     </div>
-    <div class="hero-margin" aria-hidden="true">
+    <div class="hero-margin" aria-hidden="true" style={{ '--rail-art': `url("${ornamentPath}")` }}>
       <img
         class="hero-ornament"
         src={ornamentPath}
@@ -62,9 +64,10 @@ const [paintingPath, texturePath, ornamentPath] = worldArt[world];
         alt=""
       />
     </div>
+    <WorldPortal world={world} />
     <div class="hero-content">
       <header class="hero-heading">
-        <h1 class="hero-title">{title}</h1>
+        <h1 class="hero-title"><span>{title}</span></h1>
         <hr class="tw-divider hero-divider" data-world={world} aria-hidden="true" />
       </header>
       <div class="page-content"><slot /></div>

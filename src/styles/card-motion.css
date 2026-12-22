@@ -63,7 +63,7 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
 }
 .botanical-spray::before {
   inset: 0;
-  background: radial-gradient(ellipse at 63% 58%, #bdcd5942, transparent 63%);
+  background: radial-gradient(ellipse at 63% 58%, var(--spray-light, #bdcd5942), transparent 63%);
 }
 .blog-entry .entry-emblem::before {
   inset: -18%;
@@ -88,7 +88,7 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
   :is(.research-card, .blog-entry):active::after { transform: translateX(2px); transition-duration: 55ms; }
 
   /* 自然：枝干先迎风偏转，叶片从根到梢依次舒展。 */
-  .botanical-spray > svg {
+  [data-emblem="branch"] .botanical-spray > svg {
     transform-origin: 12% 97%;
     transform: rotate(calc(-4deg * var(--engaged)));
     transition: transform 540ms cubic-bezier(.21,.86,.3,1.35);

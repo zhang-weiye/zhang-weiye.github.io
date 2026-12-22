@@ -48,6 +48,9 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   write('about/sections/late/index.md', '---\ntitle: Later\norder: 20\n---\nSecond module\n\n[材料](./files/slides.pptx)');
   write('about/sections/late/files/slides.pptx', 'slides');
   write('about/sections/early/index.md', '---\ntitle: Earlier\norder: 1\n---\nFirst module');
+  write('about/sections/highlights/index.md', '---\ntitle: Highlights\nplacement: card\nemblem: bloom\norder: 5\n---\nPinned work');
+  write('about/sections/history/index.md', '---\ntitle: History\nplacement: card\nemblem: butterfly\norder: 7\n---\nPinned roles');
+  write('about/sections/private/index.md', '---\ntitle: Secret\nplacement: card\ndraft: true\n---\nHidden card');
   write('research/paper/index.md', '---\ntitle: A paper\nemblem: prism\nkind: Paper\ndescription: Brief\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
   write('research/paper/files/论文 2026.pdf', 'published paper');
   write('blog/older/index.md', '---\ntitle: Earlier post\nemblem: hourglass\ndate: "2025-01-01"\n---\nOld text');
@@ -67,6 +70,29 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   const sources = manifest(home);
   assert.deepEqual(manifest(research), sources);
   assert.deepEqual(manifest(blog), sources);
+  // 主环按导航顺序循环，保留可供辅助技术和无脚本浏览器使用的真实链接。
+  for (const [page, href, label] of [
+    [home, '/preview/research/', 'Research'],
+    [research, '/preview/blog/', 'Blog'],
+    [blog, '/preview/', 'Home'],
+  ]) {
+    const portals = page.match(/<a\b[^>]*class="world-portal"[^>]*>/g) ?? [];
+    assert.equal(portals.length, 1);
+    assert.ok(portals[0].includes(`href="${href}"`));
+    assert.ok(portals[0].includes(`aria-label="Next world: ${label}"`));
+    assert.doesNotMatch(page, /portal-caption/);
+    assert.match(page, /class="hero-texture-glow"/);
+    assert.match(page, /class="hero-ambience"/);
+    assert.match(page, /<h1 class="hero-title"><span>[^<]+<\/span><\/h1>/);
+  }
+  assert.doesNotMatch(read('research/paper') + read('blog/newer'), /class="world-portal"/);
+  assert.match(read('research/paper'), /class="reading-back" href="\/preview\/research\/"/);
+  assert.match(read('blog/newer'), /class="reading-back" href="\/preview\/blog\/"/);
+  const pinned = [...home.matchAll(/class="home-card intro-copy" data-emblem="([^"]+)"/g)];
+  assert.deepEqual(pinned.map(match => match[1]), ['branch', 'bloom', 'butterfly']);
+  assert.ok(home.includes('Pinned work') && home.indexOf('Pinned work') < home.indexOf('Pinned roles'));
+  assert.ok(home.indexOf('Pinned roles') < home.indexOf('First module'));
+  assert.doesNotMatch(home, /Hidden card/);
   for (const [world, page] of [['nature', home], ['technology', research], ['magic', blog]]) {
     assert.equal(sources[world].length, 3);
     for (const url of sources[world]) {

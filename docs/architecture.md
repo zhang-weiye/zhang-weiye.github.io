@@ -6,7 +6,7 @@
 
 | 目录或文件 | 职责 | 约定 |
 | --- | --- | --- |
-| `content/about/` | 简介与首页小节 | `index.md` 是简介。`sections/<slug>/index.md` 是独立小节 |
+| `content/about/` | 简介、短卡与首页小节 | `index.md` 是简介。`sections/<slug>/index.md` 用 `placement` 选择短卡或独立小节 |
 | `content/research/`、`content/blog/` | 研究与文章 | 每个 `<slug>/index.md` 同时驱动列表和详情 |
 | 条目下的 `figures/`、`files/` | 图片与下载材料 | 路径以各自的 Markdown 为起点。空目录中的 `.gitkeep` 用于保留入口 |
 | `templates/` | 博客、研究和首页小节模板 | 网页复制与创建命令共用，默认草稿 |
@@ -15,8 +15,8 @@
 | `src/pages/` | 首页、404 和内容路由 | `blog/`、`research/` 的 `index.astro` 管列表，`[slug].astro` 生成详情。`downloads/` 生成下载地址 |
 | `src/layouts/` | 全站文档和阅读框架 | `SiteLayout` 管导航、页面信息和主题。`ReadingLayout` 管返回链接、标题、元数据及正文列 |
 | `src/components/` | 可复用展示 | `WorldMark` 绘制导航徽记，`CardArt` 放入可动插画，`CardInlay` 绘制卡面边缘，`HeroFrame` 放主画与场景，`AboutSections`、`ResearchCard`、`BlogEntry` 渲染各页内容 |
-| `src/styles/` | 视觉系统 | `foundation` 管色彩、字体、布局变量，`visual` 管首屏，`navigation` 管导航，`entries` 管内容卡片排版，`card-motion` 与 `relic-motion` 管动效，`reading` 管阅读，`world-transition` 管转场层次 |
-| `src/scripts/` | 浏览器行为 | `world-navigation` 负责路由、改选和取消，`world-paint` 负责图片预取和解码，`world-motion` 负责时间、几何和各段运动 |
+| `src/styles/` | 视觉系统 | `foundation` 管色彩、字体和布局变量，`visual` 管首屏，`navigation` 管导航，`heading-motion` 管标题联动，`portal` 管主画交互，`entries` 管内容排版，`card-motion`、`relic-motion` 与 `entry-activation` 管卡片，`reading` 管阅读，`world-transition` 管转场层次 |
+| `src/scripts/` | 浏览器行为 | `world-navigation` 负责路由、改选和取消，`world-paint` 负责图片预取和解码，`world-motion` 负责转场，`world-portal` 负责点击主画时的反馈，`entry-activation` 负责进入详情前的确认动作 |
 | `src/integrations/` | Astro 构建扩展 | 识别正文实际引用的附件，生成下载清单。开发环境沿用同样的下载路径 |
 | `src/assets/fonts/`、`licenses/fonts/` | 字体源文件、来源和授权 | 字体由 Astro 打包，许可随构建复制 |
 | `src/assets/artwork/` | 绘画原件 | 三张 WebP 主画和三张 PNG 纹理，构建时由 Astro 导出用于网页的版本 |
@@ -34,7 +34,7 @@
 1. 作者把 Markdown 放入 `content/blog/<slug>/index.md`。配置文件校验日期和标题，目录名决定网址。
 2. `listBlog()` 过滤草稿后按日期排序。列表把每条内容交给 `BlogEntry`，详情路由用同一查询生成 `/blog/<slug>/`。研究页采用相同方式。
 3. Astro 原生处理本地配图。附件扩展只登记正文链接里属于本条目 `files/` 的文档，下载路由从已发布集合中读取清单，输出到 `/downloads/<内容相对目录>/<文件名>`。新增格式时同步修改扩展里的白名单、测试和写作指南。
-4. 首页简介直接公开，`getAboutPage()` 对其余小节过滤草稿并排序。没有小节时不渲染额外的阅读区。
+4. 首页简介直接公开，`getAboutPage()` 对其余小节过滤草稿并排序。首页将简介和 `placement: card` 条目交给 `HomeCard`，其余条目交给 `AboutSections`。两者使用同一附件清单。没有长文时不渲染额外的阅读区。
 
 ## 扩展时保持兼容
 
@@ -58,9 +58,19 @@
 
 保持装饰层 `pointer-events: none`。由于首页介绍不是链接，整块区域只提供视觉反馈，只有正文中的原生链接参与点击和键盘导航。移动端保留普通点击，不模拟悬停。
 
+首页的宽卡和短卡由 `home-cards.css` 排版。默认的枝叶动效在 `card-motion.css` 中，野花花瓣与蝴蝶双翼的分组动效见 `nature-motion.css`。三个主题的卡片只响应自身。主标题保持语义化的 `h1` 和普通光标，指向文字不会产生视觉变化。
+
+进入详情时，`prepareEntry()` 只对卡片主链接增加 185 ms 确认动作。研究卡片锁合，博客印记展开。随后由浏览器按原链接加载详情。改选或离开页面时撤销待执行的动作。附加链接、修饰键点击、减少动态效果和无脚本访问均保留原先的导航行为。
+
 ## 主画和转场契约
 
 `HeroFrame` 把常驻主画与可替换场景分开。路由先准备目标页面与图片，趁主画停在右侧时更新导航和场景。转动只发生在同一画板上，中点切换同一图片的图源和校准值。主环边光与阴影随圆移动，归位后不再改变主画的位置。
+
+`WorldPortal` 在可替换场景内放置真实链接，与 `.hero-rotor` 共享主环的位置和尺寸。地址取自 `site.navigation` 的下一项，最后一项回首页。辅助名称包含目的地，画面不展示提示框。活动光迹按彩绘主环的 750 × 750 坐标描绘。更换原画时同时校准这些光迹。窄屏让标题与正文接收各自范围内的输入，主画在阅读区下方时不可穿透点击。
+
+`portal.css` 以 `--awake` 同步主画、标题、左饰和背景。这个状态不会传给卡片。`heading-motion.css` 控制标题字面、分隔线和左饰。`scene-light.css` 将环境光放在正文和画板后方，以同一张纹理的明度遮罩提亮原笔触。离开或切页后这些光影随背景退出。详情页的 `.reading-back` 复用导航的 `--world-brush`，沿用原生链接与历史返回。
+
+点击主画的 205 ms 确认动作和目标加载并行。两者就绪后复用下表所列的转场，导航栏直接进入原流程。收拢时光迹淡出，旋转期间隐藏链接。抵达后，指针留在原位不会自动预览下一个世界。首次移动后恢复悬停，键盘和点击始终可用。开启减少动态效果时跳过确认和轮盘运动。
 
 | 动作 | 参数 | 时长 |
 | --- | --- | ---: |

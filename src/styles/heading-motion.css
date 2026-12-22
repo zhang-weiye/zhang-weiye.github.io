@@ -1,0 +1,77 @@
+/* 标题自身没有交互。由主画传入 --awake，让字、分隔线和左侧笔触一起回应。 */
+.hero-heading .hero-title {
+  width: fit-content;
+  cursor: default;
+  color: color-mix(in srgb, var(--title-light) calc(var(--awake, 0) * 100%), var(--ink));
+}
+.hero-title > span { display: block; pointer-events: none; }
+
+[data-world="nature"] .hero-scene {
+  --title-light: #f4efb3;
+  --rail-light: #ecdf79;
+  --title-beat: 490ms cubic-bezier(.21,.8,.31,1.32);
+  --title-dx: 3px;
+  --title-dy: -2px;
+  --title-roll: -.45deg;
+}
+[data-world="technology"] .hero-scene {
+  --title-light: #cbf3ff;
+  --rail-light: #87ddff;
+  --title-beat: 245ms cubic-bezier(.17,.8,.21,1.25);
+  --title-dx: 6px;
+}
+[data-world="magic"] .hero-scene {
+  --title-light: #ffd099;
+  --rail-light: #ffaf64;
+  --title-beat: 450ms cubic-bezier(.23,.64,.25,1.2);
+  --title-dy: -4px;
+  --title-zoom: .028;
+}
+
+.hero-divider { position: relative; }
+.hero-margin::after,
+.hero-divider::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  opacity: calc(.94 * var(--awake, 0));
+}
+@supports (mask-image: linear-gradient(black, black)) {
+  .hero-margin::after {
+    top: 50%;
+    left: 0;
+    z-index: 4;
+    width: var(--ornament-width);
+    aspect-ratio: 64 / 480;
+    transform: translateY(-50%);
+    background: var(--rail-light);
+    mask: var(--rail-art) center / contain no-repeat;
+  }
+}
+.hero-divider::after {
+  inset: 0;
+  background: inherit;
+  filter: brightness(1.95);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title { transition: color 185ms; }
+  .hero-title > span {
+    --lift: var(--awake, 0);
+    transform-origin: left center;
+    transform: translate(calc(var(--lift) * var(--title-dx, 0px)), calc(var(--lift) * var(--title-dy, 0px)))
+      rotate(calc(var(--lift) * var(--title-roll, 0deg))) scale(calc(1 + var(--lift) * var(--title-zoom, 0)));
+    transition: transform var(--title-beat);
+  }
+  /* 自然从根部向上生长，科技从端点向内接通，魔法由中央符印向两端展开。 */
+  .hero-margin::after, .hero-divider::after {
+    --rest: calc(1 - var(--awake, 0));
+    transition: opacity 155ms, clip-path var(--title-beat);
+  }
+  [data-world="nature"] .hero-margin::after { clip-path: inset(calc(100% * var(--rest)) 0 0); }
+  [data-world="nature"] .hero-divider::after { clip-path: inset(0 calc(100% * var(--rest)) 0 0); }
+  [data-world="technology"] .hero-margin::after { clip-path: inset(0 0 calc(100% * var(--rest))); }
+  [data-world="technology"] .hero-divider::after { clip-path: inset(0 0 0 calc(100% * var(--rest))); }
+  [data-world="magic"] .hero-margin::after { clip-path: inset(calc(50% * var(--rest)) 0); }
+  [data-world="magic"] .hero-divider::after { clip-path: inset(0 calc(50% * var(--rest))); }
+}

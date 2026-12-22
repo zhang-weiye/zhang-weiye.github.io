@@ -1,0 +1,106 @@
+/* 命中区与原画共用彩绘主环。链接内仅留局部描光，目标名称由辅助技术读出。 */
+.world-portal {
+  z-index: 3;
+  display: block;
+  border-radius: 50%;
+  clip-path: circle(50%);
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.world-portal * { pointer-events: none; }
+.world-portal:focus-visible {
+  outline: 3px solid #ffdf8c;
+  outline-offset: -6px;
+}
+.portal-etching, .portal-pulse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.portal-etching {
+  transform: rotate(var(--art-angle, 0deg));
+}
+
+/* 把主画响应限定在四个视觉层，卡片不继承该状态。触屏只响应实际激活。 */
+body:not([data-crossing]) .hero-scene:has(> .world-portal:is(:focus-visible, :active, [data-igniting]))
+  :is(.world-portal, .hero-backdrop, .hero-heading, .hero-margin) { --awake: 1; }
+@media (hover: hover) and (pointer: fine) {
+  body:not([data-crossing]) .hero-scene:has(> .world-portal:hover:not([data-resting]))
+    :is(.world-portal, .hero-backdrop, .hero-heading, .hero-margin) { --awake: 1; }
+}
+
+/* 转动期间移除原位光迹和命中区，防止转场中留下半个圆。 */
+body[data-crossing] .world-portal { visibility: hidden; }
+body[data-crossing="gather"] .world-portal {
+  opacity: 0;
+  transition: opacity 125ms, visibility 0s linear 125ms;
+}
+
+.portal-etching { opacity: calc(.85 * var(--awake, 0)); }
+.portal-veins { stroke-width: 2.3; }
+.portal-pulse {
+  background: radial-gradient(closest-side at 40% 41%, #fffadc, #f9ee7880 14%, #d1e3652b 51%, transparent 87%);
+}
+[data-world="technology"] .portal-pulse {
+  background: radial-gradient(closest-side, white 6%, #bcfcffb8 27%, #6adeff55 54%, transparent);
+  clip-path: polygon(50% 7%, 91% 76%, 9% 76%);
+}
+[data-world="magic"] .portal-pulse {
+  background: radial-gradient(closest-side, #fffcdf 3%, #ffcf6e99 30%, #fd672735 60%, transparent),
+    linear-gradient(transparent 49.3%, #fff289 49.7%, transparent 50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 同时倾转画面与高光，不改变转场脚本测量的外接框。收拢的 320ms 内先归零。 */
+  [data-world="nature"] .stage-hero { --turn: -3.2deg; --tempo: 660ms cubic-bezier(.22,.72,.16,1.23); }
+  [data-world="technology"] .stage-hero { --turn: 2.4deg; --tempo: 320ms cubic-bezier(.17,.76,.19,1.25); }
+  [data-world="magic"] .stage-hero { --turn: -4.5deg; --tempo: 530ms cubic-bezier(.17,.83,.27,1); }
+  body:not([data-crossing="release"]) .hero-art {
+    transition: transform var(--turn-time, 235ms ease-out);
+  }
+  .portal-etching { transition: transform var(--turn-time, 235ms ease-out), opacity 155ms; }
+  @media (hover: hover) and (pointer: fine) {
+    body:not([data-crossing]) .stage-hero:has(.world-portal:hover:where(:not([data-resting]))) :is(.hero-art, .world-portal) {
+      --art-angle: var(--turn);
+      --turn-time: var(--tempo);
+    }
+  }
+  body:not([data-crossing]) .stage-hero:has(.world-portal:focus-visible) :is(.hero-art, .world-portal) {
+    --art-angle: var(--turn);
+    --turn-time: var(--tempo);
+  }
+  body:not([data-crossing]) .stage-hero:has(.world-portal:is(:active, [data-igniting])) :is(.hero-art, .world-portal) {
+    --art-angle: calc(-.6 * var(--turn));
+    --turn-time: 155ms cubic-bezier(.16,.73,.26,1.15);
+  }
+  .portal-trace {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--awake, 0));
+    transition: stroke-dashoffset var(--tempo);
+  }
+  .portal-glint, .portal-tips, .portal-clamps {
+    opacity: var(--awake, 0);
+    transition: opacity 190ms ease-out calc(var(--awake, 0) * 185ms);
+  }
+  .portal-glint {
+    transform-origin: 50% 50%;
+    transform: scale(calc(.79 + .21 * var(--awake, 0)));
+    transition: transform var(--tempo), opacity 280ms ease-out calc(var(--awake, 0) * 170ms);
+  }
+  .portal-veins path:nth-child(even) { transition-delay: calc(70ms * var(--awake, 0)); }
+  .portal-coupling {
+    transform-origin: 50.27% 47.8%;
+    transform: rotate(calc((var(--awake, 0) - 1) * 29deg));
+    transition: transform var(--tempo);
+  }
+  .portal-compass {
+    transform-origin: 50.4% 49.6%;
+    transform: rotate(calc((1 - var(--awake, 0)) * 45deg));
+    transition: transform var(--tempo);
+  }
+}

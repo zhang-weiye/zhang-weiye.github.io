@@ -69,13 +69,61 @@
   }
 }
 
+/* 笔触单独裁切，保留完整的触摸范围和键盘焦点轮廓。 */
 .reading-back {
-  display: inline-block;
-  margin: 0 0 24px;
-  color: var(--accent);
-  font-size: 1rem;
-  text-decoration-color: currentColor;
-  text-underline-offset: 0.22em;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-bottom: 24px;
+  padding: .55em 1.25em .62em 1.05em;
+  color: #ffedbd;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.reading-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(95deg, transparent, color-mix(in srgb, var(--base) 32%, transparent) 55%, transparent),
+    var(--world-brush) center / 100% 100% no-repeat;
+  clip-path: polygon(1% 14%, 41% 5%, 32% 10%, 96% 1%, 91% 12%, 100% 9%, 98% 91%, 65% 94%, 69% 89%, 8% 100%, 10% 91%, 3% 93%);
+  opacity: var(--back-pigment, .86);
+}
+.reading-back svg {
+  width: 1.52em;
+  flex: none;
+  pointer-events: none;
+  color: #f4cf86;
+}
+@media (hover: hover) and (pointer: fine) {
+  .reading-back:hover { --back-pigment: 1; --back-shift: -4px; }
+}
+.reading-back:focus-visible { --back-pigment: 1; --back-shift: -4px; }
+.reading-back:active { --back-pigment: .64; --back-shift: 1px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading-back::before { transition: opacity 145ms ease-out; }
+  .reading-back svg {
+    transform: translateX(var(--back-shift, 0));
+    transition: transform 215ms cubic-bezier(.18,.8,.25,1);
+  }
+  .reading-back:active::before, .reading-back:active svg { transition-duration: 60ms; }
+}
+@media (forced-colors: active) {
+  .reading-back { text-decoration: underline; }
+  .reading-back svg { color: LinkText; }
 }
 
 .reading-header {

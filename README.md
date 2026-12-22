@@ -9,11 +9,14 @@
 | 想做什么 | 编辑位置 | 可复制的起点 |
 | --- | --- | --- |
 | 修改首页简介或放简历 | [content/about/index.md](content/about/index.md) | [直接编辑简介](https://github.com/zhang-weiye/zhang-weiye.github.io/edit/main/content/about/index.md) |
+| 修改首页的两张短卡 | [Achievements](content/about/sections/achievements/index.md) 与 [Experience](content/about/sections/experience/index.md) | 编辑各自的 Markdown 正文 |
 | 加经历、发表或奖项 | [content/about/sections/](content/about/sections/) | [首页小节模板](templates/section/index.md) |
 | 加论文或项目 | [content/research/](content/research/) | [研究模板](templates/research/index.md) |
 | 写博客 | [content/blog/](content/blog/) | [博客模板](templates/blog/index.md) |
 
 Research 和 Blog 各有三篇公开示例，用于展示卡片、插图与详情页。想撤下某一篇时，将对应目录中 `index.md` 顶部的 `draft` 改为 `true`，提交后它会从网站移除。
+
+Home 的 Introduction 放个人介绍与联系方式。Achievements 和 Experience 目前只有类别提示，分别预留给代表成果、奖项，以及教育与工作经历。短卡适合写一两条重点，较长的经历或清单可另加首页小节。
 
 **发一篇新博客** — 在 [博客目录](content/blog/) 中选 **Add file → Create new file**，文件名填 `my-first-post/index.md`。复制博客模板，改标题、日期和正文。配图放在这篇文章旁边的 `figures/`，下载材料放在 `files/`。准备好后把 `draft: true` 改为 `draft: false`，提交到 `main`。新文章会出现在列表和 `/blog/my-first-post/`。
 

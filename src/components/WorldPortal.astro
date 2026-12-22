@@ -1,0 +1,59 @@
+---
+import { site, type World } from '../lib/site';
+import { sitePath } from '../lib/paths';
+import '../styles/portal.css';
+
+/** 主环的可点击区域与手绘高光。随场景更换，常驻画板本身不接收鼠标事件。 */
+interface Props { world: World }
+const { world } = Astro.props;
+const { navigation } = site;
+const index = navigation.findIndex(item => item.world === world);
+const next = navigation[(index + 1) % navigation.length];
+---
+
+<a class="world-portal" href={sitePath(next.path)} data-portal-world={next.world}
+   aria-label={`Next world: ${next.label}`} draggable="false">
+  <!-- 以主环的外接正方形为 750 单位。沿画中现有脉络描光，保留原画的笔触与留白。 -->
+  <svg class="portal-etching" viewBox="0 0 750 750" fill="none" aria-hidden="true" focusable="false">
+    {world === 'nature' && <>
+      <g class="portal-veins" stroke="#fff4a2" stroke-linecap="round">
+        <path class="portal-trace" pathLength="1" d="M55 258C92 257 105 292 143 310Q194 336 261 350M75 318Q107 298 133 305M146 367Q179 336 217 340" />
+        <path class="portal-trace" pathLength="1" d="M43 453Q98 424 153 469Q218 478 265 442M100 486Q129 466 179 470M199 511Q218 480 249 454" />
+        <path class="portal-trace" pathLength="1" d="M134 174Q228 164 298 266M245 95Q226 139 253 208M224 680Q250 582 313 550T364 479M212 599Q248 584 281 570" />
+        <path class="portal-trace" pathLength="1" d="M472 42Q324 128 354 249M403 90L416 35M490 133Q445 177 426 256" />
+      </g>
+      <g class="portal-tips" fill="#fff7b5">
+        <path d="M59 260Q92 257 128 300L109 282Q98 279 93 271L103 281Q79 259 59 260ZM91 309Q103 298 121 299L114 294Q145 319 186 327Q133 308 91 309Z"/>
+        <path d="M142 467Q201 474 255 448L231 467L242 456C193 477 155 469 112 483L150 468ZM234 594Q251 588 288 549L276 570L310 548L295 563Q266 572 249 607L259 583Z"/>
+        <path d="M182 178Q235 188 270 231L245 200L240 186L241 199L209 187L220 189Z"/>
+      </g>
+      <path class="portal-glint" fill="#fff6ab" d="M282 361Q288 308 349 280L323 297L339 291L299 326L301 316Q289 330 282 361Z"/>
+    </>}
+    {world === 'technology' && <>
+      <g class="portal-coupling" stroke="#9aeaff">
+        <path stroke-width="4" d="M136 366A241 241 0 0 1 150 281M199 199A241 241 0 0 1 278 145M251 577A241 241 0 0 0 321 601"/>
+        <path stroke-width="12" stroke-dasharray="3 8" d="M124 392A255 255 0 0 1 143 258M190 184A255 255 0 0 1 276 130M229 577A255 255 0 0 0 331 620"/>
+      </g>
+      <g class="portal-clamps" fill="#d4fbff">
+        <path d="M362 76H392V86H362ZM185 258L198 236L206 240L193 263ZM128 475L137 469L157 505L149 510ZM363 570H392V580H363Z"/>
+        <path d="M361 95H394L388 99H366ZM179 253L192 231L187 231L178 247ZM137 463L145 460L162 494L147 472ZM361 563H394L388 558H366Z"/>
+      </g>
+      <path class="portal-trace" stroke="#bcf7ff" stroke-width="2.6" pathLength="1"
+            d="M156 477L230 350L244 354L319 218L317 210L377 113M156 477H225L238 457H440M222 439L377 190L529 439Z"/>
+      <path class="portal-glint" fill="#eeffff" d="M377 241L474 406H279ZM377 264L302 394H452Z" fill-rule="evenodd"/>
+    </>}
+    {world === 'magic' && <>
+      <g class="portal-script" stroke="#ffd493" stroke-width="2">
+        <path class="portal-trace" pathLength="1" d="M380 667L118 220L636 217ZM378 86L118 520L636 518Z"/>
+        <path class="portal-trace" pathLength="1" d="M379 79A296 296 0 0 0 379 670M378 245A125 125 0 0 0 378 495"/>
+      </g>
+      <g class="portal-compass" fill="#ffe3a1">
+        {[0, 60, 120, 180, 240, 300].map(deg => (
+          <path transform={`rotate(${deg} 378 372)`} d="M378 122Q381 148 400 153Q381 156 378 185Q375 157 355 153Q375 149 378 122ZM378 52L382 72L378 87L374 72Z" />
+        ))}
+      </g>
+      <path class="portal-glint" fill="#fff1ac" d="M379 251Q380 368 411 367L521 372Q383 373 384 393L379 489Q375 383 367 380L209 372Q366 369 372 359Z"/>
+    </>}
+  </svg>
+  <span class="portal-pulse" aria-hidden="true"></span>
+</a>

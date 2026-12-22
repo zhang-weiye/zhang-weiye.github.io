@@ -42,8 +42,9 @@ export function warmWorlds(reduced: MediaQueryList) {
     !['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
   function hint(event: Event) {
     if (!allowed() || !(event.target instanceof Element)) return;
-    const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world]');
-    const world = link?.dataset.navWorld as World | undefined;
+    const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world], .world-portal');
+    if (event instanceof PointerEvent && event.relatedTarget instanceof Node && link?.contains(event.relatedTarget)) return;
+    const world = (link?.dataset.navWorld ?? link?.dataset.portalWorld) as World | undefined;
     if (world && world !== document.body.dataset.world) void preparePaint(world);
   }
   document.addEventListener('pointerover', hint);

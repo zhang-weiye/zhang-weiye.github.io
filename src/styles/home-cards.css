@@ -1,0 +1,95 @@
+/* 简介占一整行。其他短卡共用正文栏，正文变长时随内容自然增高。 */
+.home-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 2.2cqi, 20px);
+  max-width: 49rem;
+}
+.home-cards .home-card {
+  --mark-size: clamp(102px, 17cqi, 145px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  min-height: clamp(138px, 19cqi, 162px);
+  padding: 24px var(--mark-size) 25px clamp(23px, 3.6cqi, 31px);
+  color: #d5d9bc;
+  font-size: clamp(1.125rem, 2.5cqi, 1.25rem);
+  line-height: 1.42;
+}
+.home-cards .home-card:first-child {
+  --mark-size: clamp(115px, 23cqi, 199px);
+  grid-column: 1 / -1;
+  min-height: clamp(158px, 21cqi, 184px);
+  font-size: clamp(1.1875rem, 2.75cqi, 1.42rem);
+}
+.home-card .intro-text h2 {
+  margin-block: 0 .3em;
+  font-size: clamp(1.6rem, 3.7cqi, 2rem);
+  font-weight: 400;
+  line-height: 1.13;
+  color: var(--card-gold, #f4eacb);
+}
+.home-card:first-child h2 { font-size: clamp(1.875rem, 4.9cqi, 2.7rem); }
+.home-card .intro-text a { color: var(--card-gold, #afd6b8); }
+.home-card .intro-text a[href^="https://"]::after {
+  content: "";
+  display: inline-block;
+  width: .64em;
+  height: .64em;
+  margin-left: .38em;
+  background: currentColor;
+  clip-path: polygon(13% 0, 100% 0, 100% 87%, 88% 87%, 84% 24%, 11% 100%, 0 90%, 76% 14%, 13% 12%);
+}
+.home-card .botanical-spray {
+  width: var(--mark-size);
+  max-height: none;
+  opacity: 1;
+}
+.home-card[data-emblem="bloom"] {
+  --surface: url('../assets/panels/meadow.svg');
+  --spray-light: #efb75449;
+}
+.home-card[data-emblem="butterfly"] {
+  --surface: url('../assets/panels/glade.svg');
+  --spray-light: #68d7b446;
+}
+.home-card[data-emblem="bloom"] .vine-trace { color: #eed488; }
+.home-card[data-emblem="butterfly"] .vine-trace { color: #9ed9ac; }
+.home-card:not([data-emblem="branch"]) .botanical-spray > svg {
+  top: 50%;
+  right: 3%;
+  translate: 0 -50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-card h2 { transition: color 180ms; }
+}
+@media (min-width: 701px) {
+  .hero-content:has(.home-cards > :nth-child(2)) {
+    padding-block: clamp(52px, calc(var(--hero-height) * .166), 172px) 60px;
+  }
+  @container hero-copy (min-width: 39rem) {
+    .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-cards .home-card:not(:first-child) {
+      align-items: start;
+      padding-top: clamp(28px, 4.4cqi, 38px);
+    }
+    .home-card:last-child:nth-child(even) { grid-column: 1 / -1; }
+  }
+}
+/* 横向平板上的三张卡通常排成三行，为最末一张保留阅读空间。 */
+@media (min-width: 701px) and (max-width: 1110px) {
+  .hero-content:has(.home-cards > :nth-child(2)) {
+    padding-block: clamp(44px, calc(var(--hero-height) * .085), 104px) 32px;
+  }
+}
+@container hero-copy (max-width: 29rem) {
+  .home-cards .home-card,
+  .home-cards .home-card:first-child {
+    --mark-size: clamp(80px, 26cqi, 108px);
+    min-height: 126px;
+    padding-block: 20px;
+    padding-left: 20px;
+  }
+  .home-card:first-child h2 { font-size: 1.65rem; }
+}

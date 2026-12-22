@@ -3,6 +3,8 @@ import { swapFunctions, type TransitionBeforePreparationEvent, type TransitionBe
 import type { World } from '../lib/site';
 import { moveWorld, type Direction, type Painting } from './world-motion';
 import { preparePaint, warmWorlds } from './world-paint';
+import { prepareEntry } from './entry-activation';
+import { ignitePortal, resetPortal, restOnArrival } from './world-portal';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 type Scene = ReturnType<typeof moveWorld>;
@@ -15,6 +17,7 @@ warmWorlds(reduced);
 
 /** 在网络等待期间先显示选中反馈，原页面仍可阅读。 */
 function markDestination(link?: HTMLAnchorElement) {
+  resetPortal();
   document.querySelector('[data-destination]')?.removeAttribute('data-destination');
   if (link) link.dataset.destination = link.dataset.navWorld;
   document.querySelector('.site-nav')?.setAttribute('aria-busy', String(!!link));
@@ -50,10 +53,10 @@ function undoGather() {
 document.addEventListener('click', event => {
   if (!committing || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
       event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
-  const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world]');
+  const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world], .world-portal');
   if (!link || link.target || link.hasAttribute('download')) return;
   event.preventDefault();
-  queuedWorld = link.dataset.navWorld;
+  queuedWorld = link.dataset.navWorld ?? link.dataset.portalWorld;
 }, true);
 
 document.addEventListener('astro:before-preparation', event => {
@@ -63,10 +66,10 @@ document.addEventListener('astro:before-preparation', event => {
   const target = links.findIndex(link => link.pathname === route.to.pathname && link.origin === route.to.origin);
   if (target < 0) {
     clearMotion();
-    route.preventDefault();
+    prepareEntry(route, reduced);
     return;
   }
-  if (route.sourceElement?.matches('.site-nav a:focus-visible')) {
+  if (route.sourceElement?.matches('.site-nav a:focus-visible, .world-portal:focus-visible')) {
     document.addEventListener('astro:after-swap', () => {
       document.querySelector<HTMLAnchorElement>('.site-nav [aria-current]')?.focus({ preventScroll: true });
     }, { once: true, signal: route.signal });
@@ -89,6 +92,7 @@ document.addEventListener('astro:before-preparation', event => {
   const { loader, signal } = route;
   pending = { direction, signal };
   markDestination(links[target]);
+  const feedback = ignitePortal(route.sourceElement);
   const ownsTrip = () => pending?.signal === signal && !signal.aborted;
   const restoreIfCurrent = () => {
     if (pending?.signal === signal) clearMotion();
@@ -106,13 +110,14 @@ document.addEventListener('astro:before-preparation', event => {
         return;
       }
       // 并行等待页面和图像。慢网络只推迟收拢，不让黑幕替代加载，也不因超过固定秒数跳过转动。
-      const [paint] = await Promise.all([ready, currentReady]);
+      const [paint] = await Promise.all([ready, currentReady, feedback]);
       if (opening) await opening.finished;
       if (!ownsTrip()) return;
       if (!paint || !art.naturalWidth) {
         restoreIfCurrent();
         return;
       }
+      if (feedback) restOnArrival(route.newDocument);
       pending!.paint = paint;
       if (!closing) {
         closing = moveWorld(direction);

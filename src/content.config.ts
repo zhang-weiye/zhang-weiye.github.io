@@ -2,7 +2,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { blogEmblems, researchEmblems } from './lib/emblems';
+import { blogEmblems, natureEmblems, researchEmblems } from './lib/emblems';
 
 const text = z.string().trim().min(1);
 const date = z.union([z.date(), z.iso.date().transform(day => new Date(day))]);
@@ -28,12 +28,16 @@ function entries(base: string) {
 
 const about = defineCollection({
   loader: glob({ base: './content/about', pattern: 'index.md', generateId: () => 'index' }),
-  schema: z.object({ title: text, description: text.optional() }),
+  schema: z.object({ title: text, description: text.optional(), emblem: z.enum(natureEmblems).default('branch') }),
 });
 
 const aboutSections = defineCollection({
   loader: entries('./content/about/sections'),
-  schema: z.object({ title: text, order: z.number().int().default(0), draft }),
+  schema: z.object({
+    title: text, order: z.number().int().default(0), draft,
+    placement: z.enum(['card', 'section']).default('section'),
+    emblem: z.enum(natureEmblems).default('branch'),
+  }),
 });
 
 const research = defineCollection({

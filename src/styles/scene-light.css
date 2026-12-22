@@ -1,0 +1,60 @@
+/* 光照只在固定背景内合成。原有光影常驻，新光沿同一张底纹的透明度描亮。 */
+.hero-ambience, .hero-texture-glow {
+  opacity: var(--awake, 0);
+  pointer-events: none;
+}
+.hero-ambience {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mask-image: linear-gradient(to bottom, transparent, #000 min(12%, 90px));
+}
+.hero-texture-glow {
+  aspect-ratio: 3 / 2;
+  z-index: 2;
+  mask: var(--tw-texture-mask) center / 100% 100% no-repeat;
+  /* 明暗取自底稿，防止提亮后把相叠的叶片或火舌涂成一整片色块。 */
+  mask-mode: luminance;
+}
+.hero-backdrop .hero-texture { opacity: calc(.35 + .28 * var(--awake, 0)); }
+[data-world="nature"] .hero-backdrop { --light-time: 590ms; }
+[data-world="nature"] .hero-ambience {
+  background:
+    radial-gradient(ellipse 51% 58% at 86% 13%, #f0c75c4d, transparent),
+    radial-gradient(ellipse 80% 62% at 77% 69%, #51b89338, transparent),
+    radial-gradient(ellipse 41% 54% at 0% 44%, #a4cc6320, transparent);
+}
+[data-world="nature"] .hero-texture-glow {
+  background:
+    linear-gradient(151deg, transparent 31%, #dddb7861 44%, transparent 52%),
+    radial-gradient(ellipse 43% 48% at 69% 43%, #e9de78cf, #79d2939c 60%, transparent),
+    linear-gradient(110deg, transparent 25%, #4dad7866 72%);
+}
+[data-world="technology"] .hero-backdrop { --light-time: 305ms; }
+[data-world="technology"] .hero-ambience {
+  background:
+    radial-gradient(ellipse 50% 70% at 84% 42%, #50cfff44, transparent),
+    radial-gradient(ellipse 78% 40% at 73% 64%, #358ef53b, transparent),
+    radial-gradient(ellipse 45% 60% at 0% 36%, #458bdf24, transparent);
+}
+[data-world="technology"] .hero-texture-glow {
+  background: linear-gradient(117deg, transparent 27%, #418bda52 41%, #8be7ffee 55%, #49a7e898 61%, #b0eeffd4 73%, #7cbbff46);
+}
+[data-world="magic"] .hero-backdrop { --light-time: 510ms; }
+[data-world="magic"] .hero-ambience {
+  background:
+    radial-gradient(ellipse 58% 65% at 91% 55%, #ee542c5c, transparent),
+    radial-gradient(ellipse 70% 48% at 63% 77%, #ae456e38, transparent),
+    radial-gradient(ellipse 42% 68% at 0% 39%, #f16c3824, transparent);
+}
+[data-world="magic"] .hero-texture-glow {
+  background:
+    radial-gradient(ellipse 36% 38% at 68% 42%, #ffc179f0, #ff7f48be 54%, transparent),
+    linear-gradient(145deg, transparent 35%, #f4695196 61%, #ad68948c 74%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-texture, .hero-texture-glow { transition: opacity var(--light-time) cubic-bezier(.2,.77,.28,1); }
+  .hero-ambience { transition: opacity var(--light-time) ease-out calc(55ms * var(--awake, 0)); }
+  body[data-crossing] :is(.hero-ambience, .hero-texture-glow, .hero-texture) { transition-duration: 190ms; }
+}
