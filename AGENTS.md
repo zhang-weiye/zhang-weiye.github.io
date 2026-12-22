@@ -16,7 +16,7 @@
 | 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
 | 新页面或首页新模块 | `src/lib/site.ts` → `src/layouts/` → 目标路由 → `src/components/` → 对应样式 |
 | 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `world-art.ts` → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
-| 首页卡片与其他卡片动效 | `docs/architecture.md` → `HomeCard.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`home-cards.css`、`card-motion.css`、`nature-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
+| 首页卡片与其他卡片动效 | `docs/architecture.md` → `HomeCard.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`home-cards.css`、`card-motion.css`、`nature-motion.css`、`instrument-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
 | 右侧主画的悬停与点击 | `docs/assets.md` → `site.ts` → `HeroFrame.astro` → `WorldPortal.astro` → `visual.css`、`portal.css` → `world-portal.ts`、`world-navigation.ts` |
 | 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts` → `world-motion.ts` → `world-transition.css` |
 | 修改构建或发布 | [部署与回退](docs/deployment.md) → `package.json` → `astro.config.mjs` → `scripts/verify-build.mjs` → `.github/workflows/pages.yml` |

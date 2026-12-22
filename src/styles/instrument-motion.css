@@ -1,0 +1,81 @@
+/* Research 三个装置共用同一张卡面的开关。只有零件受力，文字和链接位置不变。
+   芯片使用 96 单位画布，卫星与机械臂的铰链坐标在 112 单位的局部画布内。 */
+@media (prefers-reduced-motion: no-preference) {
+  .circuit-trace .draw-line { transition-duration: 285ms; transition-timing-function: ease-in-out; }
+  .lock-teeth {
+    transform: translateX(calc(10px - var(--engaged) * 10px));
+    transition: transform 156ms cubic-bezier(.1,.72,.21,1.34) calc(150ms * var(--engaged));
+  }
+
+  /* 芯片的上下两层从中心错开。 */
+  .research-card[data-emblem="stack"] .entry-emblem {
+    transform: scale(calc(1 + .095 * var(--engaged)));
+    transition: transform 205ms var(--settle);
+  }
+  .plate-low, .plate-high {
+    transition: transform 325ms cubic-bezier(.2,.65,.14,1.3) calc(45ms * var(--engaged));
+  }
+  .plate-high { transform: translateY(calc(-11px * var(--engaged))); }
+  .plate-low { transform: translateY(calc(10px * var(--engaged))); }
+
+  /* 卫星转向，外翼滑出，天线独立调整俯仰后送出一道信号。 */
+  .sat-flight {
+    transform-origin: 56px 56px;
+    transform: translateY(calc(-4px * var(--engaged))) rotate(calc(14deg * var(--engaged)));
+    transition: transform 420ms cubic-bezier(.24,.76,.24,1.16);
+  }
+  .sat-wing {
+    transform: translateX(calc(-16px * var(--engaged)));
+    transition: transform 320ms cubic-bezier(.22,.74,.22,1.14) calc(55ms * var(--engaged));
+  }
+  .sat-dish {
+    transform-origin: 56px 36px;
+    transform: rotate(calc(-26deg * var(--engaged)));
+    transition: transform 310ms var(--settle) calc(135ms * var(--engaged));
+  }
+  .sat-signal {
+    opacity: var(--engaged);
+    transform-origin: 55px 5px;
+    transform: scale(calc(.28 + .72 * var(--engaged)));
+    transition: transform 260ms var(--settle) calc(280ms * var(--engaged)),
+      opacity 110ms ease-out calc(280ms * var(--engaged));
+  }
+
+  .sat-echo {
+    opacity: var(--engaged);
+    transition: opacity 130ms ease-out calc(410ms * var(--engaged));
+  }
+
+  /* 肩、肘、腕共用一条速度曲线，角度之和为零，夹爪下探时始终竖直。
+     合爪后样本和机械臂绕同一底轴提起，退出时先放下再松爪。 */
+  .arm-lift, .arm-shoulder { transform-origin: 35px 78px; }
+  .arm-elbow { transform-origin: 20px 31px; }
+  .arm-wrist { transform-origin: 75px 21px; }
+  .arm-shoulder, .arm-elbow, .arm-wrist {
+    transition: transform calc(175ms + 85ms * var(--engaged)) cubic-bezier(.33,.06,.2,1)
+      calc(165ms * (1 - var(--engaged)));
+  }
+  .arm-shoulder { transform: rotate(calc(12deg * var(--engaged))); }
+  .arm-elbow { transform: rotate(calc(10deg * var(--engaged))); }
+  .arm-wrist { transform: rotate(calc(-22deg * var(--engaged))); }
+  .arm-jaw-left, .arm-jaw-right {
+    transition: transform 125ms cubic-bezier(.18,.7,.24,1.13) calc(95ms + 135ms * var(--engaged));
+  }
+  .arm-jaw-left {
+    transform-origin: 67px 38px;
+    transform: rotate(calc(17deg * (1 - var(--engaged))));
+  }
+  .arm-jaw-right {
+    transform-origin: 83px 38px;
+    transform: rotate(calc(-17deg * (1 - var(--engaged))));
+  }
+  .arm-glow {
+    opacity: var(--engaged);
+    transition: opacity 115ms ease-out calc(95ms + 205ms * var(--engaged));
+  }
+  .arm-lift {
+    transform: rotate(calc(-19deg * var(--engaged)));
+    transition: transform calc(130ms + 160ms * var(--engaged)) cubic-bezier(.25,.64,.23,1.12)
+      calc(335ms * var(--engaged));
+  }
+}

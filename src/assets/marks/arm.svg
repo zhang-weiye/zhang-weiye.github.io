@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
+  <defs>
+    <linearGradient id="steel" x1=".1" y1=".1" x2=".73" y2=".92">
+      <stop stop-color="#f3f1d9"/><stop offset=".3" stop-color="#b5d8e6"/>
+      <stop offset=".62" stop-color="#5799c4"/><stop offset="1" stop-color="#244269"/>
+    </linearGradient>
+    <radialGradient id="light"><stop stop-color="#7cfbff" stop-opacity=".8"/><stop offset="1" stop-color="#008dff" stop-opacity="0"/></radialGradient>
+    <g id="drive">
+      <path fill="#091e39" d="m-14-5 10-10 11 1 9 10-2 12-10 8-12-2-8-10Z"/>
+      <path fill="#bc703b" d="m-12-5 8-8 10 1 7 8-1 10-9 7-9-2-7-8Z"/>
+      <path fill="#ffda91" d="m-12-5 8-8 10 1 5 6-9-2-9 5-3 10-3-4Z"/>
+      <path fill="#fff4da" d="m-12-5 8-8 6 1-10 6-4 7Z"/>
+      <path fill="#eab466" d="m7 10 5-7-1 5-7 4Zm-17-9 5 1-3 4Z"/>
+      <path fill="#1c3d5a" d="m-8-3 6-6 8 2 3 6-3 8-9 1-5-5Z"/>
+      <path fill="#77dbff" d="M-5-2 0-6l5 3-1 5-5 3-4-3Z"/>
+      <path fill="#eaffff" d="m-5-2 5-4 3 3-6 3Z"/>
+    </g>
+  </defs>
+  <!-- The specimen tray and the pedestal stay bolted down. -->
+  <g transform="translate(0 -5)">
+    <path fill="#214c72" d="m63 98 8-5 28-1 9 6-16 5-18-1Z"/>
+    <path fill="#59c6e9" d="m63 98 8-5 8 1-9 3 23 3 13-3-6 4-26 1Z"/>
+    <path fill="#ffcf8d" d="m65 98 5-3 3 2-5 2Zm28 2 11-3-4 3Z"/>
+    <path fill="#224164" d="m64 99 12 4 16 1 13-4-4 4-10 3-19-1Z"/>
+    <path fill="#77dbff" d="m73 94 12-3 12 2-10 3Z"/>
+  </g>
+  <path fill="#17314d" d="M7 94 18 81l31 1 13 12-3 10-16 4-30-3-7-4Z"/>
+  <path fill="url(#steel)" d="M7 94 19 82l28-1 14 13-17 6-29-3Z"/>
+  <path fill="#eef3df" d="M7 94 19 82l11 1-11 3-5 8 14 3Z"/>
+  <path fill="#305f89" d="M7 94 31 98 30 105 8 101Z"/>
+  <path fill="#17304f" d="m39 92 10-9 12 11-16 5Z"/>
+  <path fill="#66e8ff" d="m13 97 13 2-2 3-11-2Zm31 3 16-5-3 5-13 4Z"/>
+  <path fill="#feb861" d="m31 98 10 1-2 7-8-1Z"/>
+  <g class="arm-lift">
+    <g class="arm-sample">
+      <circle class="arm-glow" fill="url(#light)" opacity="0" cx="85" cy="78" r="31"/>
+      <path fill="#1d74cf" d="m74 71 11-6 11 6v14l-11 6-11-6Z"/>
+      <path fill="#8af4ff" d="m74 71 11-6 11 6-11 7Z"/>
+      <path fill="#23c6f6" d="m74 71 11 7v13l-11-6Z"/>
+      <path fill="#e1ffff" d="m74 71 11-6 7 4-7-1-6 3 7 4 10-4-10 8-1 10-2-11-7-4v10Z"/>
+      <path fill="#64ceff" d="m95 73-3 9-5 6 9-4Z"/>
+    </g>
+    <g class="arm-shoulder">
+      <!-- Rear cable and piston follow the shoulder shaft. -->
+      <path d="M25 80Q1 73 8 36" fill="none" stroke="#263f62" stroke-width="6"/>
+      <path d="M24 79Q1 70 9 33" fill="none" stroke="#83b5ca" stroke-width="2"/>
+      <path fill="#10263d" d="m7 33 21-10 25 53-26 8-13-26Z"/>
+      <path fill="#5589b4" d="m26 41 6-2 13 27-6 2Z"/>
+      <path fill="#ffd389" d="m29 42 3-1 8 17-4 1Z"/>
+      <path fill="url(#steel)" d="m8 37 18-9 12 35-16 11-9-15Z"/>
+      <path fill="#f1f6e8" d="m8 37 8-6 4 14-6 4 4 13-5-4Z"/>
+      <path fill="#1b5385" d="m18 47 7-5 8 18-7 5Z"/>
+      <path fill="#48ddff" d="m20 48 3-2 7 14-4-4Z"/>
+      <path fill="#f4c277" d="m13 50 3 1 4 10-4-2Z"/>
+      <path fill="#cee1d7" d="m23 42 6 8-4-11-1 3-3-1Z"/>
+      <path fill="#8fbfd9" d="m23 69 14-11 1 5-12 9Z"/>
+      <g class="arm-elbow">
+        <path fill="#102a48" d="M13 33 25 17 58 8l20 3 4 16-39 13-20 3Z"/>
+        <path fill="url(#steel)" d="M15 28 25 17 58 8l19 3-9 16-26 8-18 2Z"/>
+        <path fill="#eff5e9" d="M16 26 25 17 58 8l14 3-13 1-28 9-6 9Z"/>
+        <path fill="#4f87a9" d="M27 32 43 20l20-6-3 8-21 9Z"/>
+        <path fill="#092947" d="m33 30 8-8 23-7-5 9Z"/>
+        <path fill="#54e6ff" d="m38 26 5-4 18-5-5 4Z"/>
+        <path fill="#a7d6e7" d="m35 36 14-3 17-8-5 7-16 5Z"/>
+        <path fill="#eafaff" d="m31 21 13-6-4 4-8 2-3 5Zm15-5 5-2-8 6Z"/>
+        <path fill="#4981a4" d="m49 28 9-2-5 3-14 4Zm-3-10 8-4-1 2Z"/>
+        <path fill="#f7b66d" d="m55 10 6-1 4 4-6 1ZM35 37l6-2 2 3-6 2Z"/>
+        <g class="arm-wrist">
+          <path fill="#284869" d="M66 22h18l2 13-7 7H68l-6-7Z"/>
+          <path fill="url(#steel)" d="m65 23 19 1-2 13-16 1-4-6Z"/>
+          <path fill="#eff8e9" d="m65 24 7 3-4 10-4-5Z"/>
+          <path fill="#fbb061" d="M64 35h22v5l-9 3-12-3Z"/>
+          <path fill="#ffeac0" d="m64 35 15 1-5 3-9-1Z"/>
+          <g class="arm-jaw-left">
+            <path fill="#4b82a7" d="m65 37 7 3-8 9v13l-5 3-5-19Z"/>
+            <path fill="#d3f0f3" d="m65 37 4 2-10 9 1 13-5-15Z"/>
+            <path fill="#ffd381" d="m59 58 5-4 1 8-6 3Z"/>
+          </g>
+          <g class="arm-jaw-right">
+            <path fill="#467dae" d="m85 37-7 3 8 9v13l5 3 5-19Z"/>
+            <path fill="#c0e1ed" d="m85 37-3 2 10 9-2 12 6-14Z"/>
+            <path fill="#ffd381" d="m91 58-5-4-1 8 6 3Z"/>
+          </g>
+          <use href="#drive" transform="translate(75 21) scale(.79)"/>
+        </g>
+        <use href="#drive" x="20" y="31"/>
+      </g>
+    </g>
+  </g>
+  <use href="#drive" x="35" y="78"/>
+</svg>

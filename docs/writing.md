@@ -76,8 +76,10 @@ draft: false
 | 页面 | 可用值 |
 | --- | --- |
 | Home | `branch` 枝叶，`bloom` 野花，`butterfly` 蝴蝶。省略时使用枝叶 |
-| Research | `stack` 数据层、`lens` 透镜、`prism` 晶体 |
+| Research | `stack` 数据层、`satellite` 深空探测卫星、`arm` 精密机械臂 |
 | Blog | `quill` 羽毛笔、`hourglass` 沙漏、`book` 魔法书 |
+
+旧研究条目中的 `lens` 会自动显示为卫星，`prism` 会显示为机械臂。原文件无需修改。
 
 Research 和 Blog 的整张卡片都可进入详情，研究项目附带的论文或代码链接仍可独立打开。
 

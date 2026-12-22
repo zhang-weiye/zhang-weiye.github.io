@@ -40,13 +40,20 @@ const aboutSections = defineCollection({
   }),
 });
 
+/** 旧名称仅在读取 Markdown 时转换，不参与自动分配或插图文件查找。 */
+const researchEmblem = z.preprocess(value => {
+  if (value === 'lens') return 'satellite';
+  if (value === 'prism') return 'arm';
+  return value;
+}, z.enum(researchEmblems));
+
 const research = defineCollection({
   loader: entries('./content/research'),
   schema: z.object({
     title: text,
     description: text,
     kind: text,
-    emblem: z.enum(researchEmblems).optional(),
+    emblem: researchEmblem.optional(),
     date: date.optional(),
     links: z.array(z.object({
       label: text,

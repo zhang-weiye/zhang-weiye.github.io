@@ -3,7 +3,7 @@ title: "When the evidence is missing"
 kind: "Example protocol"
 date: "2026-10-02"
 description: "A sample evaluation protocol for testing whether a reading system can distinguish an unanswered question from a difficult one."
-emblem: prism
+emblem: arm
 draft: false
 ---
 

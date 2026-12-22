@@ -15,7 +15,7 @@
 | `src/pages/` | 首页、404 和内容路由 | `blog/`、`research/` 的 `index.astro` 管列表，`[slug].astro` 生成详情。`downloads/` 生成下载地址 |
 | `src/layouts/` | 全站文档和阅读框架 | `SiteLayout` 管导航、页面信息和主题。`ReadingLayout` 管返回链接、标题、元数据及正文列 |
 | `src/components/` | 可复用展示 | `WorldMark` 绘制导航徽记，`CardArt` 放入可动插画，`CardInlay` 绘制卡面边缘，`HeroFrame` 放主画与场景，`AboutSections`、`ResearchCard`、`BlogEntry` 渲染各页内容 |
-| `src/styles/` | 视觉系统 | `foundation` 管色彩、字体和布局变量，`visual` 管首屏，`navigation` 管导航，`heading-motion` 管标题联动，`portal` 管主画交互，`entries` 管内容排版，`card-motion`、`relic-motion` 与 `entry-activation` 管卡片，`reading` 管阅读，`world-transition` 管转场层次 |
+| `src/styles/` | 视觉系统 | `foundation` 管色彩、字体和布局变量，`visual` 管首屏，`navigation` 管导航，`heading-motion` 管标题联动，`portal` 管主画交互，`entries` 管内容排版，`card-motion` 管卡片共用反馈，`nature-motion`、`instrument-motion` 和 `relic-motion` 管各主题插画，`entry-activation` 管点击确认，`reading` 管阅读，`world-transition` 管转场层次 |
 | `src/scripts/` | 浏览器行为 | `world-navigation` 负责路由、改选和取消，`world-paint` 负责图片预取和解码，`world-motion` 负责转场，`world-portal` 负责点击主画时的反馈，`entry-activation` 负责进入详情前的确认动作 |
 | `src/integrations/` | Astro 构建扩展 | 识别正文实际引用的附件，生成下载清单。开发环境沿用同样的下载路径 |
 | `src/assets/fonts/`、`licenses/fonts/` | 字体源文件、来源和授权 | 字体由 Astro 打包，许可随构建复制 |
@@ -54,7 +54,7 @@
 
 `src/components/CardArt.astro` 只在构建时读取仓库内置的 SVG。每张卡用唯一的目录名为内部引用加前缀，保证同一页多幅重复插图都能独立绘制。不要把用户上传的文件或 Markdown 字符串传给 `set:html`。换插图时保留对应的分组类名，或同步更新样式和测试。
 
-`card-motion.css` 用 `--lit` 表示当前的指针悬停或键盘焦点，在允许动画时才将该状态交给 `--engaged`。首页树枝与各片叶子错开启动，研究插图沿各自的机械轴移动，博客印记与页边笔迹配合 `relic-motion.css` 中的道具动作。移出时从当前进度反向恢复，转场期间停用卡片的悬停响应。没有每卡脚本、定时器和常驻动画。
+`card-motion.css` 用 `--lit` 表示当前的指针悬停或键盘焦点，在允许动画时才将该状态交给 `--engaged`。首页树枝与各片叶子错开启动，研究插图由 `instrument-motion.css` 控制芯片分层、卫星展翼和机械臂夹取，博客印记与页边笔迹配合 `relic-motion.css` 中的道具动作。移出时从当前进度反向恢复，转场期间停用卡片的悬停响应。没有每卡脚本、定时器和常驻动画。
 
 保持装饰层 `pointer-events: none`。由于首页介绍不是链接，整块区域只提供视觉反馈，只有正文中的原生链接参与点击和键盘导航。移动端保留普通点击，不模拟悬停。
 

@@ -51,7 +51,11 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   write('about/sections/highlights/index.md', '---\ntitle: Highlights\nplacement: card\nemblem: bloom\norder: 5\n---\nPinned work');
   write('about/sections/history/index.md', '---\ntitle: History\nplacement: card\nemblem: butterfly\norder: 7\n---\nPinned roles');
   write('about/sections/private/index.md', '---\ntitle: Secret\nplacement: card\ndraft: true\n---\nHidden card');
-  write('research/paper/index.md', '---\ntitle: A paper\nemblem: prism\nkind: Paper\ndescription: Brief\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
+  for (const slug of ['auto-a', 'auto-b', 'auto-c']) {
+    write(`research/${slug}/index.md`, `---\ntitle: ${slug}\nkind: Project\ndescription: Brief\n---\nProject`);
+  }
+  write('research/paper/index.md', '---\ntitle: A paper\nemblem: lens\nkind: Paper\ndescription: Brief\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
+  write('research/robot/index.md', '---\ntitle: Robot\nemblem: prism\nkind: Project\ndescription: Brief\n---\nRobot');
   write('research/paper/files/论文 2026.pdf', 'published paper');
   write('blog/older/index.md', '---\ntitle: Earlier post\nemblem: hourglass\ndate: "2025-01-01"\n---\nOld text');
   write('blog/newer/index.md', '---\ntitle: 新文章\ndate: "2026-12-21"\n---\n![Diagram](./figures/chart.png)\n\n[数据](./files/data.csv)\n\n<!-- [注释](./files/unused.zip) -->');
@@ -111,13 +115,20 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   assert.equal(new Set(leaves).size, 3);
   assert.equal(leaves.length, 3);
   for (const leaf of leaves) assert.ok(home.includes(`href="#${leaf}"`));
-  assert.match(research, /class="crystal"/);
+  // 无日期的条目按目录名排列。前三项覆盖全部自动选择，末两项验证旧名称的映射。
+  const researchArt = html => [...html.matchAll(/class="research-card" data-emblem="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(researchArt(research), ['satellite', 'arm', 'stack', 'satellite', 'arm']);
+  assert.equal((research.match(/class="sat-dish"/g) ?? []).length, 2);
+  assert.equal((research.match(/class="arm-wrist"/g) ?? []).length, 2);
+  const partIds = [...research.matchAll(/id="(art-[^"]+)"/g)].map(match => match[1]);
+  assert.ok(partIds.length > 0);
+  assert.equal(new Set(partIds).size, partIds.length);
+  for (const [, target] of research.matchAll(/(?:href="|url\()#(art-[\w-]+)/g)) assert.ok(partIds.includes(target));
   assert.match(blog, /class="relic-glass"/);
   assert.ok(home.includes('First module') && home.indexOf('First module') < home.indexOf('Second module'));
   assert.ok(blog.includes('新文章') && blog.indexOf('新文章') < blog.indexOf('Earlier post'));
   assert.match(blog, /href="\/preview\/blog\/newer\/"/);
   assert.match(research, /href="\/preview\/research\/paper\/"/);
-  assert.match(research, /class="research-card" data-emblem="prism"/);
   assert.match(blog, /class="blog-entry" data-emblem="hourglass"/);
   const autoEmblem = html => html.match(/class="blog-entry" data-emblem="(quill|hourglass|book)"/)?.[1];
   assert.ok(autoEmblem(blog));
@@ -134,10 +145,13 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   assert.doesNotMatch(home + blog + research, /hidden-item/);
   for (const kind of ['blog', 'research']) assert.ok(!existsSync(join(cwd, 'dist', kind, 'hidden-item')));
   write('blog/newer/index.md', '---\ntitle: New title\ndate: "2026-12-21"\n---\nUpdated text');
-  write('research/paper/index.md', '---\ntitle: Revised paper\nkind: Paper\ndescription: Brief\n---\nNew research');
+  write('research/auto-a/index.md', '---\ntitle: Updated project\nkind: Project\ndescription: Brief\n---\nUpdated text');
+  write('research/paper/index.md', '---\ntitle: Revised paper\nemblem: satellite\nkind: Paper\ndescription: Brief\n---\nNew research');
+  write('research/robot/index.md', '---\ntitle: Robot\nemblem: arm\nkind: Project\ndescription: Brief\n---\nRobot');
   build();
   assert.equal(autoEmblem(read('blog')), autoEmblem(blog));
-  assert.match(read('research'), /class="research-card" data-emblem="(stack|lens|prism)"/);
+  // 改标题不改变自动配图，新名称与同一装置的旧名称渲染结果一致。
+  assert.deepEqual(researchArt(read('research')), researchArt(research));
   assert.match(read('blog'), /New title/);
   assert.match(read('blog/newer'), /Updated text/);
   assert.match(read('research'), /Revised paper/);

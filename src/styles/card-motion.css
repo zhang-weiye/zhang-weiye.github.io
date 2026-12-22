@@ -53,7 +53,7 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
 .circuit-trace { color: #8fd6f5; }
 .ink-trace { color: #eea669; opacity: .78; }
 .folio-fold { position: absolute; width: 39px; height: auto; right: 3px; bottom: 3px; }
-.new-shoot, .sap, .focus-lock { opacity: 0; }
+.new-shoot, .sap { opacity: 0; }
 .blog-entry .entry-emblem::before,
 .botanical-spray::before {
   position: absolute;
@@ -113,40 +113,6 @@ body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog
     transition: opacity 310ms ease-out calc(135ms * var(--engaged));
   }
   .vine-trace .draw-line { transition-duration: 600ms; }
-
-  /* 科技：先拉开零件间距，再让卡槽落位。三枚图标各有自己的运动轴。 */
-  .circuit-trace .draw-line { transition-duration: 285ms; transition-timing-function: ease-in-out; }
-  .lock-teeth {
-    transform: translateX(calc(10px - var(--engaged) * 10px));
-    transition: transform 156ms cubic-bezier(.1,.72,.21,1.34) calc(150ms * var(--engaged));
-  }
-  .research-card .entry-emblem {
-    transform: scale(calc(1 + .095 * var(--engaged)));
-    transition: transform 205ms var(--settle);
-  }
-  .plate-low, .plate-high, .focus-lens, .focus-tick, .cage, .crystal, .crystal-flare {
-    transition: transform 325ms cubic-bezier(.2,.65,.14,1.3) calc(45ms * var(--engaged));
-  }
-  .plate-high { transform: translateY(calc(-11px * var(--engaged))); }
-  .plate-low { transform: translateY(calc(10px * var(--engaged))); }
-  .focus-lens {
-    transform-origin: 55px 36px;
-    transform: translate(calc(-4px * var(--engaged)), calc(3px * var(--engaged))) scale(calc(1 + .22 * var(--engaged)));
-  }
-  .focus-tick, .focus-lock { transform-origin: 55px 36px; }
-  .focus-tick { transform: rotate(calc(-45deg * var(--engaged))); }
-  .focus-lock {
-    opacity: var(--engaged);
-    transform: rotate(calc(78deg * var(--engaged))) scale(calc(1.5 - .5 * var(--engaged)));
-    transition: opacity 180ms, transform 270ms var(--settle) calc(90ms * var(--engaged));
-  }
-  .cage, .crystal { transform-origin: 48px 48px; }
-  .cage { transform: rotate(calc(59deg * var(--engaged))); }
-  .crystal { transform: scale(calc(1 + .18 * var(--engaged))); }
-  .crystal-flare {
-    transform-origin: 48px 34px;
-    transform: translateY(calc(10px * var(--engaged))) scale(calc(1 + .27 * var(--engaged)));
-  }
 
   /* 魔法：符印在物件下方合拢，细线沿页缘显现，最后带起书角。 */
   .blog-entry .entry-emblem::before {

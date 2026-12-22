@@ -3,7 +3,7 @@ title: "A small search index"
 kind: "Example project"
 date: "2026-11-08"
 description: "A sample project exploring how a notebook search tool might connect questions to short passages."
-emblem: lens
+emblem: satellite
 draft: false
 ---
 
