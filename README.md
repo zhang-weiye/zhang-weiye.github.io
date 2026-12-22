@@ -13,7 +13,9 @@
 | 加论文或项目 | [content/research/](content/research/) | [研究模板](templates/research/index.md) |
 | 写博客 | [content/blog/](content/blog/) | [博客模板](templates/blog/index.md) |
 
-**发第一篇博客** — 在 [博客目录](content/blog/) 中选 **Add file → Create new file**，文件名填 `my-first-post/index.md`。复制博客模板，改标题、日期和正文。配图放在这篇文章旁边的 `figures/`，下载材料放在 `files/`。准备好后把 `draft: true` 改为 `draft: false`，提交到 `main`。新文章会出现在列表和 `/blog/my-first-post/`。
+Research 和 Blog 各有三篇公开示例，用于展示卡片、插图与详情页。想撤下某一篇时，将对应目录中 `index.md` 顶部的 `draft` 改为 `true`，提交后它会从网站移除。
+
+**发一篇新博客** — 在 [博客目录](content/blog/) 中选 **Add file → Create new file**，文件名填 `my-first-post/index.md`。复制博客模板，改标题、日期和正文。配图放在这篇文章旁边的 `figures/`，下载材料放在 `files/`。准备好后把 `draft: true` 改为 `draft: false`，提交到 `main`。新文章会出现在列表和 `/blog/my-first-post/`。
 
 **这是公开仓库。** 草稿开关只控制网站展示，提交到仓库的文字、图片与附件仍可被别人看到。未公开论文、私人简历和密钥请留在本地。
 

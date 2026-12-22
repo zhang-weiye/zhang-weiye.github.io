@@ -1,210 +1,4 @@
-/* 导航与首屏几何由三个世界共享。主题标记的颜色随当前页面变化，悬停只移动背景。 */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  box-sizing: border-box;
-  height: var(--header-height);
-  background: var(--base);
-}
-
-.site-nav {
-  --nav-side-width: 72px;
-  --nav-research-width: 106px;
-  --nav-gap: 14px;
-  --nav-rail-inset: 17px;
-  --nav-rail-lead: 8px;
-  --nav-rail-tail: 72px;
-  --nav-link-height: 48px;
-  --nav-backing-inset: 2px;
-  --nav-marker-height: 7px;
-  --nav-seam-from-bottom: calc(var(--nav-rail-inset) + var(--nav-marker-height) - 3px);
-  --nav-backing-height: calc(var(--header-height) - 2 * var(--nav-seam-from-bottom));
-  --nav-shape-skew: 12deg;
-  --nav-skew-slope: 0.21255656;
-  --nav-marker-shift: calc((var(--nav-backing-height) + var(--nav-marker-height)) * var(--nav-skew-slope) / 2);
-  --nav-research-start: calc(var(--nav-side-width) + var(--nav-gap));
-  --nav-blog-start: calc(var(--nav-research-start) + var(--nav-research-width) + var(--nav-gap));
-  --nav-row-width: calc(var(--nav-blog-start) + var(--nav-side-width));
-  --nav-current-start: 0px;
-  --nav-current-width: var(--nav-side-width);
-  --nav-indicator-ink: #899A71;
-  --nav-hover-ink: #D3B478;
-  --nav-rail-ink: color-mix(in srgb, var(--nav-indicator-ink) 27%, var(--base));
-
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--nav-side-width) var(--nav-research-width) var(--nav-side-width);
-  align-items: center;
-  gap: var(--nav-gap);
-  box-sizing: border-box;
-  height: 100%;
-  padding-inline: var(--copy-start) var(--copy-end);
-}
-
-@supports (width: calc(1px * tan(12deg))) {
-  .site-nav {
-    --nav-skew-slope: tan(var(--nav-shape-skew));
-  }
-}
-
-.assembly-page[data-world="technology"] .site-nav {
-  --nav-current-start: var(--nav-research-start);
-  --nav-current-width: var(--nav-research-width);
-  --nav-indicator-ink: #729CB0;
-}
-
-.assembly-page[data-world="magic"] .site-nav {
-  --nav-current-start: var(--nav-blog-start);
-  --nav-indicator-ink: #B14C4F;
-}
-
-.site-nav::before {
-  position: absolute;
-  inset-inline-start: calc(var(--copy-start) - var(--nav-rail-lead));
-  inset-block-end: var(--nav-rail-inset);
-  inline-size: min(
-    calc(var(--nav-row-width) + var(--nav-rail-lead) + var(--nav-rail-tail)),
-    calc(100% - var(--copy-start) + var(--nav-rail-lead) - var(--copy-end) * 0.5)
-  );
-  height: 1px;
-  background: linear-gradient(to right, var(--nav-rail-ink) calc(var(--nav-row-width) + var(--nav-rail-lead)), transparent);
-  content: "";
-  pointer-events: none;
-}
-
-.site-nav a {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: var(--nav-link-height);
-  border-radius: 6px;
-  color: var(--ink-secondary);
-  font-size: 1rem;
-  font-weight: 540;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.site-nav a:is([aria-current="page"], :hover, :focus-visible, :active) {
-  color: var(--ink);
-}
-
-.site-nav a:focus-visible {
-  color: var(--nav-hover-ink);
-}
-
-.site-nav-backing {
-  --nav-slide-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  position: absolute;
-  z-index: 0;
-  inset-block-start: 50%;
-  inset-inline-start: calc(var(--copy-start) + var(--nav-preview-start, var(--nav-current-start)) + var(--nav-backing-inset));
-  inline-size: calc(var(--nav-preview-width, var(--nav-current-width)) - 2 * var(--nav-backing-inset));
-  height: var(--nav-backing-height);
-  background: color-mix(in srgb, var(--nav-indicator-ink) 17%, transparent);
-  transform: translateY(-50%) skewX(var(--nav-shape-skew));
-  pointer-events: none;
-  transition:
-    inset-inline-start 260ms var(--nav-slide-ease),
-    inline-size 260ms var(--nav-slide-ease);
-}
-
-.site-nav-indicator {
-  position: absolute;
-  /* Continue the skew from the centered backing across the shared seam. */
-  inset-inline-start: calc(var(--nav-backing-inset) + var(--nav-marker-shift));
-  inset-inline-end: calc(var(--nav-backing-inset) - var(--nav-marker-shift));
-  inset-block-start: calc(50% + var(--nav-backing-height) / 2);
-  height: var(--nav-marker-height);
-  background: var(--nav-indicator-ink);
-  transform: skewX(var(--nav-shape-skew));
-  pointer-events: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .site-nav a:hover {
-    color: var(--nav-hover-ink);
-  }
-
-  /* Adjacent links share the visual gap so the backing has no dead zone. */
-  .site-nav a::before {
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(var(--nav-gap) / -2);
-    content: "";
-  }
-
-  .site-nav:has(a[data-nav-world="nature"]:hover) {
-    --nav-preview-start: 0px;
-    --nav-preview-width: var(--nav-side-width);
-  }
-
-  .site-nav:has(a[data-nav-world="technology"]:hover) {
-    --nav-preview-start: var(--nav-research-start);
-    --nav-preview-width: var(--nav-research-width);
-  }
-
-  .site-nav:has(a[data-nav-world="magic"]:hover) {
-    --nav-preview-start: var(--nav-blog-start);
-    --nav-preview-width: var(--nav-side-width);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition {
-    pointer-events: none;
-  }
-
-  ::view-transition-group(site-nav-backing) {
-    animation-duration: 260ms;
-    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-nav-backing {
-    transition: none;
-  }
-}
-
-@media (forced-colors: active) {
-  .site-nav-indicator {
-    background: LinkText;
-    forced-color-adjust: none;
-  }
-}
-
-.site-header .skip-link {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  z-index: 1;
-  padding: 0.55em 0.85em;
-  background: var(--base);
-  color: var(--ink);
-  border-radius: 2px;
-}
-
-.site-header .skip-link:not(:focus) {
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  padding: 0;
-  white-space: nowrap;
-}
-
-.assembly-page :is(.site-nav a, .skip-link):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
+/* 背景与主画固定在视口，正文及标题在独立内容层上滚动。 */
 .stage-hero {
   position: relative;
   isolation: isolate;
@@ -389,11 +183,12 @@
   overflow-wrap: anywhere;
 }
 
-.page-content .intro-copy {
-  max-width: 52ch;
-  margin: 0;
-  font-size: clamp(1rem, 1.3vw, 1.125rem);
-  line-height: 1.76;
+/* 条目增多时为两排卡片留出空间。标题保持主题设定的字号。 */
+@media (min-width: 701px) {
+  .hero-content:has(.research-grid, .blog-list) {
+    padding-block: clamp(50px, calc(var(--hero-height) * .105), 150px) 52px;
+  }
+  .hero-content:has(.research-grid, .blog-list) .hero-divider { margin-block: 14px 20px; }
 }
 
 @media (max-width: 700px) {
@@ -408,7 +203,7 @@
     --art-image-width: 100.8vw;
     --art-gap: 9px;
     --mobile-intro-start: clamp(43px, calc(var(--hero-height) * 0.11), 98px);
-    --mobile-scene-end: calc(min(var(--hero-height), var(--hero-height) / 2 + var(--art-painted-radius)) + 24px);
+    --mobile-scene-end: calc(min(var(--hero-height), var(--hero-height) / 2 + var(--art-painted-radius)) + 8px);
     --mobile-reading-inset: clamp(20px, 6vw, 34px);
     --mobile-reading-surface: color-mix(in srgb, var(--base) 94%, transparent);
   }
@@ -417,34 +212,17 @@
     --title-size: clamp(1.75rem, 8.2vw, 3.65rem);
   }
 
-  .site-nav {
-    --nav-side-width: clamp(44px, calc((100vw - var(--copy-start) - var(--copy-end) - 45px) / 3), 62px);
-    --nav-research-width: calc(var(--nav-side-width) + 29px);
-    --nav-gap: 8px;
-    --nav-rail-inset: 14px;
-    --nav-rail-tail: 36px;
-    --nav-link-height: 46px;
-  }
-
-  .site-nav a {
-    font-size: 0.9375rem;
-  }
-
-  .hero-content {
-    padding-block: var(--mobile-intro-start) 36px;
-  }
-
   .hero-content .hero-divider {
     margin-block: 12px 17px;
   }
 
-  .assembly-page:is([data-world="technology"], [data-world="magic"]) .hero-content {
+  .hero-content {
     width: auto;
     margin-inline-start: 0;
     padding-block: 0;
   }
 
-  .assembly-page:is([data-world="technology"], [data-world="magic"]) .hero-heading {
+  .hero-heading {
     box-sizing: border-box;
     width: var(--copy-width);
     min-height: var(--mobile-scene-end);
@@ -452,14 +230,14 @@
     padding-block-start: var(--mobile-intro-start);
   }
 
-  .assembly-page:is([data-world="technology"], [data-world="magic"]) .page-content,
+  .page-content,
   .about-sections {
     position: relative;
     padding: 8px var(--mobile-reading-inset) 54px;
     background: var(--mobile-reading-surface);
   }
 
-  .assembly-page:is([data-world="technology"], [data-world="magic"]) .page-content::before,
+  .page-content::before,
   .about-sections::before {
     position: absolute;
     inset: auto 0 100%;
@@ -467,10 +245,5 @@
     background: linear-gradient(transparent, var(--mobile-reading-surface));
     content: "";
     pointer-events: none;
-  }
-
-  .page-content .intro-copy {
-    font-size: 0.875rem;
-    line-height: 1.64;
   }
 }

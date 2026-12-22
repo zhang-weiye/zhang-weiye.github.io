@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 204" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="jade" x2="1" y2=".38"><stop stop-color="#203c2c"/><stop offset=".6" stop-color="#172e23"/><stop offset="1" stop-color="#16251a"/></linearGradient>
+    <linearGradient id="gold"><stop stop-color="#c2bb73"/><stop offset=".33" stop-color="#658153"/><stop offset=".79" stop-color="#394d36"/><stop offset="1" stop-color="#b4914c"/></linearGradient>
+  </defs>
+  <path fill="url(#jade)" opacity=".88" d="M3 10Q121 0 194 4l81-1 171 2 148-3 55 5-6 50 5 37-4 88-5 13-83 7-441-2-111-4 3-34L1 76l4-18Z"/>
+  <path fill="#94b360" opacity=".08" d="M6 9Q61 1 163 5L69 16l30-3-84 19-8 17Zm4 186 171-31-97 24 76-10-55 22Zm374 5 147-34-58 22 72-14-41 26Z"/>
+  <g fill="none" stroke="url(#gold)" vector-effect="non-scaling-stroke">
+    <path d="M4 9q84-6 169-5l175 1 221-3q58 0 80 5M8 196q97 5 142 4l285 1q177 0 199-11"/>
+    <path d="M5 92Q6 12 44 7M9 129q-1 65 54 69m502 0q74-7 80-80m-6-78Q644 8 572 3" opacity=".69"/>
+  </g>
+  <path fill="#d6cf8a" opacity=".76" d="M3 10 75 5 7 12 5 47Zm20 186 74 3-49 1Zm361 5 49-2 34 2Z"/>
+</svg>

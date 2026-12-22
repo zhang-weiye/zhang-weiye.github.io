@@ -48,9 +48,9 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   write('about/sections/late/index.md', '---\ntitle: Later\norder: 20\n---\nSecond module\n\n[材料](./files/slides.pptx)');
   write('about/sections/late/files/slides.pptx', 'slides');
   write('about/sections/early/index.md', '---\ntitle: Earlier\norder: 1\n---\nFirst module');
-  write('research/paper/index.md', '---\ntitle: A paper\nkind: Paper\ndescription: Brief\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
+  write('research/paper/index.md', '---\ntitle: A paper\nemblem: prism\nkind: Paper\ndescription: Brief\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
   write('research/paper/files/论文 2026.pdf', 'published paper');
-  write('blog/older/index.md', '---\ntitle: Earlier post\ndate: "2025-01-01"\n---\nOld text');
+  write('blog/older/index.md', '---\ntitle: Earlier post\nemblem: hourglass\ndate: "2025-01-01"\n---\nOld text');
   write('blog/newer/index.md', '---\ntitle: 新文章\ndate: "2026-12-21"\n---\n![Diagram](./figures/chart.png)\n\n[数据](./files/data.csv)\n\n<!-- [注释](./files/unused.zip) -->');
   write('blog/newer/files/data.csv', 'data');
   write('blog/newer/files/unused.zip', 'unpublished');
@@ -62,10 +62,39 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   }
   build();
   const home = read(''), blog = read('blog'), research = read('research');
+  // 三个入口必须共享同一份带部署前缀的预取清单，且首屏的图源与预取一致。
+  const manifest = (html) => JSON.parse(html.match(/data-world-art="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+  const sources = manifest(home);
+  assert.deepEqual(manifest(research), sources);
+  assert.deepEqual(manifest(blog), sources);
+  for (const [world, page] of [['nature', home], ['technology', research], ['magic', blog]]) {
+    assert.equal(sources[world].length, 3);
+    for (const url of sources[world]) {
+      assert.ok(url.startsWith('/preview/'));
+      assert.ok(page.includes(`src="${url}"`));
+      assert.ok(existsSync(join(cwd, 'dist', url.slice('/preview/'.length))));
+    }
+    const [painting, texture] = sources[world];
+    assert.ok(painting.endsWith('.webp') && texture.endsWith('.webp'));
+    assert.equal((page.match(/class="hero-art"/g) ?? []).length, 1);
+    assert.equal((page.match(/class="world-mark"/g) ?? []).length, 3);
+    assert.equal((page.match(/class="site-nav-indicator"/g) ?? []).length, 1);
+  }
+  // 首页的介绍与多个小节会重复同一幅插画，局部引用须分别落到唯一的定义。
+  const leaves = [...home.matchAll(/id="(art-[a-z0-9-]+-leaf)"/g)].map(match => match[1]);
+  assert.equal(new Set(leaves).size, 3);
+  assert.equal(leaves.length, 3);
+  for (const leaf of leaves) assert.ok(home.includes(`href="#${leaf}"`));
+  assert.match(research, /class="crystal"/);
+  assert.match(blog, /class="relic-glass"/);
   assert.ok(home.includes('First module') && home.indexOf('First module') < home.indexOf('Second module'));
   assert.ok(blog.includes('新文章') && blog.indexOf('新文章') < blog.indexOf('Earlier post'));
   assert.match(blog, /href="\/preview\/blog\/newer\/"/);
   assert.match(research, /href="\/preview\/research\/paper\/"/);
+  assert.match(research, /class="research-card" data-emblem="prism"/);
+  assert.match(blog, /class="blog-entry" data-emblem="hourglass"/);
+  const autoEmblem = html => html.match(/class="blog-entry" data-emblem="(quill|hourglass|book)"/)?.[1];
+  assert.ok(autoEmblem(blog));
   assert.match(read('research/paper'), /Paper content/);
   assert.match(read('blog/newer'), /<img\b[^>]*src="\/preview\/_astro\//);
   const downloads = join(cwd, 'dist/downloads');
@@ -81,6 +110,8 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   write('blog/newer/index.md', '---\ntitle: New title\ndate: "2026-12-21"\n---\nUpdated text');
   write('research/paper/index.md', '---\ntitle: Revised paper\nkind: Paper\ndescription: Brief\n---\nNew research');
   build();
+  assert.equal(autoEmblem(read('blog')), autoEmblem(blog));
+  assert.match(read('research'), /class="research-card" data-emblem="(stack|lens|prism)"/);
   assert.match(read('blog'), /New title/);
   assert.match(read('blog/newer'), /Updated text/);
   assert.match(read('research'), /Revised paper/);

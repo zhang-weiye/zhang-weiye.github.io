@@ -1,0 +1,90 @@
+/* 内联 SVG 用 96 × 96 的画布坐标。所有动作跟随卡片的 --engaged，
+   反向时从当前姿态返回。关闭动效时沿用 SVG 自身的静态画面。 */
+@media (prefers-reduced-motion: no-preference) {
+  /* 笔尖在瓶口后方。先提起并转腕，羽梢稍晚跟随。 */
+  .entry-emblem .relic-quill-lift,
+  .entry-emblem .relic-quill-sway {
+    transform-origin: 28px 54px;
+    transform-box: view-box;
+  }
+
+  .entry-emblem .relic-quill-lift {
+    transform: translate(calc(-4.5px * var(--engaged, 0)), calc(-13px * var(--engaged, 0)))
+      rotate(calc(16deg * var(--engaged, 0)));
+    transition: transform 390ms cubic-bezier(.18, .8, .24, 1.16);
+  }
+
+  .entry-emblem .relic-quill-sway {
+    transform: rotate(calc(-5deg * var(--engaged, 0)));
+    transition: transform 610ms cubic-bezier(.55, 0, .15, 1.45);
+  }
+
+  .entry-emblem .relic-pen-tip,
+  .entry-emblem .relic-ink-light {
+    opacity: var(--engaged, 0);
+    transition: opacity 220ms ease-out;
+  }
+
+  /* 书脊从 (45,29) 延伸至 (51,66)。先把斜轴扶正，再沿中缝翻页。
+     内外两层的斜切错开，书页先抬起，越过中缝再落下。 */
+  .entry-emblem .relic-page,
+  .entry-emblem .relic-curl {
+    transform-box: view-box;
+    transform-origin: 45px 29px;
+  }
+
+  .entry-emblem .relic-page {
+    transform: skewX(9.21deg) scaleX(calc(1 - 2 * var(--engaged, 0)))
+      skewY(calc(33deg * var(--engaged, 0))) skewX(-9.21deg);
+    transition: transform 525ms cubic-bezier(.33, .08, .19, 1);
+  }
+
+  .entry-emblem .relic-curl {
+    transform: skewX(9.21deg) skewY(calc(-17deg * var(--engaged, 0))) skewX(-9.21deg);
+    transition: transform 460ms cubic-bezier(.14, .78, .15, 1);
+  }
+
+  .entry-emblem .relic-next-page,
+  .entry-emblem .relic-leaf-light {
+    opacity: var(--engaged, 0);
+    transition: opacity 160ms ease-out;
+  }
+
+  /* 回翻时等上页遮住下页再收光，避免空白的书芯闪现。 */
+  .entry-emblem .relic-next-page {
+    transition-delay: calc(350ms - 350ms * var(--engaged, 0));
+  }
+
+  .entry-emblem .relic-ribbon {
+    transform-box: view-box;
+    transform-origin: 31px 58px;
+    transform: rotate(calc(-18deg * var(--engaged, 0)));
+    transition: transform 620ms cubic-bezier(.26, 1.75, .34, 1);
+    transition-delay: calc(60ms * var(--engaged, 0));
+  }
+
+  /* 翻转时，新旧两堆砂各自以玻璃喉部为锚点收放。 */
+  .entry-emblem .relic-glass {
+    transform-box: view-box;
+    transform-origin: center;
+    transform: rotate(calc(180deg * var(--engaged, 0)));
+    transition: transform 595ms cubic-bezier(.33, .03, .2, 1.065);
+  }
+
+  .entry-emblem .relic-sand-start,
+  .entry-emblem .relic-sand-end {
+    transform-box: view-box;
+    transform-origin: 48px 47px;
+    transition: opacity 460ms cubic-bezier(.66, .05, .21, 1), transform 660ms cubic-bezier(.3, .06, .18, 1);
+  }
+
+  .entry-emblem .relic-sand-start {
+    opacity: calc(1 - var(--engaged, 0));
+    transform: scale(calc(1 - .33 * var(--engaged, 0)));
+  }
+
+  .entry-emblem .relic-sand-end {
+    opacity: var(--engaged, 0);
+    transform: scale(calc(.67 + .33 * var(--engaged, 0)));
+  }
+}

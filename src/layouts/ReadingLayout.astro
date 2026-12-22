@@ -25,3 +25,31 @@ const { title, description, world, backHref, backLabel } = Astro.props;
     </article>
   </main>
 </SiteLayout>
+
+<script>
+  type NavigationHistory = {
+    readonly canGoBack: boolean;
+    readonly currentEntry: { readonly index: number } | null;
+    entries(): readonly { readonly url: string | null }[];
+  };
+
+  const link = document.querySelector<HTMLAnchorElement>('.reading-back');
+  link?.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        (link.target && link.target.toLowerCase() !== '_self') || link.hasAttribute('download')) return;
+
+    // A referrer alone cannot tell whether the list is in this tab's history.
+    const { navigation } = window as { navigation?: NavigationHistory };
+    const index = navigation?.currentEntry?.index ?? -1;
+    if (!navigation?.canGoBack || index < 1 || typeof navigation.entries !== 'function') return;
+
+    const previousUrl = navigation.entries()[index - 1]?.url;
+    if (!previousUrl) return;
+    const previous = new URL(previousUrl);
+    const list = new URL(link.href);
+    if (list.origin !== location.origin || previous.origin !== list.origin || previous.pathname !== list.pathname) return;
+
+    event.preventDefault();
+    history.back();
+  });
+</script>

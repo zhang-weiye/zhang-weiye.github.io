@@ -1,0 +1,39 @@
+---
+import type { World } from '../lib/site';
+
+/** 沿卡面绘制的细节。图案不参与排版与命中测试，线条长度以各自路径归一化。 */
+interface Props { world: World }
+const { world } = Astro.props;
+---
+<span class="card-inlay" aria-hidden="true">
+  {world === 'nature' && (
+    <svg class="vine-trace" viewBox="0 0 650 204" preserveAspectRatio="none" fill="none">
+      <path class="draw-line" pathLength="1" d="M534 198Q440 203 295 200T66 198Q21 197 12 163"/>
+      <path class="draw-line" pathLength="1" d="M4 110Q7 10 54 7Q97 3 218 4"/>
+      <path class="vine-tip" fill="currentColor" d="M6 97Q3 69 24 55L9 84l10-13Q16 86 6 97ZM33 13q21-10 37 3l-15-4 7 5q-17 0-29-4Zm38 185q25-12 41-8l-22 5 11 1Z"/>
+    </svg>
+  )}
+  {world === 'technology' && (
+    <svg class="circuit-trace" viewBox="0 0 400 236" preserveAspectRatio="none" fill="none">
+      <path class="draw-line" pathLength="1" d="M2 78V16L16 2h115l7 3h234l22 21v52"/>
+      <path class="draw-line" pathLength="1" d="M398 162v54l-17 18H214"/>
+      <g class="lock-teeth" fill="currentColor">
+        <path d="m348 15 6-7h5l-6 7Zm10 0 6-7h5l-6 7ZM366 15l5-6 3 3-3 3Z"/>
+        <path d="m361 230 12-12h5l-12 12Zm9 0 12-12h5l-12 12Zm9 0 12-12h4l-12 12Z"/>
+      </g>
+    </svg>
+  )}
+  {world === 'magic' && <>
+    <svg class="ink-trace" viewBox="0 0 790 156" preserveAspectRatio="none" fill="none">
+      <path class="draw-line" pathLength="1" d="M20 72Q8 111 52 136C123 170 162 127 225 142S325 146 353 146Q489 155 623 146T777 112"/>
+      <path class="draw-line" pathLength="1" d="M7 67Q-2 5 81 6T302 4"/>
+    </svg>
+    <svg class="folio-fold" viewBox="0 0 60 43">
+      <path fill="#211216" d="M60 0v43H0Z"/>
+      <path fill="#5b2930" d="M1 42Q23 39 35 10q11 5 24-9Q43 29 1 42Z"/>
+      <path fill="#b57047" d="M8 40q30-7 51-39L44 15l-8-3Q30 29 8 40Z"/>
+      <path fill="#efb173" d="M8 40q25-7 39-25l-10-3Q30 30 8 40Z"/>
+      <path fill="#ffe1a4" d="M9 39q21-10 27-28l6 2-4 1Q25 35 9 39Z"/>
+    </svg>
+  </>}
+</span>

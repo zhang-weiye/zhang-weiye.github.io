@@ -4,6 +4,7 @@ kind: "Project" # 例如 Paper 或 Project
 description: "用一两句话概括研究问题和主要结果。"
 date: "2026-01-01" # 没有明确日期时可以删除这一行
 draft: true
+# emblem: stack  # 可省略，按目录名自动选图。备选见 docs/writing.md
 # tags: [research]
 # links:
 #   - label: "Code"

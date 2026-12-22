@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="steel" x2=".97" y2=".48"><stop stop-color="#1d3b51"/><stop offset=".44" stop-color="#12283c"/><stop offset="1" stop-color="#101f30"/></linearGradient>
+    <linearGradient id="ridge" x2="1" y2=".6"><stop stop-color="#95d5ef"/><stop offset=".54" stop-color="#386381"/><stop offset=".91" stop-color="#427897"/><stop offset="1" stop-color="#99c1d2"/></linearGradient>
+  </defs>
+  <path fill="url(#steel)" fill-opacity=".91" stroke="url(#ridge)" stroke-opacity=".63" vector-effect="non-scaling-stroke" d="M15 1h116l6 3h239l23 21v193l-17 17H14L1 222V15Z"/>
+  <path fill="#345a77" opacity=".28" d="m1 15 14-14h116l7 4H81L6 42l26-19L1 35Zm275 218 94-30-18 9 47-21v26l-18 17Z"/>
+  <path fill="#7dabbf" opacity=".14" d="m253 234 112-31-27 10 59-17-6 6-74 21 8-4Zm58-4 80-22-20 10-13 1-35 12Z"/>
+  <path fill="#9ed6f0" opacity=".6" d="M1 86V15L15 1h91L16 3 4 16 2 61ZM376 4l22 21v43l-3-41Z"/>
+  <path fill="#9edcf4" d="M1 17 16 1h35L15 4 3 19Z"/>
+  <path fill="none" stroke="#95b8cd" opacity=".44" vector-effect="non-scaling-stroke" d="M245 5h126l22 21v60m-6 121h-24l-17 17h-55m-135 8h-62l-7-4H16L4 217"/>
+  <path fill="#a5d3dc" opacity=".5" d="m362 230 12-12h5l-12 12Zm9 0 12-12h5l-12 12Z"/>
+  <path fill="#daaa6b" d="M382 230h-3l12-12h4Zm-378-40v26l5 5-3-22Z"/>
+</svg>

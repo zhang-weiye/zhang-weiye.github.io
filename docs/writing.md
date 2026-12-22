@@ -52,14 +52,27 @@ draft: false
 | --- | --- | --- | --- |
 | 个人介绍 | `content/about/index.md` | `title` | `description` 为网页摘要。简介直接公开，不使用草稿开关 |
 | [首页小节](../templates/section/index.md) | `content/about/sections/<目录名>/index.md` | `title` | `order` 数字越小越靠前，默认 0。可用 `draft` |
-| [研究](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`kind`、`description` | `date`、`links`、`tags`、`draft`。有日期的从新到旧，无日期的在末尾 |
-| [博客](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date` | `description`、`tags`、`draft`。日期从新到旧 |
+| [研究](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`kind`、`description` | `date`、`links`、`tags`、`emblem`、`draft`。有日期的从新到旧，无日期的在末尾 |
+| [博客](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date` | `description`、`tags`、`emblem`、`draft`。日期从新到旧 |
 
 - 目录名用小写英文字母、数字和单个连字符，例如 `vision-2026`。中文标题可以直接写。改标题不改网址，改目录名会改变已分享的地址。排序相同时按目录名排列。
 - 日期建议加英文双引号，格式为 `"YYYY-MM-DD"`。日期只参与排序，未来日期也会立即发布。标题含冒号、井号时请用英文引号包住整个标题。
 - 每条内容都以 `index.md` 为入口。博客与研究的正文生成各自的详情页。首页小节依次显示在简介下方，适合放经历、发表、奖项、图表或材料清单。
 - 博客、研究与首页小节省略 `draft` 时默认发布。模板刻意将它设为 `true`。想暂时撤下内容就改回 `true`。删除条目时一并处理对应文件夹，旧网址随之失效。
 - **公开仓库可查看源码和提交历史。** 草稿不出现在网页上，但源码和附件仍然公开。切勿上传私人材料、未经许可的文章或凭据。
+
+### 选择列表卡片的插图
+
+每个已发布的研究项目或博客条目会自动生成一张卡片。未指定插图时按目录名称从对应的三张插图中选取。不同条目可能使用同一张图。新增文章、改标题或调整日期不会改变旧条目的配图。
+
+需要指定插图时，在 Markdown 顶部的两行 `---` 之间加入一行，例如 `emblem: book`。删除这一行即可恢复自动选择。
+
+| 页面 | 可用值 |
+| --- | --- |
+| Research | `stack` 数据层、`lens` 透镜、`prism` 晶体 |
+| Blog | `quill` 羽毛笔、`hourglass` 沙漏、`book` 魔法书 |
+
+整张卡片都可进入详情，研究项目附带的论文或代码链接仍可独立打开。Home 的介绍和小节使用统一的枝叶装饰，不需要填写这个字段。
 
 ### 研究的外部链接
 

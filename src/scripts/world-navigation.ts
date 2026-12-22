@@ -1,47 +1,66 @@
-/**
- * 管理三入口间的导航、资源预解码和重复点击。保留常驻画板，详情页用普通链接。
- * pending 表示最新选择，closing 和 opening 各自只拥有一段未结束的动效。
- */
+/** 三入口的路由与动画编排。只替换场景，始终保留同一块画板和同一张主画。 */
 import { swapFunctions, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
+import type { World } from '../lib/site';
 import { moveWorld, type Direction, type Painting } from './world-motion';
+import { preparePaint, warmWorlds } from './world-paint';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 type Scene = ReturnType<typeof moveWorld>;
 let closing: Scene | undefined;
 let opening: Scene | undefined;
 let pending: { signal: AbortSignal; direction: Direction; paint?: Painting } | undefined;
+let committing = false;
+let queuedWorld: string | undefined;
+warmWorlds(reduced);
+
+/** 在网络等待期间先显示选中反馈，原页面仍可阅读。 */
+function markDestination(link?: HTMLAnchorElement) {
+  document.querySelector('[data-destination]')?.removeAttribute('data-destination');
+  if (link) link.dataset.destination = link.dataset.navWorld;
+  document.querySelector('.site-nav')?.setAttribute('aria-busy', String(!!link));
+}
 
 /** 页面离开、加载失败或减少动效偏好改变时恢复完整的静止布局。 */
 function clearMotion() {
   pending = undefined;
+  committing = false;
+  queuedWorld = undefined;
   closing?.dispose();
   closing = undefined;
   opening?.dispose();
   opening = undefined;
-  document.querySelector('[data-destination]')?.removeAttribute('data-destination');
+  markDestination();
 }
 
-/** 预解码目标图层并保留主画引用，资源不完整时由路由回退到普通切换。 */
-async function preparePaint(page: Document): Promise<Painting | undefined> {
-  const world = page.body.dataset.world;
-  const source = page.querySelector<HTMLImageElement>('.hero-art');
-  if (!world || !source) return;
-  const sources = [source, ...page.querySelectorAll<HTMLImageElement>('.hero-texture, .hero-ornament')];
-  const images = sources.map(source => {
-    const image = new Image();
-    image.src = source.src;
-    return image;
+/** 取消尚未出发的行程时从当前进度展开，避免半收拢的文字瞬移回起点。 */
+function undoGather() {
+  if (!closing) return;
+  const scene = closing;
+  closing = undefined;
+  opening = scene;
+  scene.rewind().then(() => {
+    if (opening !== scene) return;
+    scene.dispose();
+    opening = undefined;
   });
-  await Promise.allSettled(images.map(item => item.decode()));
-  if (images.every(item => item.naturalWidth > 0)) return { world, image: images[0] };
 }
+
+// Astro 已提交的页面在下一帧才交换 DOM。此时不能再中断交换，否则旧请求会
+// 走默认整页替换。只记录最后一次普通点击，交换结束后由新导航处理。
+document.addEventListener('click', event => {
+  if (!committing || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+  const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world]');
+  if (!link || link.target || link.hasAttribute('download')) return;
+  event.preventDefault();
+  queuedWorld = link.dataset.navWorld;
+}, true);
 
 document.addEventListener('astro:before-preparation', event => {
   const route = event as TransitionBeforePreparationEvent;
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site-nav a[data-nav-world]'));
   const current = links.findIndex(link => link.hasAttribute('aria-current'));
   const target = links.findIndex(link => link.pathname === route.to.pathname && link.origin === route.to.origin);
-
   if (target < 0) {
     clearMotion();
     route.preventDefault();
@@ -52,19 +71,16 @@ document.addEventListener('astro:before-preparation', event => {
       document.querySelector<HTMLAnchorElement>('.site-nav [aria-current]')?.focus({ preventScroll: true });
     }, { once: true, signal: route.signal });
   }
-  // A second click on the selected world may cancel a queued trip. Do not
-  // interrupt the current turn or replace its board with a fresh copy of itself.
-  if (current === target && (opening || closing)) {
+  if (current === target && (pending || opening || closing)) {
     pending = undefined;
-    closing?.dispose();
-    closing = undefined;
-    document.querySelector('[data-destination]')?.removeAttribute('data-destination');
+    markDestination();
+    undoGather();
     const landing = opening?.finished;
     route.loader = async () => { await landing; };
     return;
   }
-  if (current < 0 || current === target || reduced.matches || !Element.prototype.animate ||
-      !document.querySelector<HTMLImageElement>('.stage-hero .hero-art')?.naturalWidth) {
+  const art = document.querySelector<HTMLImageElement>('.stage-hero .hero-art');
+  if (current < 0 || current === target || reduced.matches || !Element.prototype.animate || !art) {
     clearMotion();
     return;
   }
@@ -72,39 +88,45 @@ document.addEventListener('astro:before-preparation', event => {
   const direction = (target - current + links.length) % links.length === 1 ? 1 : -1;
   const { loader, signal } = route;
   pending = { direction, signal };
-  document.querySelector('[data-destination]')?.removeAttribute('data-destination');
-  links[target].dataset.destination = links[target].dataset.navWorld;
-
-  // Retarget a running gather. A new selection in flight waits for the same
-  // disk to dock before starting its next trip, never snapping it to the right.
-  const gather = async () => {
-    if (opening) await opening.finished;
-    if (pending?.signal !== signal || signal.aborted) return;
-    closing ??= moveWorld(direction);
-    await closing.finished;
-  };
-  const fold = gather();
+  markDestination(links[target]);
+  const ownsTrip = () => pending?.signal === signal && !signal.aborted;
   const restoreIfCurrent = () => {
     if (pending?.signal === signal) clearMotion();
   };
   signal.addEventListener('abort', () => queueMicrotask(restoreIfCurrent), { once: true });
 
   route.loader = async () => {
-    const watchdog = window.setTimeout(restoreIfCurrent, 2500);
+    const ready = preparePaint(links[target].dataset.navWorld as World);
+    const currentReady = art.decode().catch(() => {});
     try {
       await loader();
-      if (signal.aborted || pending?.signal !== signal) return;
+      if (!ownsTrip()) return;
       if (route.defaultPrevented || !route.newDocument.querySelector('.stage-hero .hero-scene')) {
         restoreIfCurrent();
         return;
       }
-      const limit = new Promise<undefined>(resolve => window.setTimeout(resolve, 1200));
-      const [, paint] = await Promise.all([fold, Promise.race([preparePaint(route.newDocument), limit])]);
-      if (pending?.signal !== signal) return;
-      if (paint) pending.paint = paint;
-      else restoreIfCurrent();
-    } finally {
-      clearTimeout(watchdog);
+      // 并行等待页面和图像。慢网络只推迟收拢，不让黑幕替代加载，也不因超过固定秒数跳过转动。
+      const [paint] = await Promise.all([ready, currentReady]);
+      if (opening) await opening.finished;
+      if (!ownsTrip()) return;
+      if (!paint || !art.naturalWidth) {
+        restoreIfCurrent();
+        return;
+      }
+      pending!.paint = paint;
+      if (!closing) {
+        closing = moveWorld(direction);
+        const gather = closing;
+        void gather.finished.then(() => {
+          // 半途改选了仍在加载的页面。原场景回到可读状态，准备好后再出发。
+          if (closing === gather && !pending?.paint) undoGather();
+        });
+      }
+      await closing.finished;
+      if (ownsTrip()) committing = true;
+    } catch (error) {
+      restoreIfCurrent();
+      throw error;
     }
   };
 });
@@ -117,8 +139,6 @@ document.addEventListener('astro:before-swap', event => {
   viewTransition.ready.catch(() => {});
   viewTransition.skipTransition();
 
-  // Swap only the scenery while the wheel is parked. The old and new documents
-  // must never trade, clone, hide or reparent the live artboard or its ancestors.
   route.swap = () => {
     document.querySelectorAll('.astro-route-announcer').forEach(node => node.remove());
     if (reselected) return;
@@ -134,6 +154,7 @@ document.addEventListener('astro:before-swap', event => {
 
 document.addEventListener('astro:after-swap', () => {
   const next = pending;
+  const queued = queuedWorld;
   clearMotion();
   if (!next?.paint) return;
   const scene = opening = moveWorld(next.direction, next.paint);
@@ -143,6 +164,9 @@ document.addEventListener('astro:after-swap', () => {
     scene.dispose();
     opening = undefined;
   });
+  if (queued && queued !== next.paint.world) {
+    queueMicrotask(() => document.querySelector<HTMLAnchorElement>(`.site-nav a[data-nav-world="${queued}"]`)?.click());
+  }
 });
 
 reduced.addEventListener('change', clearMotion);

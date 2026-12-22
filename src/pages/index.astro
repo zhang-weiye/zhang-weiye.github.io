@@ -1,5 +1,7 @@
 ---
 import { render } from 'astro:content';
+import CardArt from '../components/CardArt.astro';
+import CardInlay from '../components/CardInlay.astro';
 import AboutSections from '../components/AboutSections.astro';
 import HeroFrame from '../components/HeroFrame.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -12,7 +14,11 @@ const { Content: Intro } = await render(intro);
 
 <SiteLayout title={intro.data.title} description={intro.data.description} world="nature">
   <HeroFrame title={intro.data.title} world="nature" withSections={sections.length > 0}>
-    <div class="intro-copy"><Intro /></div>
+    <div class="intro-copy">
+      <div class="intro-text"><Intro /></div>
+      <CardInlay world="nature" />
+      <CardArt emblem="branch" cardId="intro" />
+    </div>
     <AboutSections slot="after" sections={sections} />
   </HeroFrame>
 </SiteLayout>

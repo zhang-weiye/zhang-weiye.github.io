@@ -1,0 +1,24 @@
+---
+import type { World } from '../lib/site';
+
+/** 三个入口的雕刻徽记。外轮廓和内芯分开，CSS 只在交互时短暂改变姿态。 */
+interface Props { world: World }
+const { world } = Astro.props;
+---
+<svg class="world-mark" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true" focusable="false">
+  {world === 'nature' && <>
+    <path d="M2.2 9.2C11 12 16.3 16.4 15.6 24.9L8.5 16l5.2 9.2C5.7 22.8 4.3 17 2.2 9.2Z" opacity=".83"/>
+    <path d="M17.4 23.6Q12.3 9 30.8 4.6L26 10l7.3-4.7Q31.4 24 19 24.8c1.5-5.4 5.5-10.2 8.4-13.7-5.8 4.2-9.2 10-10 12.5Z"/>
+    <path d="M12.6 32.9C16.5 21.3 21 17.3 25.8 13.7c-4.6 5-8.9 12.1-10 18.3Z"/>
+    <g class="mark-core"><path d="M19.1 29.4q5.1-5.9 13.4-5.4l-3 1 2.1.1q-3.8 5.7-12.5 4.3Z"/><path d="m11.8 4 1.2 2.5 2.6 1-2.6 1.1-1.2 2.8-1-2.8-2.5-1.1 2.5-1Z"/></g>
+  </>}
+  {world === 'technology' && <>
+    <path d="m18 1.4 7.6 13.4-4.1-2.3L18 6.9 6.4 27H3.1ZM27.3 17.6 34.2 30H18.4l3.8-2.5h7.2l-10-17.6 4.5 2.3Z"/>
+    <path d="m16.3 12.2-.1 5.6-3.1 5.4h12.2l-4.1 2.6H8.9ZM4 30l2.4-2.4h13.4L15.7 30Z" opacity=".8"/>
+    <g class="mark-core"><path d="M18 14.5 22.1 22H14Z"/><path d="m3 19 5.6-9.4H11l-5.7 9.3ZM25.5 6h2.3l5 9-2.2-.1Z" opacity=".76"/></g>
+  </>}
+  {world === 'magic' && <>
+    <path fill="none" stroke="currentColor" stroke-width="2" d="m18 2.5 13.8 23H4.2Zm0 31L4.5 10.4h27Z"/>
+    <g class="mark-core"><path d="M18 11.4c1 5.1 2 5.9 6.8 6.8-5 .9-5.9 1.8-6.8 7-.8-5.2-1.7-6.1-6.9-7 5.0-.9 5.9-1.7 6.9-6.8Z"/><path d="m2.7 15.5 1 1.8 1.8.9-1.8 1-1 1.7-.8-1.7-1.8-1 1.8-.9Zm30.6 0 1 1.8 1.7.9-1.7 1-1 1.7-.8-1.7-1.9-1 1.9-.9Z"/></g>
+  </>}
+</svg>

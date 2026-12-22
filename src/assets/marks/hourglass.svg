@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <g class="relic-glass">
+    <g transform="rotate(10 48 48)">
+      <!-- Bronze cradle and back rail -->
+      <path fill="#712432" d="M19 19l6-4 3 61-9 2zm48-2l9 2-1 59-8-2z"/>
+      <path fill="#d95a31" d="M20 20l5 4-1 42-4 8zm50 3l5-3-3 44-3 5z"/>
+      <path fill="#edaa60" d="M20 19l2 2-1 35-2 12zm49 3h2l-1 26z"/>
+      <path fill="#582031" d="M15 73l12-7 37-2 17 6 1 8-8 6-24 5-26-3-10-6z"/>
+      <path fill="#c15837" d="M14 74q11-11 35-10 24 0 32 7l-7 6-22 6-27-3z"/>
+      <path fill="#431931" d="M20 74l13-6 31-2 13 5-8 5-23 3-16-1z"/>
+      <path fill="#f89a52" d="M14 74l10 4 25 3 22-4 10-6-5 7-24 6-28-3-10-4z"/>
+      <path fill="#ffda88" d="M14 74l21 5 12 1-11 1-16-3zm48 5l11-3 4-2-5 4z"/>
+      <path fill="#b54330" d="M17 80l14 4 27 1 15-4-5 5-20 3-23-3z"/>
+      <path fill="#ffcb76" d="M29 85l18 2-9 1zM51 82l5 3-4 5-5-5z"/>
+      <!-- Two transparent chambers pinched around the falling sand -->
+      <path fill="#622436" d="M28 18l38-3q2 18-13 29l-2 3 4 5q13 9 12 20-20 9-39 1 0-14 13-23l3-3-5-5Q26 33 28 18Z"/>
+      <path fill="#2f192d" d="M32 20l31 1-5 11-12 7-11-7zm-2 52q3-10 16-22l3-2 10 9 5 13-18 6z"/>
+      <path fill="#98505a" d="M28 19l9 4-2 9 8 10-10-6-4-8zm2 50l4-10 9-7-6 11-2 8zm22-19l11 9 3 9-5-3z"/>
+      <path fill="#e7a380" d="M30 17l3 2 1 12 7 10-8-6-4-9zm1 52l2-9 10-9-7 10-3 8zm24-28l8-13 3-7-3 12z"/>
+      <g class="relic-sand-start">
+        <path fill="#b63731" d="M34 29q12 4 27-1L49 47l-7-7zm-3 41l18-11 14 8 4 5-14 3-18-1z"/>
+        <path fill="#fa6531" d="M34 29l12 1 15-2-6 9-7 10-7-8zm-4 42l11-5 8-8 6 6 10 6-12 2-18 1z"/>
+        <path fill="#ffae49" d="M34 29q11-4 27-1l-6 3-13 2zm9 6l7 1-2 9zm4 6h2l1 18 9 8-10-3-10 5 8-9z"/>
+        <path fill="#ffe09a" d="M34 29l9-2 14 1-8 2zm13 14l2 3-1 15zm-9 23l11-7 3 3-5 1z"/>
+      </g>
+      <!-- After the half-turn, gravity draws a new cone in the opposite chamber. -->
+      <g class="relic-sand-end" opacity="0">
+        <path fill="#bb382c" d="M32 68q4-11 16-21 10 9 16 21-17 4-32 0zM31 25l14 4 3 7 9-8 6-3-5-3-22-1z"/>
+        <path fill="#f9682c" d="M34 65l8-12 6-6 9 9 5 10-16 2zM32 25l12 3 4 7 6-6 8-5-12-1z"/>
+        <path fill="#ffb647" d="M34 65l15-2 13 3-8 2-12-1zM42 56l5-8V34l-6-6 8 3 6-3-6 7v12l3 13z"/>
+        <path fill="#ffeda9" d="M35 65l16-1 8 2-13-1zM48 50l-1-14-6-7 8 6z"/>
+      </g>
+      <path fill="#ffd393" d="M28 21l1 8 6 8 7 5-8-8-3-10zm2 46l-1 5 10 3-7-5 3-12zm32-33l-5 7 6-5z"/>
+      <path fill="#fff1bf" d="M32 23l2 7 4 6-5-3zm5 34l7-6-9 11z"/>
+      <path fill="#a33d30" d="M15 48l7-11 6 10-7 12zm50-1l7-12 7 10-8 13z"/>
+      <path fill="#ffb25e" d="M15 48l7-11-1 10 4 2-4 8-1-7zm51-1l6-12-1 10 6 1-6 10-1-8z"/>
+      <path fill="#ffebb3" d="M17 47l4-5-1 6zm50 0l4-7-1 6z"/>
+      <!-- Hammered cap -->
+      <path fill="#782435" d="M16 11l14-4 25-1 21 3 5 4-4 7-20 6-23-1-16-5z"/>
+      <path fill="#e17740" d="M15 12l17-6 27-1 16 3 6 5-13 5-23 2-22-3z"/>
+      <path fill="#552036" d="M20 12l15-4 23-1 13 3 5 3-16 3-22 1-14-2z"/>
+      <path fill="#b14338" d="M27 13l17-4 17 1 10 3-21 3z"/>
+      <path fill="#fabb6d" d="M16 12l9 3 20 3 24-2-8 3-19 2-22-4zm6-2l10-4 19-1-13 2zm43-2l9 1 6 5-6-1z"/>
+      <path fill="#ffde95" d="M36 13l10-2 4-4 3 4 10 1-10 2-4 3-3-3zm-19 0l17 4-12-1zm21 6l14-1-12 2z"/>
+      <path fill="#d65830" d="M17 17l14 5 12 1-8 2-16-4zm43 4l19-6-3 5-21 5z"/>
+      <path fill="#bf6b6b" d="M60 24l2-1-6 10zm-7 26l5 4 6 10-4-5zm-11 5l-4 9 2-6zm9-11l3-4-2 4z"/>
+      <path fill="#ec6540" d="M37 65l4-7-2 6zm15-22l7-9-5 8zm10 21l4 7-3-2zM20 82l12 2-6 1z"/>
+      <path fill="#ffe3a4" d="M31 61l3-4-2 6zm5-31l4 1 3 6-6-5zm-2 42l11 1-7 1zm11-2l9 1h-6zM18 13l6-3-2 3zm12 68l13 2-8 .2zM70 56l1-4-.5 11z"/>
+      <path fill="#ef7040" d="M18 19l4 1-2 5zm56 50l-1-10 3 12zm-18 7l7-3 4 1zm-27-62l6-3-2 2z"/>
+    </g>
+  </g>
+</svg>

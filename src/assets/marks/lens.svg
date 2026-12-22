@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="brass" x2=".65" y2="1"><stop stop-color="#ffe2a2"/><stop offset=".36" stop-color="#d39056"/><stop offset=".44" stop-color="#673f35"/><stop offset=".79" stop-color="#c88b58"/><stop offset="1" stop-color="#f1c58b"/></linearGradient>
+    <radialGradient id="glass" cx=".7" cy=".25" r=".8"><stop stop-color="#5ddafa"/><stop offset=".4" stop-color="#147dcc"/><stop offset=".74" stop-color="#133a73"/><stop offset="1" stop-color="#0c1b34"/></radialGradient>
+  </defs>
+  <path fill="#213350" d="m9 72 29-22 9 9-23 29-11-1-6-8Z"/>
+  <path fill="#5681a7" d="M9 72 35 52l3 6-25 25Z"/>
+  <path fill="url(#brass)" d="m8 71 5-1 15 10-4 8-12-1-6-9Zm21-14 8-8 12 9-7 9Z"/>
+  <path fill="#ffdfa5" d="m8 71 5-1 7 6-8-2-4 5Zm11-6 10-8 1 3Z"/>
+  <path fill="#111e36" d="M24 34 33 16 55 6l23 6 11 19-2 22-14 15-22 5-21-12Z"/>
+  <g class="focus-lens">
+  <circle cx="55" cy="36" r="31" fill="url(#brass)"/>
+  <circle cx="55" cy="36" r="27.2" fill="#172f4c"/>
+  <circle cx="55" cy="36" r="23.2" fill="url(#glass)" stroke="#9adaee" stroke-width="1.5"/>
+  <path fill="#7fe2ff" d="M33 38q2-25 28-24L43 24l6-1Zm9 14q22 9 34-18l-7 16-8 4Z"/>
+  <path fill="#dcf6ed" d="m39 25 8-8 6 1-10 7-5 8Zm25-9-5 6-9 3Zm-8 35 11-6-4 5Z"/>
+  <path class="focus-tick" fill="none" stroke="#a1d4e4" d="M44 37h8l4-4 3 2h12M55 25v18" opacity=".82"/>
+  <path fill="#f8edd0" d="m54 30 1 4 5 2-5 1-1 4-1-4-4-1 4-2ZM29 21Q35 8 55 5L40 12Z"/>
+  <circle class="focus-lock" cx="55" cy="36" r="14" fill="none" stroke="#b9f2ff" stroke-width="2" stroke-dasharray="12 10"/>
+  </g>
+  <path fill="#779eb9" d="m79 14 10 16-5 7-4-12ZM47 64l16 1 13-4-12 8-10 1Z"/>
+</svg>

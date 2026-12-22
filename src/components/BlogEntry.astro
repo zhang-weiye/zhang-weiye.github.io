@@ -1,6 +1,9 @@
 ---
+import CardArt from './CardArt.astro';
+import CardInlay from './CardInlay.astro';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
+import { blogEmblems, defaultEmblem } from '../lib/emblems';
 import { sitePath } from '../lib/paths';
 
 /** 渲染博客列表中的一篇文章，使用目录 ID 生成稳定的详情链接。 */
@@ -9,9 +12,12 @@ interface Props {
 }
 
 const { id, data } = Astro.props.entry;
+const emblem = data.emblem ?? defaultEmblem(id, blogEmblems);
 ---
 
-<li class="blog-entry">
+<li class="blog-entry" data-emblem={emblem}>
+  <CardInlay world="magic" />
+  <CardArt emblem={emblem} cardId={id} />
   <article>
     <time class="entry-meta" datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
     <h2 class="entry-title"><a href={sitePath(`blog/${id}/`)}>{data.title}</a></h2>

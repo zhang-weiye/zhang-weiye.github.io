@@ -7,25 +7,6 @@ body[data-crossing] .site-header {
   background: transparent;
 }
 
-body[data-crossing] .site-nav a[data-destination] {
-  color: var(--nav-hover-ink);
-}
-
-.site-nav:has(a[data-destination="nature"]) {
-  --nav-preview-start: 0px;
-  --nav-preview-width: var(--nav-side-width);
-}
-
-.site-nav:has(a[data-destination="technology"]) {
-  --nav-preview-start: var(--nav-research-start);
-  --nav-preview-width: var(--nav-research-width);
-}
-
-.site-nav:has(a[data-destination="magic"]) {
-  --nav-preview-start: var(--nav-blog-start);
-  --nav-preview-width: var(--nav-side-width);
-}
-
 /* One live painting throughout. Its contact shadow and rim ride the same rotor. */
 body[data-crossing] {
   background: #070a0d;

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Leather boards and the turned corners of a brass binding -->
+  <path fill="#73202f" d="M4 29l6-8 34 5 36-14 12 43-3 7-28 12-5 6-7 1-6-3-34-4Z"/>
+  <path fill="#bc372d" d="M4 29l5-7 37 7 34-17 12 43-33 16-7 7-12-6-31-2z"/>
+  <path fill="#422039" d="M10 31l35 4 32-14 11 33-31 16-7 5-7-5-30-3z"/>
+  <path fill="#fc8750" d="M5 39l5 26 25 4-21 1-5-1zm9 33l23 1 8 4-15-2zm42 3l7-7 26-13-3 5-24 11z"/>
+  <path fill="#ffcc76" d="M8 60l3 7 8 2-10 1zm1 11l7 2H9zm74-14l6-4 1-5 2 7-8 5zm-33 17l8-3-5 7-7-1z"/>
+  <path fill="#652035" d="M11 27l34 1 35-11 6 37-29 12-6 7-10-6-26-3z"/>
+  <!-- Page block seen from the fore-edge -->
+  <path fill="#b25b3a" d="M10 27l35 1 32-13 9 38q-22 4-35 18-10-10-36-9z"/>
+  <path fill="#dda15e" d="M14 56l27 2 10 11-13-6-23-2zm38 9l13-12 19-7 2 5-21 8z"/>
+  <path fill="#ffdb90" d="M15 57l17 1 9 4-13-3-12 1zm42 6l7-6 17-6-14 6zm14-6l13-5-1 2z"/>
+  <!-- Left page -->
+  <path fill="#d79054" d="M8 22Q28 14 45 29l6 37Q33 53 15 57L13 46z"/>
+  <path fill="#ffdc93" d="M8 22l16-3 12 5 6 6-12-4-12 2-4 6-3-4zm7 16l2 5-1 13-3-12z"/>
+  <path fill="#ac5838" d="M22 25l11-1 12 5 6 37-12-8-10-3 10-2-3-19z"/>
+  <path fill="#91412f" d="M39 25l7 6 5 34-6-6-1-11zM16 31q8-4 19 1l-11-1-7 3zm2 6q7-4 17 1l-12-1-4 2zm2 5l8-2 9 3-12-1-6 3zm0 5l11-2 3 2-14 2z"/>
+  <path fill="#ffedb1" d="M8 22l10-4 11 2-12 1-6 4 1 6zm7 32l12-2 9 4-10-2-11 3z"/>
+  <!-- A second leaf appears underneath the folding one. -->
+  <g class="relic-next-page" opacity="0">
+    <path fill="#cb7546" d="M45 29Q56 15 76 12l7 34Q63 50 51 66z"/>
+    <path fill="#ffcb7f" d="M48 30l8-9 18-7 5 27-16 8-10 10z"/>
+    <path fill="#9f402f" d="M54 29l5-5 13-5-3 3-10 4zm1 6l7-6 11-4-7 5zm1 6l11-7 7-2-10 6zm1 6l7-5 8-3-7 5z"/>
+    <path fill="#fff0b6" d="M47 30l9-12 19-6-1 3-15 5zm6 31l9-10 21-6-7 4-11 3z"/>
+  </g>
+  <!-- Raised right leaf and the compass seal -->
+  <g class="relic-page">
+    <g class="relic-curl">
+      <path fill="#d57940" d="M45 29Q54 15 76 10l7 36Q61 50 51 66z"/>
+      <path fill="#ffbb68" d="M45 29l14-13 16-6 2 16-8 8-14 24-4 8z"/>
+      <path fill="#fff0b6" d="M46 30l5-8 13-8 11-4-1 3-14 5-10 9zm27-15l3-5 3 20zm-22 48q12-16 32-18l-2 3-12 2-9 5z"/>
+      <path fill="#8a382e" d="M45 29l5-3 1 22 1 12-2 5zM62 21l13 11-10 16-12-11z"/>
+      <path fill="#ffac56" d="M62 23l11 10-8 13-11-9z"/>
+      <path fill="#ae3327" d="M61 22l5 9 10 1-9 5-1 11-5-10-10-1 9-5z"/>
+      <path fill="#ffe9a8" d="M62 27l3 6 6 1-6 2v6l-3-6-6 1 6-3z"/>
+      <path fill="#e77537" d="M56 45l3 1 1 4-3-1zm14-4l8-8-2 4z"/>
+      <path class="relic-leaf-light" opacity="0" fill="#fff6cd" d="M46 30Q55 17 76 10l2 12-4-8-18 7zm6 33l9-12 9-2-9 5zM63 24l2 9 8-1-8 4v7l-3-7-7 1 7-4z"/>
+    </g>
+  </g>
+  <!-- Ribbon caught between two leaves -->
+  <g class="relic-ribbon">
+    <path fill="#9e2432" d="M27 57l8 1 1 15-5 15-3-7-7 2 7-12z"/>
+    <path fill="#eb4b2c" d="M27 57l6 1-1 10-9 13 5-12zm8 11l-5 15 1 5 5-15z"/>
+    <path fill="#ff9a4b" d="M27 57l3 1-2 12-5 9 4-11z"/>
+    <path fill="#ffaf55" d="M31 58l-2 9 1-10z"/>
+  </g>
+  <path fill="#662031" d="M40 32l4 6 1 17-3-10zm6 0l1-2 3 17-2-4zm-5 29l8 5-3-5zm13 4l10-7-7 7z"/>
+  <path fill="#f69248" d="M21 23l5-3 9 3-7-1zm-6 14l3 15-2-5zm38-7l8-12-6 10zm25 4l4 9-5-5z"/>
+  <path fill="#ffda8c" d="M32 21l7 5-5-2zm2 7l-9-2 6-.3zm-13 7l8-1-4 1zm8 16l10 3-7-1zm6 4l9 3-5-1zM49 28l8-5-5 5-1 6zm4 25l-1-12 2 7zm16-36l5-3 1 5-2-2zm-1 31l10-6-3 4z"/>
+  <path fill="#ffaf55" d="M38 32l3-2v7zM6 35l2-5v17zm69 26l14-8-4 4zm6-36l-1-9 3 7z"/>
+  <path fill="#faedaf" d="M10 28l2 6 1 11-2-8zM16 22l8-3-3 2zm39 2l10-10-6 4zm23 23l5-3-3 3z"/>
+</svg>

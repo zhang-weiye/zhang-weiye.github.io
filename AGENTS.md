@@ -15,14 +15,15 @@
 | 新字段、分类、分页、排序 | `src/content.config.ts` → `src/lib/content.ts` → `src/pages/` 的列表与详情 → 对应组件 → `tests/publishing.test.mjs` |
 | 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
 | 新页面或首页新模块 | `src/lib/site.ts` → `src/layouts/` → 目标路由 → `src/components/` → 对应样式 |
-| 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
-| 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `HeroFrame.astro` → `world-navigation.ts` → `world-motion.ts` → `world-transition.css` |
+| 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `world-art.ts` → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
+| 卡片悬停与焦点 | `docs/architecture.md` → `CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`card-motion.css`、`relic-motion.css` |
+| 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts` → `world-motion.ts` → `world-transition.css` |
 | 修改构建或发布 | [部署与回退](docs/deployment.md) → `package.json` → `astro.config.mjs` → `scripts/verify-build.mjs` → `.github/workflows/pages.yml` |
 
 ## 修改边界
 
 - 一般内容变更只动对应的 `content/` 条目。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
-- 字段定义放在内容配置中，过滤与排序集中在查询层。列表、详情和下载都使用同一组已发布条目。不要为了填满空页面而提交示例文章。正文配图使用 `figures/`，下载使用 `files/`。
+- 字段定义放在内容配置中，过滤与排序集中在查询层。列表、详情和下载都使用同一组已发布条目。作者已选择公开 Research 和 Blog 各三篇示例，按已发布条目维护。临时测试数据另放。正文配图使用 `figures/`，下载使用 `files/`。
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
 - 三页导航顺序、主画裁切和主题字体是现有设计约定。首页与详情页通过普通网址互通。保留键盘焦点、减少动效、无脚本导航、后退恢复和响应式阅读。
 - 三个入口只有一个常驻的 `.hero-artboard`，内部使用同一个 `.hero-rotor` 和 `.hero-art`。替换 `.hero-scene` 时不得复制或搬移主画。对齐依据是实际彩绘主环。任何新动画均要检查重影、归位跳动和文字遮挡。
@@ -34,3 +35,7 @@
 使用 `.node-version` 指定的 Node 版本。首次或锁文件变化后执行 `npm ci`，然后执行 `npm run verify`。构建使用临时测试内容验证有条目时的行为，正式站点允许空列表。修改正文后确认新内容确实在预期页面出现，且没有误发草稿。
 
 改动视觉或交互时，再打开 `npm run preview` 显示的地址。至少检查 1440 × 900 和 390 × 844、三个入口的六个切换方向、连续改选、键盘焦点和减少动效。详情页要能直接进入和刷新。涉及路径时用 `SITE_BASE=/preview npm run build` 复测，并恢复普通构建。具体故障定位见 [部署指南](docs/deployment.md)。
+
+卡片的标题链接应覆盖整张卡，同时保留论文与代码链接的独立点击位置。检查窄屏单列和桌面双列，确认导航滑块、固定色条及键盘焦点行为一致。
+
+转场回归时清空缓存，分别延迟首屏主画、目标底纹或主画、目标 HTML，再测试首次点击、连续改选与切到其他标签页后返回。确认没有先收成黑幕等待，也没有用整页跳转跳过转动。窄屏从末条进入详情，分别核对浏览器后退、页内返回与直达详情的行为。临时示例只放在独立测试副本。

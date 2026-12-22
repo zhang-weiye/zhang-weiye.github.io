@@ -2,6 +2,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { blogEmblems, researchEmblems } from './lib/emblems';
 
 const text = z.string().trim().min(1);
 const date = z.union([z.date(), z.iso.date().transform(day => new Date(day))]);
@@ -41,6 +42,7 @@ const research = defineCollection({
     title: text,
     description: text,
     kind: text,
+    emblem: z.enum(researchEmblems).optional(),
     date: date.optional(),
     links: z.array(z.object({
       label: text,
@@ -53,7 +55,7 @@ const research = defineCollection({
 
 const blog = defineCollection({
   loader: entries('./content/blog'),
-  schema: z.object({ title: text, date, description: text.optional(), tags, draft }),
+  schema: z.object({ title: text, date, description: text.optional(), emblem: z.enum(blogEmblems).optional(), tags, draft }),
 });
 
 export const collections = { about, aboutSections, research, blog };

@@ -1,6 +1,9 @@
 ---
+import CardArt from './CardArt.astro';
+import CardInlay from './CardInlay.astro';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
+import { researchEmblems, defaultEmblem } from '../lib/emblems';
 import { sitePath } from '../lib/paths';
 
 /** 渲染一张研究卡片，标题进入站内详情，附加链接指向论文或项目资源。 */
@@ -9,18 +12,18 @@ interface Props {
 }
 
 const { id, data } = Astro.props.entry;
+const emblem = data.emblem ?? defaultEmblem(id, researchEmblems);
 ---
 
-<li class="research-card">
-  <p class="entry-meta">
-    {data.kind}
-    {data.date && (
-      <>
-        <span aria-hidden="true"> · </span>
-        <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
-      </>
-    )}
-  </p>
+<li class="research-card" data-emblem={emblem}>
+  <CardInlay world="technology" />
+  <div class="entry-top">
+    <CardArt emblem={emblem} cardId={id} />
+    <p class="entry-meta">
+      <span class="entry-kind">{data.kind}</span>
+      {data.date && <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>}
+    </p>
+  </div>
   <h2 class="entry-title"><a href={sitePath(`research/${id}/`)}>{data.title}</a></h2>
   <p class="entry-copy">{data.description}</p>
   {data.links.length > 0 && (

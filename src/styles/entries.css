@@ -1,117 +1,213 @@
-/* 研究卡片与博客条目共用文字层级，列表按可用的内容列宽度排版。 */
+/* 保留语义化列表。绘制的底板独立于正文，随真实内容增高。 */
 .research-grid,
 .blog-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 1.4vw, 22px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.research-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 28px clamp(24px, 3vw, 42px);
+@container hero-copy (min-width: 35rem) {
+  .research-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.research-card {
+.research-card,
+.blog-entry,
+.intro-copy,
+.about-section {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
   min-width: 0;
 }
 
-.blog-list {
-  display: grid;
-  row-gap: clamp(23px, 2.2vw, 34px);
+.research-card::before,
+.blog-entry::before,
+.intro-copy::before,
+.about-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface) center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
+/* 叶脉与枝条只在右侧收笔，简介仍可包含普通 Markdown 与链接。 */
+.intro-copy,
+.about-section {
+  --surface: url('../assets/panels/herbarium.svg');
+  max-width: 43rem;
+  padding: clamp(24px, 4cqi, 36px) clamp(116px, 20cqi, 168px) clamp(26px, 4cqi, 38px) clamp(25px, 4cqi, 40px);
+}
+
+.intro-copy {
+  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+  line-height: 1.56;
+  color: #f0e7ce;
+}
+
+.botanical-spray {
+  position: absolute;
+  inset: auto 0 0 auto;
+  z-index: -1;
+  width: 28%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.about-section h2 { margin-block-start: 0; }
+.intro-copy a { color: #ccda92; }
+.intro-copy a:hover { color: #ffe0a0; }
+
+.research-card {
+  --surface: url('../assets/panels/dossier.svg');
+  --arrow-ink: #99cde0;
+  --meta-ink: #a4c6d9;
+  --script-ink: #c5d1d7;
+  padding: 20px clamp(21px, 3cqi, 28px) 26px;
+}
+.entry-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  margin: 0 28px 13px -3px;
+}
+
+.entry-emblem {
+  display: block;
+  width: 54px;
+  aspect-ratio: 1;
+  position: relative;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.blog-list {
+  gap: clamp(12px, 1vw, 18px);
+  max-width: 51rem;
+}
+.blog-entry {
+  --surface: url('../assets/panels/folio.svg');
+  --arrow-ink: #e19b76;
+  --meta-ink: #eaac87;
+  --script-ink: #d7c4b8;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(19px, 3cqi, 30px);
+  padding: 21px clamp(55px, 8cqi, 73px) 23px clamp(18px, 3.2cqi, 32px);
+}
+
+.blog-entry .entry-emblem { width: clamp(66px, 10cqi, 86px); }
 .entry-meta {
   display: block;
-  margin: 0 0 7px;
-  color: var(--ink-secondary);
-  font-size: 0.75rem;
-  font-weight: 540;
+  margin: 0;
+  color: var(--meta-ink);
+  font-size: clamp(.9375rem, 1.08vw, 1.0625rem);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.035em;
-  line-height: 1.45;
+  line-height: 1.4;
+  letter-spacing: .016em;
 }
-
+.entry-kind {
+  display: block;
+  font-weight: 500;
+  font-size: 1.0625em;
+  color: #b1def2;
+}
+.research-card time { color: #abbcc9; }
 .entry-title {
   margin: 0;
-  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.3;
+  font-weight: 500;
+  font-size: clamp(1.4375rem, 1.8vw, 1.8125rem);
+  line-height: 1.18;
+  letter-spacing: -.023em;
+  text-wrap: pretty;
 }
-
-.entry-copy {
-  max-width: 55ch;
-  margin: 0.46em 0 0;
-  color: var(--ink-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.65;
+.blog-entry .entry-title {
+  margin-block-start: .16em;
+  font-size: clamp(1.5rem, 1.96vw, 1.9375rem);
+  font-weight: 400;
+  letter-spacing: -.012em;
 }
-
 .entry-title a {
-  color: var(--ink);
+  color: #f6ead7;
   text-decoration: none;
 }
-
-.entry-title a:hover,
-.entry-title a:focus-visible {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.17em;
+.entry-copy {
+  margin: .43em 0 0;
+  color: var(--script-ink, var(--ink-secondary));
+  font-size: clamp(1.0625rem, 1.23vw, 1.1875rem);
+  line-height: 1.53;
+  text-wrap: pretty;
 }
 
-.assembly-page :is(.entry-title a, .entry-link):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+/* 标题的命中区域覆盖整张卡，项目资源链接位于其上，不嵌套链接。 */
+.entry-title a::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
 }
-
 .entry-link {
   display: inline-block;
-  margin-top: 0.68em;
-  border-radius: 2px;
+  position: relative;
+  z-index: 2;
+  margin-top: .68em;
   color: var(--accent);
-  font-size: 0.875rem;
+  font-size: 1rem;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: .22em;
 }
+.entry-link:hover { color: var(--ink); }
 
-.entry-link:hover {
-  color: var(--ink);
+:is(.research-card, .blog-entry)::after {
+  content: "";
+  position: absolute;
+  top: 38px;
+  right: 24px;
+  width: 24px;
+  height: 17px;
+  color: var(--arrow-ink);
+  pointer-events: none;
+  background: currentColor;
+  clip-path: polygon(0 46%, 75% 43%, 56% 0, 70% 8%, 100% 50%, 64% 99%, 58% 95%, 76% 57%, 2% 59%);
 }
-
-@container hero-copy (min-width: 430px) {
-  .blog-entry article {
-    display: grid;
-    grid-template-columns: 95px minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 20px;
-  }
-
-  .blog-entry .entry-meta {
-    grid-row: 1 / 3;
-  }
-
-  .blog-entry :is(.entry-title, .entry-copy) {
-    grid-column: 2;
-  }
+.blog-entry::after { top: calc(50% - 8px); right: 25px; }
+:is(.research-card, .blog-entry):has(:focus-visible) {
+  outline: 2px solid var(--arrow-ink);
+  outline-offset: 2px;
 }
+.entry-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.entry-title a:focus-visible { outline: none; color: #ffdb98; }
 
-@media (max-width: 700px) {
-  .entry-copy {
-    font-size: 0.875rem;
-    line-height: 1.64;
-  }
-
-  .entry-link {
-    font-size: 0.8125rem;
-  }
-
-  .research-grid {
+@container hero-copy (max-width: 35rem) {
+  .blog-entry {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 20px 21px 23px;
   }
+  .blog-entry .entry-emblem { position: absolute; top: 13px; left: 16px; width: 54px; }
+  .blog-entry .entry-meta { padding: 10px 28px 13px 58px; }
+  .blog-entry .entry-title { margin-block-start: 10px; }
+  .blog-entry::after { top: 31px; right: 20px; }
+  .entry-title, .blog-entry .entry-title { font-size: 1.4375rem; }
+  .entry-top { gap: 10px; }
+  .entry-copy { line-height: 1.5; }
+}
+@media (max-width: 700px) {
+  .research-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
-  .blog-entry article {
-    display: block;
-  }
+@media (max-width: 1080px) {
+  .intro-copy, .about-section { padding: 23px 25px 34px; }
+  .intro-copy { font-size: 1.1875rem; line-height: 1.55; }
+  .botanical-spray { width: 24%; max-height: 72px; opacity: .63; }
+}
+
+@media (forced-colors: active) {
+  .research-card, .blog-entry, .intro-copy { outline: 1px solid CanvasText; }
 }

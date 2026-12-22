@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="column" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="#94edff"/><stop offset=".35" stop-color="#248ad1"/><stop offset=".7" stop-color="#2454a3"/><stop offset="1" stop-color="#61cef0"/></linearGradient>
+  </defs>
+  <path fill="#325174" d="m48 3 30 17 10 34-14 23-25 15L17 71 9 39l11-21Z"/>
+  <path fill="#638baa" d="m48 3 31 17-30 16L19 18Z"/>
+  <path fill="#0b2745" d="M20 18 49 33l30-13 7 34-15 17-24 17L16 66l-4-25Z"/>
+  <g class="crystal">
+  <path fill="url(#column)" d="m48 8 19 29-19 45-19-45Z"/>
+  <path fill="#85dffe" d="m48 8-4 31 4 43-19-45Z"/>
+  <path fill="#d9fff2" d="m48 10-7 24-10 3Zm-15 31 10 4 2 21Z"/>
+  <path fill="#1579c6" d="M48 9 68 37l-13-6-6 16Z"/>
+  </g>
+  <g class="cage">
+  <path fill="none" stroke="#98d0eb" stroke-width="1.5" d="m20 18 29 15 29-13 10 34-40 24-39-38 11-22-3 52 31 20 26-13 4-57M49 33l-1 57"/>
+  <path fill="#b07850" d="m17 16 9-3 5 7-11 7-6-3ZM72 17l10 1-1 10-10-4ZM9 38l6-4 5 9-9 4ZM43 77l10-4 4 8-10 10-9-8Z"/>
+  <path fill="#ffdaa1" d="m17 16 9-3-1 5-11 6Zm56 1 9 1-4 5-7-2ZM9 38l6-4-3 9Zm32 42 11-6-4 8Z"/>
+  </g>
+  <path class="crystal-flare" fill="#b1f7ff" d="m47 27 4 5 9 1-9 3-3 13-2-12-10-5 10 1Z"/>
+</svg>

@@ -1,10 +1,14 @@
 ---
+import WorldMark from '../components/WorldMark.astro';
 import { ClientRouter } from 'astro:transitions';
 import { sitePath } from '../lib/paths';
 import { site, type World } from '../lib/site';
 import '../styles/foundation.css';
 import '../styles/visual.css';
+import '../styles/navigation.css';
 import '../styles/entries.css';
+import '../styles/card-motion.css';
+import '../styles/relic-motion.css';
 import '../styles/reading.css';
 
 /** 全站共享的文档、字体与导航。仅三个主入口启用客户端转场。 */
@@ -45,7 +49,8 @@ const isWorldIndex = navigation.some(({ path }) => sitePath(path) === Astro.url.
             data-nav-world={item.world}
             aria-current={item.world === world ? 'page' : undefined}
           >
-            {item.label}
+            <WorldMark world={item.world} />
+            <span class="nav-label">{item.label}</span>
             {item.world === world && <span class="site-nav-indicator" aria-hidden="true"></span>}
           </a>
         ))}

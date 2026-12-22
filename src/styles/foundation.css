@@ -39,11 +39,12 @@
   --viewport-block: 100vh;
   --hero-height: calc(var(--viewport-block) - var(--header-height));
   --art-center: 98%;
-  --art-painted-radius: calc(var(--hero-height) * 0.45);
+  /* 竖屏平板也需要给单列正文留出完整行宽。 */
+  --art-painted-radius: min(calc(var(--hero-height) * 0.45), 32vw);
   --art-left-edge: calc(var(--art-center) - var(--art-painted-radius));
-  --art-image-width: calc(var(--hero-height) * 1.163076923);
+  --art-image-width: calc(var(--art-painted-radius) * 1344 / 520);
   --ornament-width: 64px;
-  --copy-start: 96px;
+  --copy-start: clamp(68px, 7.5vw, 96px);
   --copy-end: 24px;
   --art-gap: 24px;
   --copy-minimum: 11rem;

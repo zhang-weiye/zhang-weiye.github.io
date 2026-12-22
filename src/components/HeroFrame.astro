@@ -1,5 +1,5 @@
 ---
-import { sitePath } from '../lib/paths';
+import { getWorldArt } from '../lib/world-art';
 import type { World } from '../lib/site';
 import '../styles/world-transition.css';
 
@@ -14,15 +14,16 @@ interface Props {
 }
 
 const { title, world, withSections = false } = Astro.props;
-const texturePath = sitePath(`assets/${world}-texture.png`);
+const worldArt = await getWorldArt();
+const [paintingPath, texturePath, ornamentPath] = worldArt[world];
 ---
 
 <main id="main" class:list={['stage-hero', { 'stage-hero--with-sections': withSections }]} tabindex="-1">
-  <div class="hero-artboard" data-paint={world} aria-hidden="true">
+  <div class="hero-artboard" data-paint={world} data-world-art={JSON.stringify(worldArt)} aria-hidden="true">
     <div class="hero-rotor">
       <img
         class="hero-art"
-        src={sitePath(`assets/${world}-normalized.webp`)}
+        src={paintingPath}
         width="1344"
         height="1344"
         alt=""
@@ -55,7 +56,7 @@ const texturePath = sitePath(`assets/${world}-texture.png`);
     <div class="hero-margin" aria-hidden="true">
       <img
         class="hero-ornament"
-        src={sitePath(`assets/${world}-left-ornament.svg`)}
+        src={ornamentPath}
         width="64"
         height="480"
         alt=""

@@ -3,6 +3,7 @@ title: "文章标题"
 date: "2026-01-01" # 改为实际发布日期，格式为 YYYY-MM-DD
 draft: true
 # description: "可选，写一句显示在博客列表中的摘要。"
+# emblem: quill  # 可省略，按目录名自动选图。备选见 docs/writing.md
 # tags: [notes]
 ---
 

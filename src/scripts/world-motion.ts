@@ -46,7 +46,7 @@ function measureDock(rotor: HTMLElement) {
  * 运行退出或进入阶段。页面导航由 world-navigation.ts 处理。
  * @param direction 一次切换的方向。
  * @param target 省略时只收拢当前文字和背景，传入时完成转动与展开。
- * @returns finished 在该阶段结束后完成，dispose 可重复调用以清理动效。
+ * @returns finished 跟随当前方向，rewind 让收拢倒放，dispose 可重复调用以清理动效。
  */
 export function moveWorld(direction: Direction, target?: Painting) {
   const body = document.body;
@@ -57,13 +57,26 @@ export function moveWorld(direction: Direction, target?: Painting) {
   const backdrop = body.querySelector<HTMLElement>('.hero-backdrop')!;
   const animations: Animation[] = [];
   let frame = 0;
+  let lastFrame: number | undefined;
+
+  // 浏览器在后台会停发动画帧。恢复后接着上次进度播放，避免补算整段后台时间。
+  function syncVisibility() {
+    lastFrame = undefined;
+    for (const animation of animations) {
+      if (document.hidden && animation.playState === 'running') animation.pause();
+      else if (!document.hidden && animation.playState === 'paused') animation.play();
+    }
+  }
+  document.addEventListener('visibilitychange', syncVisibility);
   let disposed = false;
   let changed = false;
   let finishTurn: (() => void) | undefined;
 
   function run(node: Element, frames: Keyframe[], duration: number,
                options: KeyframeAnimationOptions = {}) {
-    animations.push(node.animate(frames, { duration, fill: 'both', ...options }));
+    const animation = node.animate(frames, { duration, fill: 'both', ...options });
+    if (document.hidden) animation.pause();
+    animations.push(animation);
   }
 
   function changePaint() {
@@ -82,10 +95,11 @@ export function moveWorld(direction: Direction, target?: Painting) {
     const dx = field.left + field.width / 2 - x;
     const dy = field.top * .68 + field.height / 2 - y;
     const scale = Math.min(field.height * .57, field.width * .66) / (2 * radius);
-    let start: number | undefined;
+    let elapsed = 0;
     function tick(now: number) {
-      start ??= now;
-      const elapsed = now - start;
+      // 低帧率下允许适当延长行程，每帧最多推进 50 ms，保留中心换画的节拍。
+      if (!document.hidden) elapsed += Math.min(50, Math.max(0, now - (lastFrame ?? now)));
+      lastFrame = now;
       if (elapsed >= cutAt) changePaint();
       if (elapsed >= turnTime) {
         // The resting CSS is the endpoint. No animation or transform is left to
@@ -154,14 +168,22 @@ export function moveWorld(direction: Direction, target?: Painting) {
   }
 
   body.dataset.crossing = target ? 'release' : 'gather';
-  const finished = target
+  let finished = target
     ? new Promise<void>(turn).then(() => disposed ? undefined : animateScene(true))
     : animateScene(false);
   return {
-    finished,
+    get finished() { return finished; },
+    rewind() {
+      if (!target && !disposed) {
+        for (const animation of animations) animation.reverse();
+        finished = Promise.allSettled(animations.map(animation => animation.finished));
+      }
+      return finished;
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
+      document.removeEventListener('visibilitychange', syncVisibility);
       if (frame) {
         cancelAnimationFrame(frame);
         changePaint();

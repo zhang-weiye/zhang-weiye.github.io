@@ -3,12 +3,12 @@
   min-height: var(--hero-height);
 }
 
-.intro-copy > :first-child,
+.intro-text > :first-child,
 .reading-prose > :first-child {
   margin-block-start: 0;
 }
 
-.intro-copy > :last-child,
+.intro-text > :last-child,
 .reading-prose > :last-child {
   margin-block-end: 0;
 }
@@ -34,7 +34,7 @@
 
 .reading-column,
 .about-sections {
-  width: min(100%, 46rem);
+  width: min(100%, 49rem);
 }
 
 .reading-column {
@@ -49,6 +49,8 @@
   margin-inline-start: var(--copy-start);
   padding-block: 0 84px;
 }
+
+.about-section h2 { font-size: clamp(1.6rem, 2.2vw, 2rem); }
 
 .about-section {
   overflow-wrap: anywhere;
@@ -71,7 +73,7 @@
   display: inline-block;
   margin: 0 0 24px;
   color: var(--accent);
-  font-size: 0.875rem;
+  font-size: 1rem;
   text-decoration-color: currentColor;
   text-underline-offset: 0.22em;
 }
@@ -94,19 +96,19 @@
   overflow-wrap: anywhere;
   margin: 14px 0 0;
   color: var(--ink-secondary);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
 .reading-prose {
   color: var(--ink);
-  font-size: clamp(1.0625rem, 2.1vw, 1.1875rem);
+  font-size: clamp(1.125rem, 2.25vw, 1.3125rem);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
 .about-section .reading-prose {
-  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  font-size: clamp(1.125rem, 1.55vw, 1.3125rem);
 }
 
 .reading-prose :is(h2, h3, h4) {
@@ -145,7 +147,7 @@
 
 .reading-prose figcaption {
   color: var(--ink-secondary);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .reading-prose blockquote {
@@ -173,7 +175,7 @@
 .reading-prose pre {
   padding: 16px;
   border-radius: 4px;
-  font-size: 0.83em;
+  font-size: 0.92em;
 }
 
 .reading-prose td,

@@ -1,0 +1,167 @@
+/*
+ * 一次进入、定格、反向退出。只改变绘画层，卡片的文字与点击框固定。
+ * --lit 控制静态反馈，--engaged 只在允许动画时启用，0/1 同时决定进场延时。
+ */
+:is(.intro-copy, .about-section, .research-card, .blog-entry) {
+  --lit: 0;
+  --engaged: 0;
+  --settle: cubic-bezier(.2,.83,.26,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog-entry):hover {
+    --lit: 1;
+    --card-gold: #ffda98;
+  }
+}
+body:not([data-crossing]) :is(.intro-copy, .about-section, .research-card, .blog-entry):has(:focus-visible),
+:is(.research-card, .blog-entry):active {
+  --lit: 1;
+  --card-gold: #ffda98;
+}
+
+.entry-title a { color: var(--card-gold, #f6ead7); }
+:is(.research-card, .blog-entry)::after { color: var(--card-gold, var(--arrow-ink)); }
+.intro-copy a { color: var(--card-gold, #ccda92); }
+
+.botanical-spray > svg,
+.entry-emblem > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.botanical-spray > svg { position: absolute; inset: auto 0 0 auto; height: auto; max-height: 100%; }
+.card-inlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--lit);
+}
+.card-inlay > svg:not(.folio-fold) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.card-inlay .draw-line {
+  stroke: currentColor;
+  stroke-width: 1.45;
+  vector-effect: non-scaling-stroke;
+}
+.vine-trace { color: #cfc674; }
+.circuit-trace { color: #8fd6f5; }
+.ink-trace { color: #eea669; opacity: .78; }
+.folio-fold { position: absolute; width: 39px; height: auto; right: 3px; bottom: 3px; }
+.new-shoot, .sap, .focus-lock { opacity: 0; }
+.blog-entry .entry-emblem::before,
+.botanical-spray::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+}
+.botanical-spray::before {
+  inset: 0;
+  background: radial-gradient(ellipse at 63% 58%, #bdcd5942, transparent 63%);
+}
+.blog-entry .entry-emblem::before {
+  inset: -18%;
+  background: url('../assets/panels/seal.svg') center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.intro-copy, .about-section, .research-card, .blog-entry) {
+    --engaged: var(--lit);
+  }
+  .card-inlay { transition: opacity 155ms ease-out; }
+  .card-inlay .draw-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--engaged));
+    transition: stroke-dashoffset 450ms var(--settle);
+  }
+  .entry-title a, .intro-copy a { transition: color 135ms; }
+  :is(.research-card, .blog-entry)::after {
+    transform: translateX(calc(5px * var(--engaged)));
+    transition: transform 235ms var(--settle) calc(90ms * var(--engaged)), color 140ms;
+  }
+  :is(.research-card, .blog-entry):active::after { transform: translateX(2px); transition-duration: 55ms; }
+
+  /* 自然：枝干先迎风偏转，叶片从根到梢依次舒展。 */
+  .botanical-spray > svg {
+    transform-origin: 12% 97%;
+    transform: rotate(calc(-4deg * var(--engaged)));
+    transition: transform 540ms cubic-bezier(.21,.86,.3,1.35);
+  }
+  .leaf-fan {
+    transform: rotate(calc(var(--fan) * var(--engaged)));
+    transition: transform 460ms cubic-bezier(.23,.71,.25,1.42) calc(var(--when) * var(--engaged));
+  }
+  .new-shoot {
+    opacity: var(--engaged);
+    transform: scale(calc(.08 + .92 * var(--engaged)));
+    transition: transform 405ms var(--settle) calc(195ms * var(--engaged)), opacity 190ms;
+  }
+  .sap {
+    opacity: var(--engaged);
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--engaged));
+    transition: stroke-dashoffset 490ms ease-out, opacity 170ms;
+  }
+  .vine-tip, .botanical-spray::before {
+    opacity: var(--engaged);
+    transition: opacity 310ms ease-out calc(135ms * var(--engaged));
+  }
+  .vine-trace .draw-line { transition-duration: 600ms; }
+
+  /* 科技：先拉开零件间距，再让卡槽落位。三枚图标各有自己的运动轴。 */
+  .circuit-trace .draw-line { transition-duration: 285ms; transition-timing-function: ease-in-out; }
+  .lock-teeth {
+    transform: translateX(calc(10px - var(--engaged) * 10px));
+    transition: transform 156ms cubic-bezier(.1,.72,.21,1.34) calc(150ms * var(--engaged));
+  }
+  .research-card .entry-emblem {
+    transform: scale(calc(1 + .095 * var(--engaged)));
+    transition: transform 205ms var(--settle);
+  }
+  .plate-low, .plate-high, .focus-lens, .focus-tick, .cage, .crystal, .crystal-flare {
+    transition: transform 325ms cubic-bezier(.2,.65,.14,1.3) calc(45ms * var(--engaged));
+  }
+  .plate-high { transform: translateY(calc(-11px * var(--engaged))); }
+  .plate-low { transform: translateY(calc(10px * var(--engaged))); }
+  .focus-lens {
+    transform-origin: 55px 36px;
+    transform: translate(calc(-4px * var(--engaged)), calc(3px * var(--engaged))) scale(calc(1 + .22 * var(--engaged)));
+  }
+  .focus-tick, .focus-lock { transform-origin: 55px 36px; }
+  .focus-tick { transform: rotate(calc(-45deg * var(--engaged))); }
+  .focus-lock {
+    opacity: var(--engaged);
+    transform: rotate(calc(78deg * var(--engaged))) scale(calc(1.5 - .5 * var(--engaged)));
+    transition: opacity 180ms, transform 270ms var(--settle) calc(90ms * var(--engaged));
+  }
+  .cage, .crystal { transform-origin: 48px 48px; }
+  .cage { transform: rotate(calc(59deg * var(--engaged))); }
+  .crystal { transform: scale(calc(1 + .18 * var(--engaged))); }
+  .crystal-flare {
+    transform-origin: 48px 34px;
+    transform: translateY(calc(10px * var(--engaged))) scale(calc(1 + .27 * var(--engaged)));
+  }
+
+  /* 魔法：符印在物件下方合拢，细线沿页缘显现，最后带起书角。 */
+  .blog-entry .entry-emblem::before {
+    opacity: calc(.72 * var(--engaged));
+    transform: scale(calc(.6 + .4 * var(--engaged))) rotate(calc(-55deg + 55deg * var(--engaged)));
+    transition: transform 560ms var(--settle), opacity 225ms ease;
+  }
+  .blog-entry .entry-emblem > svg { position: relative; }
+  .ink-trace .draw-line { transition-duration: 520ms; transition-timing-function: ease-in-out; }
+  .folio-fold {
+    transform-origin: bottom right;
+    transform: scale(var(--engaged));
+    transition: transform 260ms var(--settle) calc(255ms * var(--engaged));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio-fold { display: none; }
+}

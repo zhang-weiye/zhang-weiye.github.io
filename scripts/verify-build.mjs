@@ -51,7 +51,12 @@ for (const file of readdirSync(dist, { recursive: true })) {
       checkReference(ref, rel);
     }
   } else {
-    for (const [, ref] of data.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)) checkReference(ref.trim(), rel);
+    // 内联 SVG 自身可以引用 url(#渐变)。先完整读取带引号的 CSS 地址，
+    // 避免把 data: 里的局部渐变误报为丢失文件。
+    const cssUrl = /url\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^)"']+))\s*\)/gi;
+    for (const [, double, single, plain] of data.matchAll(cssUrl)) {
+      checkReference((double ?? single ?? plain).trim(), rel);
+    }
   }
 }
 if (errors.size) throw new Error([...errors].join('\n'));

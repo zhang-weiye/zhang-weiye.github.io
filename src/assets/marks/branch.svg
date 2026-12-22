@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMax meet">
+  <defs>
+    <g id="leaf">
+      <path fill="#244938" d="M0 0q-10-10 0-33l3-3-1-6 11-22q11 18 6 32l-3 3 2 1Q13-10 0 0Z"/>
+      <path fill="#47784a" d="m0 0 3-18-1-4L9-36l-3 2 9-22 4 22-6 8 4-3-3 10Z"/>
+      <path fill="#87a551" d="m1-5 5-16 4-4-2 5 7-10-4 12Zm3-24 8-23 1 7Z"/>
+      <path fill="#b4bd65" d="M0 1Q5-15 13-26L5-10Zm8-16 7-8-5 7Z"/>
+    </g>
+  </defs>
+  <g opacity=".65"><use href="#leaf" transform="translate(119 171) rotate(27) scale(1.1)"/><use href="#leaf" transform="translate(95 193) rotate(-46)"/><use href="#leaf" transform="translate(160 113) rotate(-31) scale(.85)"/><use href="#leaf" transform="translate(155 90) rotate(12) scale(.93)"/></g>
+  <path fill="none" stroke="#a29e53" stroke-width="1.6" d="M14 206q104-30 154-129M89 171q26 9 88-27m-36-27q17-23 12-66M51 191q38-17 45-56"/>
+  <g transform="translate(64 186) rotate(-68) scale(.87)"><g class="leaf-fan" style="--fan:-14deg;--when:0ms"><use href="#leaf"/></g></g>
+  <g transform="translate(85 168) rotate(-22) scale(1.04)"><g class="leaf-fan" style="--fan:-15deg;--when:24ms"><use href="#leaf"/></g></g>
+  <g transform="translate(103 164) rotate(53) scale(1.02)"><g class="leaf-fan" style="--fan:9deg;--when:48ms"><use href="#leaf"/></g></g>
+  <g transform="translate(120 142) rotate(-16) scale(.83)"><g class="leaf-fan" style="--fan:-12deg;--when:72ms"><use href="#leaf"/></g></g>
+  <g transform="translate(141 118) rotate(40) scale(.94)"><g class="leaf-fan" style="--fan:14deg;--when:96ms"><use href="#leaf"/></g></g>
+  <g transform="translate(150 91) rotate(-35) scale(.6)"><g class="leaf-fan" style="--fan:-17deg;--when:120ms"><use href="#leaf"/></g></g>
+  <g transform="translate(162 88) rotate(5) scale(.91)"><g class="leaf-fan" style="--fan:-11deg;--when:144ms"><use href="#leaf"/></g></g>
+  <g transform="translate(156 103) rotate(50) scale(.65)"><g class="leaf-fan" style="--fan:9deg;--when:168ms"><use href="#leaf"/></g></g>
+  <path fill="#e4be6f" d="M124 139q-20-12-21-27l6 6-2-5Zm-9 13q20-9 39-3l-18 1 5 1ZM156 93q-10-30-4-45l1 21 1-8Zm-91 92q15-8 27-30l-2 9 3-4ZM43 195l40-14q-29 14-40 14Z"/>
+  <g fill="none" stroke="#cfb574"><path d="M184 3q-2 67-38 123t-123 70M192 87l-24 66-36 31-54 10"/><path d="m166 145 9-7-3 11-9 9Z"/></g>
+  <g class="leaf-new" transform="translate(147 94) rotate(-47)">
+    <g class="new-shoot">
+      <path fill="#89a955" d="M0 0Q-17-14 7-47L9-35l3-5Q17-14 0 0Z"/>
+      <path fill="#e0ce71" d="M0 0Q2-24 7-43L6-27l4-7L4-15Z"/>
+    </g>
+  </g>
+  <path class="sap" pathLength="1" fill="none" stroke="#ecd18b" stroke-width="1.8" d="M16 203Q126 167 161 89L180 42"/>
+</svg>

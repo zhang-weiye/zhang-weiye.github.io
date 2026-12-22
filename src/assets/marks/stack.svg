@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="face" x2=".8" y2="1"><stop stop-color="#8dcde5"/><stop offset=".49" stop-color="#285282"/><stop offset="1" stop-color="#061c39"/></linearGradient>
+    <g id="tile">
+      <path fill="#102a48" d="m6 27 41-20 43 21-1 8-40 20L8 36Z"/>
+      <path fill="#37699b" d="m7 29 40 19 2 8L9 36Z"/>
+      <path fill="#7299aa" d="m9 30 10 5-3 5-7-4Zm19 10 17 8 2 7-13-7Z"/>
+      <path fill="url(#face)" d="m6 27 41-21 43 21-41 21Z"/>
+      <path fill="#b3e7f7" d="M6 27 47 6l13 7-13-3L12 27l34 19Z"/>
+      <path fill="#599bbd" d="m66 16 24 11-41 21 17-12 17-9Z"/>
+      <path fill="#eeb978" d="m77 21 13 6-6 4-2-3-6-3ZM9 28l15 8-9-3Z"/>
+      <path fill="#66d9fa" d="m50 49 29-14-14 9-15 7Z"/>
+    </g>
+  </defs>
+  <g class="plate-low"><use href="#tile" y="33"/><path fill="#ffd691" d="m12 65 11 6-7-1-5-3Z"/></g>
+  <use href="#tile" y="17"/>
+  <path fill="#ffd691" d="m9 47 10 4-3 4-6-3Z"/>
+  <g class="plate-high">
+  <use href="#tile"/>
+  <path fill="#1e4d79" stroke="#8ad5ef" d="M23 27 47 15l25 12-24 13Z"/>
+  <path fill="#3ba9ed" d="m32 27 15-8 16 8-15 8Z"/>
+  <path fill="#b3f3ff" d="m35 26 11-6 12 5-8 1-5 4-1-4Zm11 5 6-4 7 1-11 5Z"/>
+  </g>
+</svg>
