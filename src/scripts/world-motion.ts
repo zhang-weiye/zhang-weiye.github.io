@@ -1,39 +1,12 @@
+import { wheelPose, worldTiming, type WorldTempo } from './world-timing';
+
 /** 入口顺序中的下一页顺时针转一格，上一页逆时针转一格。 */
 export type Direction = 1 | -1;
 /** 目标主题与已经解码的图片。只有常驻主画会被插入页面。 */
 export type Painting = { world: string; image: HTMLImageElement };
 
-// The centre beat belongs to the gear, not to the router. The face keeps
-// turning as the translation comes to rest and accelerates out of the notch.
-const gatherTime = 320;
-const pullTime = 300;
-const shiftTime = 380;
-const returnTime = 320;
-const revealTime = 580;
-const returnAt = pullTime + shiftTime;
-const cutAt = pullTime + shiftTime / 2;
-const turnTime = returnAt + returnTime;
 const gather = 'cubic-bezier(.32, .76, .70, .84)'; // applied in reverse
 const reveal = 'cubic-bezier(.20, .39, .33, 1)';
-const unit = (t: number) => Math.max(0, Math.min(t, 1));
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const smoother = (t: number) => t * t * t * (10 + t * (6 * t - 15));
-
-/**
- * 计算从移入开始至归位的连续位置与角度。中心换画时角度保持推进。
- * @param elapsed 当前行程经过的毫秒数。
- * @returns travel 为从停靠位向中央移动的比例，degrees 为累计转角。
- */
-function wheelPose(elapsed: number) {
-  const pull = unit(elapsed / pullTime);
-  const shift = unit((elapsed - pullTime) / shiftTime);
-  const back = unit((elapsed - returnAt) / returnTime);
-  // The position holds precisely at the hub. Of the 120 degrees, 24 carry
-  // through the whole journey and 96 accelerate through the central cut.
-  const travel = smooth(pull) - smooth(back);
-  const degrees = 24 * smooth(elapsed / turnTime) + 96 * smoother(shift);
-  return { travel, degrees };
-}
 
 // At rest the rotor is the measured perimeter, excluding the transparent file margins.
 // Never derive the reveal centre from a rotated image's bounding box.
@@ -45,10 +18,17 @@ function measureDock(rotor: HTMLElement) {
 /**
  * 运行退出或进入阶段。页面导航由 world-navigation.ts 处理。
  * @param direction 一次切换的方向。
+ * @param tempo 在导航开始时选定，跨页面交换保持不变。
  * @param target 省略时只收拢当前文字和背景，传入时完成转动与展开。
- * @returns finished 跟随当前方向，rewind 让收拢倒放，dispose 可重复调用以清理动效。
+ * @returns finished 跟随当前方向，rewind 撤回收拢，expedite 加快改选时的余程，dispose 清理动效。
  */
-export function moveWorld(direction: Direction, target?: Painting) {
+export function moveWorld(direction: Direction, tempo: WorldTempo, target?: Painting) {
+  const timing = worldTiming[tempo];
+  const { gather: gatherTime, reveal: revealTime, cutAt, turnTime } = timing;
+  // 已经交换页面时不能跳过归位。再次选择后只加快剩余行程，不叠加多次点击的倍率。
+  const catchUpRate = tempo === 'portal' ? 1.75 : 1.4;
+  let expedited = false;
+  let turnRate = 1;
   const body = document.body;
   const board = body.querySelector<HTMLElement>('.hero-artboard')!;
   const art = board.querySelector<HTMLImageElement>('.hero-art')!;
@@ -75,6 +55,7 @@ export function moveWorld(direction: Direction, target?: Painting) {
   function run(node: Element, frames: Keyframe[], duration: number,
                options: KeyframeAnimationOptions = {}) {
     const animation = node.animate(frames, { duration, fill: 'both', ...options });
+    if (expedited) animation.playbackRate = catchUpRate;
     if (document.hidden) animation.pause();
     animations.push(animation);
   }
@@ -98,7 +79,11 @@ export function moveWorld(direction: Direction, target?: Painting) {
     let elapsed = 0;
     function tick(now: number) {
       // 低帧率下允许适当延长行程，每帧最多推进 50 ms，保留中心换画的节拍。
-      if (!document.hidden) elapsed += Math.min(50, Math.max(0, now - (lastFrame ?? now)));
+      if (!document.hidden) {
+        const dt = Math.max(0, now - (lastFrame ?? now));
+        if (expedited) turnRate = Math.min(catchUpRate, turnRate + (catchUpRate - 1) * dt / 100);
+        elapsed += Math.min(50, dt * turnRate);
+      }
       lastFrame = now;
       if (elapsed >= cutAt) changePaint();
       if (elapsed >= turnTime) {
@@ -109,7 +94,7 @@ export function moveWorld(direction: Direction, target?: Painting) {
         resolve();
         return;
       }
-      const { travel, degrees } = wheelPose(elapsed);
+      const { travel, degrees } = wheelPose(elapsed, timing);
       const angle = direction * (degrees - (changed ? 120 : 0));
       rotor.style.transform = `translate3d(-50%, -50%, 0) translate3d(${dx * travel}px, ${dy * travel}px, 0)
         rotate(${angle}deg) scale(${1 + (scale - 1) * travel})`;
@@ -173,6 +158,14 @@ export function moveWorld(direction: Direction, target?: Painting) {
     : animateScene(false);
   return {
     get finished() { return finished; },
+    expedite() {
+      if (disposed || !target || expedited) return;
+      expedited = true;
+      // 若已经开始展开，让文字、背景和手机阅读底色在同一帧同步变速。
+      for (const animation of animations) {
+        if (animation.playState !== 'finished') animation.updatePlaybackRate(catchUpRate);
+      }
+    },
     rewind() {
       if (!target && !disposed) {
         for (const animation of animations) animation.reverse();

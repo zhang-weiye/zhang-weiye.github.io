@@ -2,6 +2,7 @@
 import { swapFunctions, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import type { World } from '../lib/site';
 import { moveWorld, type Direction, type Painting } from './world-motion';
+import type { WorldTempo } from './world-timing';
 import { preparePaint, warmWorlds } from './world-paint';
 import { prepareEntry } from './entry-activation';
 import { ignitePortal, resetPortal, restOnArrival } from './world-portal';
@@ -10,7 +11,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 type Scene = ReturnType<typeof moveWorld>;
 let closing: Scene | undefined;
 let opening: Scene | undefined;
-let pending: { signal: AbortSignal; direction: Direction; paint?: Painting } | undefined;
+let pending: { signal: AbortSignal; direction: Direction; tempo: WorldTempo; paint?: Painting } | undefined;
 let committing = false;
 let queuedWorld: string | undefined;
 warmWorlds(reduced);
@@ -90,7 +91,10 @@ document.addEventListener('astro:before-preparation', event => {
 
   const direction = (target - current + links.length) % links.length === 1 ? 1 : -1;
   const { loader, signal } = route;
-  pending = { direction, signal };
+  // 路由交换会替换原链接，出发前记录这次操作的来源。历史导航也走快速节奏。
+  const tempo: WorldTempo = route.sourceElement?.matches('.world-portal') ? 'portal' : 'navigation';
+  pending = { direction, signal, tempo };
+  if (tempo === 'navigation') opening?.expedite();
   markDestination(links[target]);
   const feedback = ignitePortal(route.sourceElement);
   const ownsTrip = () => pending?.signal === signal && !signal.aborted;
@@ -120,7 +124,7 @@ document.addEventListener('astro:before-preparation', event => {
       if (feedback) restOnArrival(route.newDocument);
       pending!.paint = paint;
       if (!closing) {
-        closing = moveWorld(direction);
+        closing = moveWorld(direction, tempo);
         const gather = closing;
         void gather.finished.then(() => {
           // 半途改选了仍在加载的页面。原场景回到可读状态，准备好后再出发。
@@ -162,7 +166,7 @@ document.addEventListener('astro:after-swap', () => {
   const queued = queuedWorld;
   clearMotion();
   if (!next?.paint) return;
-  const scene = opening = moveWorld(next.direction, next.paint);
+  const scene = opening = moveWorld(next.direction, next.tempo, next.paint);
   if (next.signal.aborted || reduced.matches) clearMotion();
   scene.finished.then(() => {
     if (opening !== scene) return;

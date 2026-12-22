@@ -56,7 +56,7 @@ body[data-crossing="gather"] .world-portal {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* 同时倾转画面与高光，不改变转场脚本测量的外接框。收拢的 320ms 内先归零。 */
+  /* 同时倾转画面与高光，不改变转场脚本测量的外接框。主画点按后，在完整转场收拢期间归零。 */
   [data-world="nature"] .stage-hero { --turn: -3.2deg; --tempo: 660ms cubic-bezier(.22,.72,.16,1.23); }
   [data-world="technology"] .stage-hero { --turn: 2.4deg; --tempo: 320ms cubic-bezier(.17,.76,.19,1.25); }
   [data-world="magic"] .stage-hero { --turn: -4.5deg; --tempo: 530ms cubic-bezier(.17,.83,.27,1); }
