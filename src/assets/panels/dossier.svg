@@ -1,14 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="steel" x2=".97" y2=".48"><stop stop-color="#1d3b51"/><stop offset=".44" stop-color="#12283c"/><stop offset="1" stop-color="#101f30"/></linearGradient>
-    <linearGradient id="ridge" x2="1" y2=".6"><stop stop-color="#95d5ef"/><stop offset=".54" stop-color="#386381"/><stop offset=".91" stop-color="#427897"/><stop offset="1" stop-color="#99c1d2"/></linearGradient>
+    <path id="plate" d="M15 1h116l6 3h239l23 21v193l-17 17H14L1 222V15Z"/>
+    <linearGradient id="alloy" x2=".96" y2=".22">
+      <stop stop-color="#162c40"/><stop offset=".43" stop-color="#102130"/>
+      <stop offset=".81" stop-color="#142c41"/><stop offset="1" stop-color="#1d415b"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2=".12" y2="1">
+      <stop stop-color="#4a789b"/><stop offset=".18" stop-color="#8ac2de"/>
+      <stop offset=".34" stop-color="#375d7d"/><stop offset=".7" stop-color="#254462"/>
+      <stop offset=".94" stop-color="#8fcbe0"/><stop offset="1" stop-color="#477292"/>
+    </linearGradient>
+    <linearGradient id="plane" x1=".62" y1=".55" x2="1" y2=".74">
+      <stop stop-color="#235078" stop-opacity="0"/><stop offset=".74" stop-color="#4188b6" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#64b8ed" stop-opacity=".38"/>
+    </linearGradient>
+    <!-- 横向拉丝只绘制在小块纹理中，按装甲轮廓裁切。 -->
+    <filter id="mill" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".044 .82" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix values="1.5 0 0 0 -.65  1.6 0 0 0 -.62  1.7 0 0 0 -.59  0 0 0 0 1"/>
+    </filter>
+    <pattern id="brush" width="128" height="96" patternUnits="userSpaceOnUse">
+      <path fill="#14283a" filter="url(#mill)" d="M0 0h128v96H0z"/>
+    </pattern>
   </defs>
-  <path fill="url(#steel)" fill-opacity=".91" stroke="url(#ridge)" stroke-opacity=".63" vector-effect="non-scaling-stroke" d="M15 1h116l6 3h239l23 21v193l-17 17H14L1 222V15Z"/>
-  <path fill="#345a77" opacity=".28" d="m1 15 14-14h116l7 4H81L6 42l26-19L1 35Zm275 218 94-30-18 9 47-21v26l-18 17Z"/>
-  <path fill="#7dabbf" opacity=".14" d="m253 234 112-31-27 10 59-17-6 6-74 21 8-4Zm58-4 80-22-20 10-13 1-35 12Z"/>
-  <path fill="#9ed6f0" opacity=".6" d="M1 86V15L15 1h91L16 3 4 16 2 61ZM376 4l22 21v43l-3-41Z"/>
-  <path fill="#9edcf4" d="M1 17 16 1h35L15 4 3 19Z"/>
-  <path fill="none" stroke="#95b8cd" opacity=".44" vector-effect="non-scaling-stroke" d="M245 5h126l22 21v60m-6 121h-24l-17 17h-55m-135 8h-62l-7-4H16L4 217"/>
-  <path fill="#a5d3dc" opacity=".5" d="m362 230 12-12h5l-12 12Zm9 0 12-12h5l-12 12Z"/>
-  <path fill="#daaa6b" d="M382 230h-3l12-12h4Zm-378-40v26l5 5-3-22Z"/>
+
+  <use href="#plate" fill="url(#alloy)" opacity=".92"/>
+  <!-- 切面斜向反射反应堆的光，文字区保持在暗部。 -->
+  <path fill="#07131f" opacity=".24" d="M1 95 145 6l51-1L67 99l36-15L1 172ZM157 234 397 57l-1 59-49 39 22-21-126 97Z"/>
+  <path fill="#32658e" opacity=".21" d="M4 16 16 3h113L98 13l-19 7 12-1-59 17 16-7L3 44Zm4 56 102-36-40 16 6-1Z"/>
+  <path fill="url(#plane)" d="M180 5h193l24 21v33l-43 13 24-11-73 20 28-11-120 27 111-37-21 4 66-29-87 24 28-11-114 27Zm4 212 181-49-31 6 62-23v43l-119 22 25-9-108 18Z"/>
+  <path fill="#6fafd2" opacity=".11" d="m369 6-82 29 34-9-5 3 64-16Zm25 16-78 32 28-9-11 6 59-19ZM264 230l133-71-2 6-73 44 15-6-31 19Z"/>
+  <path fill="#87c5ed" opacity=".14" d="M304 8h64l-9 3-22-1 10 1-45 1Zm46 55 43-17-2 4-8 1 4 1ZM290 220l67-26-41 18 5-1ZM6 22l35-13-9 5-26 10Z"/>
+  <use href="#plate" fill="url(#brush)" opacity=".043"/>
+
+  <path fill="#021320" opacity=".24" d="m240 228 93-50-16 6 78-40-1 33-44 25 17-6-69 22 8-6Z"/>
+  <!-- 背光倒角压暗，陶瓷外缘用断笔留出磨痕。 -->
+  <path fill="#07131d" d="M1 17 15 3l-9 16-1 194 14 16h72l9 4 128 2H14L1 222Zm231 217 123-27 26-3 15-14 1 29-16 15Z"/>
+  <path fill="#516e81" d="M1 80V15L15 1h116l7 4-122-2L3 17Z"/>
+  <path fill="#2a4b62" d="M2 117v102l13 13h76l7 2H14L1 221Zm325 116 47-15 24-25v25l-16 16Z"/>
+  <path fill="#5e92b4" d="M237 234 356 210h21l21-20v5l-20 18-33 1-12 5-37 3Zm139-12 21-21v9l-8 8Z"/>
+  <path fill="#8ec3de" opacity=".55" d="M287 227l57-13-17 5h-10Zm50-7 35-6-5 4-21 1 6-1ZM3 43 4 17 17 4h23L17 6 6 18Z"/>
+  <path fill="url(#bevel)" d="M217 4h159l23 21v193l-17 17H174l136-2 16-1 9 1h45l16-17-1-31 2-7-1-43 1-14-2-74-1 11V28L374 8l-66-1-4-1Z"/>
+  <path fill="#1e415c" d="M224 5h73l7 3h-72Zm145 0h6l22 22v15l-4-14Zm27 64 3-2-1 26-2-3Zm1 48 2-3v40l-2 1Z"/>
+  <path fill="#b3e7fa" d="M330 5h37l9 2 19 18-1 3-21-20-8-1h-20Zm66 26 3 3-1 28-1-15-1 8Zm1 129 2-6-1 31-2 4Zm-17 74 17-18-6 9-4 3-4 6Zm-82-1 27-2-9 2Z"/>
+  <path fill="#fff1c9" d="m376 6 11 10-6-4 2 4-8-8-11-1Zm22 30v11l-2-12Zm-60 175 18-3-3 2Z"/>
+  <path fill="#da9f60" d="m3 193 2-3 1 24 6 9-9-8Zm293-188h21l-4 2h-13Zm82 225 12-12h5l-12 12Z"/>
+  <path fill="#9cd3ee" opacity=".64" d="m360 230 12-12h5l-12 12Zm9 0 12-12h5l-12 12Z"/>
+  <path fill="none" stroke="#739fb9" stroke-width=".8" opacity=".43" vector-effect="non-scaling-stroke" d="M8 220l9 8h69l8 3h60M270 9h26m19 1h54l21 21v41m1 112v8l-17 16h-15"/>
 </svg>

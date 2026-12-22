@@ -9,6 +9,13 @@
   list-style: none;
 }
 
+/* 双列时，左列离反应堆更远。只收暗底板，文字和装置保留原色。 */
+@media (min-width: 701px) {
+  @container hero-copy (min-width: 35rem) {
+    .research-card:nth-child(odd)::before { opacity: .79; }
+  }
+}
+
 @container hero-copy (min-width: 35rem) {
   .research-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

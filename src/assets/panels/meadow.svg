@@ -1,18 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 160" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="meadow" x2="1" y2=".45">
-      <stop stop-color="#203a2a"/><stop offset=".56" stop-color="#1a3022"/><stop offset="1" stop-color="#293320"/>
+    <path id="leaf" d="M4 8Q57 0 162 4L274 2l82 2 18 3 6 4 6 26-2 63 3 50q-42 11-165 5l-138 2-78-5-3-47L5 38Z"/>
+    <linearGradient id="moss" x1=".24" y1=".47" x2=".99" y2=".77">
+      <stop stop-color="#193427"/><stop offset=".53" stop-color="#243822"/><stop offset="1" stop-color="#555227"/>
     </linearGradient>
-    <linearGradient id="stem">
-      <stop stop-color="#c7b36b"/><stop offset=".5" stop-color="#607041"/><stop offset=".9" stop-color="#93824b"/><stop offset="1" stop-color="#c4a152"/>
+    <radialGradient id="sun" cx=".85" cy=".27" r=".55">
+      <stop stop-color="#e2a54f" stop-opacity=".3"/><stop offset="1" stop-color="#c39138" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#b7ae67"/><stop offset=".42" stop-color="#4c6942"/>
+      <stop offset=".84" stop-color="#b29d54"/><stop offset="1" stop-color="#efc677"/>
     </linearGradient>
+    <filter id="fibre" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".16 .56" numOctaves="3" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix values="1.45 0 0 0 -.61  1.58 0 0 0 -.6  1.1 0 0 0 -.46  0 0 0 0 1"/>
+    </filter>
+    <pattern id="grain" width="128" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <path fill="#173124" filter="url(#fibre)" d="M0 0h128v96H0z"/>
+    </pattern>
   </defs>
-  <path fill="url(#meadow)" opacity=".94" d="M4 8Q57 0 162 4L274 2L366 5L379 10L386 37L384 100L387 150Q345 161 222 155L84 157L6 152L3 105L5 38Z"/>
-  <path fill="#cbc66b" opacity=".07" d="M5 8L135 4L82 9L97 10L24 21L9 29ZM5 149Q87 148 152 109L134 124L166 111L122 140L180 126L137 154L9 151ZM193 155Q273 125 306 69L297 96L322 67L276 146L308 124L298 154Z"/>
-  <path fill="#bb9848" opacity=".12" d="M382 21L361 76L383 39L368 87L377 79L341 153L385 147ZM277 155Q312 135 336 97L331 122L348 100L341 150Z"/>
-  <g fill="none" stroke="url(#stem)" stroke-width=".9">
-    <path d="M4 9Q36 2 141 4L238 3Q359 0 379 10Q387 16 385 76M385 113L386 150Q353 157 231 155L57 156Q12 153 6 151Q2 138 4 98"/>
-    <path opacity=".65" d="M4 58Q6 7 53 5M5 118Q13 151 48 153M322 154Q379 146 385 84M337 5Q374 11 383 54"/>
-  </g>
-  <path fill="#e9c774" opacity=".77" d="M4 8L48 4L7 11L4 32ZM6 151L58 155L23 155ZM345 154L384 147L386 130L386 151Z"/>
+  <use href="#leaf" fill="url(#moss)" opacity=".96"/>
+  <use href="#leaf" fill="url(#sun)"/>
+  <!-- 右下方交错的草叶与花瓣共用暖光。 -->
+  <path fill="#0c2a20" opacity=".56" d="M6 150q61 1 158-42l-36 26 32-10-24 16q60-6 138-36l-91 51-93 1Zm213 4q68-41 90-87l-11 38 14-16-19 37 45-34-43 59Z"/>
+  <path fill="#748a43" opacity=".28" d="M4 10 116 5 76 9l10 1-58 9 13-5-34 9Zm61 144 115-34-44 19 38-7-55 18 61-7-44 13Zm95 1q89-19 122-53l-13 24 25-18-26 31-51 15Z"/>
+  <path fill="#d5b653" opacity=".31" d="M230 154q65-33 81-65l-16 34 21-22-15 29 12-8-31 30Zm37-149h102l-56 9 13-5-44 7Z"/>
+  <path fill="#253321" opacity=".66" d="M308 151q55-34 75-123l-3 53-5 18 8-8-3 37-9 22Z"/>
+  <path fill="#c49942" opacity=".54" d="M328 151q31-21 48-53l-5 18 12-15-9 33-3-5-12 19Zm18-73q14-48 31-64l-5 18 7-6-10 25 2-13-13 20 2-9Z"/>
+  <path fill="#ffdc6f" opacity=".56" d="m356 142 23-30-7 16 2-2Zm-3-81 19-37-9 24 1-7Zm-124 89 42-22-11 10Zm59-138 51-7-28 7 7-4Z"/>
+  <path fill="none" stroke="#dbc96b" stroke-width=".7" opacity=".36" d="M74 155q83-21 96-36M148 155q89-9 126-40m-34 22 11-15m-4 11 17-2M219 155q48-16 82-47m44 44q34-30 38-77M232 5q55-1 74 13"/>
+  <use href="#leaf" fill="url(#grain)" opacity=".053"/>
+  <path fill="none" stroke="url(#rim)" stroke-width=".9" vector-effect="non-scaling-stroke" d="M4 59Q6 7 53 5M4 9Q36 2 141 4l63-1m41 0q105-3 133 7 9 6 7 51m-1 22 2 67q-35 7-155 5l-59 1m-30 0-85-1q-45-2-51-4l-2-49m1 16q8 33 43 35M316 154q61-6 68-72M328 5q46 3 55 42"/>
+  <path fill="#c8b15e" d="M4 8 56 4 24 9l5-2-21 4-4 25Zm2 143 58 4-41 0Zm163 4 32 1-47 1ZM337 4l31 1 12 5 4 19-8-17-18-5ZM301 155l55-4 27-5 3-30v35l-22 2 5-1Z"/>
+  <path fill="#ffe195" d="m5 9 13-1L5 12Zm83 146 14 1-21 1ZM354 6l17 1-3 2Zm25 7 5 12-3-1Zm6 117 1 17-12 1 9-3Zm-21 21 8-2-4 2Z"/>
 </svg>

@@ -1,13 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 204" preserveAspectRatio="none">
+  <!-- 长卡的文字会延伸到叶脉下方，减弱叶面透光，保留边缘的金线。 -->
+  <style>@media (max-aspect-ratio: 3/2) { #canopy { opacity: .29 } }</style>
   <defs>
-    <linearGradient id="jade" x2="1" y2=".38"><stop stop-color="#203c2c"/><stop offset=".6" stop-color="#172e23"/><stop offset="1" stop-color="#16251a"/></linearGradient>
-    <linearGradient id="gold"><stop stop-color="#c2bb73"/><stop offset=".33" stop-color="#658153"/><stop offset=".79" stop-color="#394d36"/><stop offset="1" stop-color="#b4914c"/></linearGradient>
+    <path id="leaf" d="M3 10Q117 1 194 4l81-1 171 2 131-3q52-1 72 5l-2 21-4 29 5 37-2 17-1 64-7 19-53 6-38 2-432-2-52-2-59-2 3-34L1 76l4-18Z"/>
+    <linearGradient id="jade" x1=".06" y1=".45" x2=".98" y2=".27">
+      <stop stop-color="#183425"/><stop offset=".47" stop-color="#122e23"/>
+      <stop offset=".81" stop-color="#19392b"/><stop offset="1" stop-color="#315134"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".91" cy="0" r=".67">
+      <stop stop-color="#c1c459" stop-opacity=".31"/><stop offset=".48" stop-color="#8fb846" stop-opacity=".074"/>
+      <stop offset="1" stop-color="#7faa47" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bast">
+      <stop stop-color="#ccbd74"/><stop offset=".32" stop-color="#5c8150"/>
+      <stop offset=".68" stop-color="#3c6a4c"/><stop offset=".94" stop-color="#b8b966"/><stop offset="1" stop-color="#e9bb62"/>
+    </linearGradient>
+    <filter id="fibre" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".16 .63" numOctaves="3" seed="9" stitchTiles="stitch"/>
+      <feColorMatrix values="1.35 0 0 0 -.56  1.7 0 0 0 -.62  1.1 0 0 0 -.46  0 0 0 0 1"/>
+    </filter>
+    <pattern id="grain" width="128" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <path fill="#103125" filter="url(#fibre)" d="M0 0h128v96H0z"/>
+    </pattern>
   </defs>
-  <path fill="url(#jade)" opacity=".88" d="M3 10Q121 0 194 4l81-1 171 2 148-3 55 5-6 50 5 37-4 88-5 13-83 7-441-2-111-4 3-34L1 76l4-18Z"/>
-  <path fill="#94b360" opacity=".08" d="M6 9Q61 1 163 5L69 16l30-3-84 19-8 17Zm4 186 171-31-97 24 76-10-55 22Zm374 5 147-34-58 22 72-14-41 26Z"/>
-  <g fill="none" stroke="url(#gold)" vector-effect="non-scaling-stroke">
-    <path d="M4 9q84-6 169-5l175 1 221-3q58 0 80 5M8 196q97 5 142 4l285 1q177 0 199-11"/>
-    <path d="M5 92Q6 12 44 7M9 129q-1 65 54 69m502 0q74-7 80-80m-6-78Q644 8 572 3" opacity=".69"/>
+  <use href="#leaf" fill="url(#jade)" opacity=".94"/>
+  <g id="canopy">
+    <use href="#leaf" fill="url(#sun)"/>
+    <!-- 亮叶与背光的卷叶交叠。 -->
+    <path fill="#0a221d" opacity=".54" d="M6 147Q73 184 207 151l-63 22 32-4Q123 194 44 196l-38-3Zm355 51q150-28 232-109l-20 33 31-24-9 24 48-68 1 120-93 25Z"/>
+    <path fill="#387960" opacity=".27" d="M208 199Q382 188 495 117l-42 40 23-10-41 25 46-12-85 39Zm217 0q87-33 100-74l-6 35 39-26-12 41 45-18-22 38Z"/>
+    <path fill="#a8bc68" opacity=".12" d="M303 199q155-24 203-57l-19 19 30-9-30 14 22-2-88 32Zm180-91q28-52 99-71l-23 11 19-3-47 22 10-8-34 21Z"/>
+    <path fill="#183b26" opacity=".59" d="M392 5h170Q505 54 410 62l30-15-47 4 30-12-70-1 48-15-40 2Z"/>
+    <path fill="#648844" opacity=".34" d="M354 36q61-5 112-31h75q-61 20-187 31ZM455 75Q504 19 628 5q-73 32-93 60l4-15-39 30 14-17-35 18 14-13Z"/>
+    <path fill="#aabd5a" opacity=".33" d="M481 58q58-42 139-52l-35 10 15-2-64 26 15-11-23 6Zm54-47 36-8-69 6 17 2-38 11Z"/>
+    <path fill="#13422b" opacity=".56" d="M530 122q33-90 116-113l-3 43-23 45 1-28-29 28 4-13-55 50 17-34Z"/>
+    <path fill="#8cae54" opacity=".43" d="M552 101q22-53 90-89l-18 21 3-7-29 38 6-15-36 37 7-14Zm58-14 31-57-5 18 4-5-11 21 2-9Z"/>
+    <path fill="#e6da7a" opacity=".4" d="M595 40q26-23 44-28l-28 19 7-8Zm-87-6 58-19-21 10 1-2Zm112 19 15-26-7 17 1-6ZM391 195l72-19-43 14 6-4Z"/>
+    <g fill="none" stroke="#b4bd72" opacity=".35" stroke-width=".8">
+      <path d="M462 73Q514 34 620 9M482 62q14-20 42-34m-21 24 46-6M479 197Q580 105 630 27m-82 104q21-25 50-38m-28 10 8-29M243 199q118-8 158-29"/>
+      <path d="M6 179Q36 195 158 199M4 68Q6 14 81 8M378 9q89 6 181-5"/>
+    </g>
   </g>
-  <path fill="#d6cf8a" opacity=".76" d="M3 10 75 5 7 12 5 47Zm20 186 74 3-49 1Zm361 5 49-2 34 2Z"/>
+  <use href="#leaf" fill="url(#grain)" opacity=".048"/>
+  <!-- 枝条穿过下缘的地方留出断笔。 -->
+  <path fill="none" stroke="url(#bast)" stroke-width=".9" vector-effect="non-scaling-stroke" d="M5 92Q6 12 44 7M7 128q1 64 56 70M4 10Q81 3 168 4l89-1m42 1 94 1 57-1m21 0 87-1q62-3 90 5m-133-2q116-13 129 27M6 195q97 6 144 5l79-1 121 2m38-1 103 1m77-1 62-6 9-5"/>
+  <path fill="#a6ab58" d="M3 10 54 5l-9 2 46-2-75 6-10 4-3 31Zm2 185 89 3-41 2-22-3-4 1Zm343 6 54-3-25 3Zm182-198 55-1-16 3ZM622 3l27 4-3 19-2-15-36-7Z"/>
+  <path fill="#ffdc80" opacity=".85" d="m4 10 20-2-18 5-2 13Zm26-2 19-2-8 2ZM80 199l36-1-16 2Zm511-197 22 1-6 2Zm45 5 11 1-4 8-1-6Zm-31 8 7-3-2 2Z"/>
 </svg>
