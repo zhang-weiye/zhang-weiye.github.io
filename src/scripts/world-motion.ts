@@ -107,6 +107,12 @@ export function moveWorld(direction: Direction, tempo: WorldTempo, target?: Pain
     const { x, y, radius } = measureDock(rotor);
     const screen = sky.getBoundingClientRect();
     const field = backdrop.getBoundingClientRect();
+    // 先读齐布局再启动动画，避免每写一层动画又为下一层强制刷新样式。
+    const layers = Array.from(body.querySelectorAll<HTMLElement>(
+      '.hero-margin, .hero-heading, .page-content, .about-sections',
+    ), layer => ({
+      layer, rect: layer.getBoundingClientRect(), backgroundColor: getComputedStyle(layer).backgroundColor,
+    }));
     if (entering) {
       const cx = x - screen.left;
       const cy = y - screen.top;
@@ -122,10 +128,7 @@ export function moveWorld(direction: Direction, tempo: WorldTempo, target?: Pain
       }
     }
 
-    for (const layer of body.querySelectorAll<HTMLElement>(
-      '.hero-margin, .hero-heading, .page-content, .about-sections',
-    )) {
-      const rect = layer.getBoundingClientRect();
+    for (const { layer, rect, backgroundColor } of layers) {
       const origin = `${x - rect.left}px ${y - rect.top}px`;
       const top = Math.max(-24, field.top - rect.top);
       const bottom = Math.max(-8, rect.bottom - screen.bottom);
@@ -140,7 +143,6 @@ export function moveWorld(direction: Direction, tempo: WorldTempo, target?: Pain
       });
 
       // Fade the mobile reading surface separately so no rectangle follows the type.
-      const backgroundColor = getComputedStyle(layer).backgroundColor;
       if (backgroundColor !== 'rgba(0, 0, 0, 0)') {
         const options: KeyframeAnimationOptions = {
           direction: entering ? 'reverse' : 'normal', delay: entering ? revealTime - 100 : 0,

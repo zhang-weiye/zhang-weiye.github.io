@@ -155,7 +155,7 @@ portraitFrame: { width: 67, background: "#cecbbe" }
 - **2023–present** | Ternwick University | PhD student, Language and Reading Lab
 ```
 
-Home 按原文顺序展示全部记录。鼠标移至哪一行，该行就会高亮。鼠标离开列表后，亮点会随阅读位置移动。示例中有八项成果和六段经历，可直接增删行。用 `display: timeline` 为每行生成一个时间轴叶节，用 `display: list` 生成紧凑简表。两种展示只适用于 `format: records`。旧的 `experience` 目录省略 display 时仍会生成时间线。履历使用第四列的长说明，缺省时沿用第三列。
+Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮当前行，鼠标在行间移动不会改选。花朵和蝴蝶随当前小节展开。示例中有八项成果和六段经历，可直接增删行。用 `display: timeline` 为每行生成一个时间轴叶节，用 `display: list` 生成紧凑简表。两种展示只适用于 `format: records`。旧的 `experience` 目录省略 display 时仍会生成时间线。履历使用第四列的长说明，缺省时沿用第三列。
 
 **打印履历**　首页不再显示 **View CV**。直接访问 [`/about/`](https://zhang-weiye.github.io/about/) 即可打印或另存为 PDF。本地预览时，在本地站点地址后加 `/about/`。知道地址的人仍可访问此页。
 

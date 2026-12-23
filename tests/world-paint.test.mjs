@@ -10,7 +10,7 @@ async function setup(t) {
   const sources = Object.fromEntries(worlds.map(world => [world, ['art', 'texture', 'rail'].map(part => world + '/' + part)]));
   const document = {
     readyState: 'complete', body: { dataset: { world: 'nature' } },
-    fonts: { load: async () => [] },
+    fonts: { check: () => false, load: async () => [] },
     addEventListener: (name, fn) => handlers.set(name, fn),
     querySelector(selector) {
       if (selector === '.hero-artboard') return { dataset: { worldArt: JSON.stringify(sources) } };
@@ -97,4 +97,32 @@ test('空闲回调再次检查省流、弱网、后台、减少动效与转场�
   }
   connection.saveData = true;
   assert.equal((await preparePaint('magic')).image.fetchPriority, 'high');
+});
+
+test('短时间反复扫过与聚焦只预热一次，点击、闲置后和失败重试仍复核图像', async t => {
+  const { images, handlers, preparePaint } = await setup(t);
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  document.fonts.check = () => true;
+  document.fonts.load = () => assert.fail('已加载的字体不需要再次请求');
+  const target = Object.assign(new Element(), { dataset: { navWorld: 'magic' } });
+  async function hover() {
+    handlers.get('pointerover')({ target });
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  await hover();
+  now = 200;
+  handlers.get('focusin')({ target });
+  await hover();
+  assert.equal(images[0].decodes, 1);
+  await preparePaint('magic');
+  assert.equal(images[0].decodes, 2);
+  now = 2000;
+  await hover();
+  assert.equal(images[0].decodes, 3);
+  images[0].naturalWidth = 0;
+  assert.equal(await preparePaint('magic'), undefined);
+  await hover();
+  assert.equal(images.length, 6);
+  assert.equal(images[3].decodes, 1);
 });

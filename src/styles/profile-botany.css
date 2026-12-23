@@ -99,10 +99,13 @@
   .bio-page span, .profile summary::after { transition: transform 210ms var(--settle); }
   .bio-page:is(:hover,:focus-visible) span { transform: translateX(4px); }
   .profile summary:is(:hover,:focus-visible)::after { transform: scale(1.23); }
-  .profile-chapter:has(:focus-visible), .hero-content:has(.profile-intro :focus-visible:not([data-framed], .portrait-viewer *)) :is(.profile-intro, .hero-heading) { --engaged: 1; }
+  /* 记录小节只响应滚动选中的行，章内换行不重复播放花朵和蝴蝶。 */
+  .profile-chapter[data-display]:has(.profile-record[data-lit]) > .chapter-heading,
+  .profile-chapter:not([data-display]):has(:focus-visible),
+  .hero-content:has(.profile-intro :focus-visible:not([data-framed], .portrait-viewer *)) :is(.profile-intro, .hero-heading) { --engaged: 1; }
   .hero-scene:has(.world-portal:is(:hover,:focus-visible)) .name-sprig { --engaged: 1; }
   @media (hover: hover) and (pointer: fine) {
-    body:not([data-crossing]) .profile-chapter:hover,
+    body:not([data-crossing]) .profile-chapter:not([data-display]):hover,
     body:not([data-crossing]) .hero-content:not(:has(.profile-portrait[data-framed]:hover, .portrait-viewer[open])):has(.profile-intro:hover, .name-sprig:hover, .profile-role:hover) :is(.profile-intro, .hero-heading) { --engaged: 1; }
   }
   @media (hover: none) {

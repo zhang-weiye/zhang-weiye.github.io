@@ -1,4 +1,4 @@
-/** 没有悬停的设备上，每个标题第一次进入视野时舒展一次。页面离开立即清理。 */
+/** 没有悬停的设备上，非记录标题第一次进入视野时舒展一次。记录标题跟随当前行。页面离开立即清理。 */
 const touchMotion = matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)');
 let observer: IntersectionObserver | undefined;
 const active = new Map<HTMLElement, number>();
@@ -16,7 +16,7 @@ function clearGrowth() {
 function watchGrowth() {
   clearGrowth();
   if (!touchMotion.matches || !('IntersectionObserver' in window)) return;
-  const headings = document.querySelectorAll<HTMLElement>('.profile-signature, .profile .chapter-heading');
+  const headings = document.querySelectorAll<HTMLElement>('.profile-signature, .profile-chapter:not([data-display]) > .chapter-heading');
   if (!headings.length) return;
   observer = new IntersectionObserver((entries, current) => {
     let delay = document.body.dataset.crossing ? 620 : 120;

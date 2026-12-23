@@ -20,7 +20,9 @@ function imagesFor(world: World, priority: 'high' | 'low') {
     });
     cache.set(world, images);
   }
-  if (priority === 'high') images.forEach(image => { image.fetchPriority = 'high'; });
+  if (priority === 'high') {
+    for (const image of images) if (image.fetchPriority !== 'high') image.fetchPriority = 'high';
+  }
   return images;
 }
 
@@ -29,7 +31,9 @@ export async function preparePaint(world: World, priority: 'high' | 'low' = 'hig
   const images = imagesFor(world, priority);
   if (priority === 'high') {
     // 字体可与主画并发加载。系统回退字体不应阻塞导航。
-    for (const font of fonts[world]) void document.fonts.load(font).catch(() => {});
+    for (const font of fonts[world]) {
+      if (!document.fonts.check(font)) void document.fonts.load(font).catch(() => {});
+    }
   }
   // 同一时刻的预热、聚焦与点击共享解码。完成后释放任务，下次出发时仍可复核像素。
   const pending = decoding.get(world);
@@ -51,12 +55,20 @@ export function warmWorlds(reduced: MediaQueryList) {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
   const allowed = () => !document.hidden && !reduced.matches && !connection?.saveData &&
     !['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+  // 快速往返扫过同一入口时复用刚才的预热。真实导航始终走 preparePaint 复核。
+  const hintedAt = new Map<World, number>();
   function hint(event: Event) {
-    if (!allowed() || !(event.target instanceof Element)) return;
+    if (!(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world], .world-portal');
-    if (event instanceof PointerEvent && event.relatedTarget instanceof Node && link?.contains(event.relatedTarget)) return;
-    const world = (link?.dataset.navWorld ?? link?.dataset.portalWorld) as World | undefined;
-    if (world && world !== document.body.dataset.world) void preparePaint(world);
+    if (!link || !allowed()) return;
+    if (event instanceof PointerEvent && event.relatedTarget instanceof Node && link.contains(event.relatedTarget)) return;
+    const world = (link.dataset.navWorld ?? link.dataset.portalWorld) as World | undefined;
+    if (!world || world === document.body.dataset.world) return;
+    const now = performance.now();
+    const previous = hintedAt.get(world);
+    if (previous !== undefined && now - previous < 1500 && cache.has(world)) return;
+    hintedAt.set(world, now);
+    void preparePaint(world);
   }
   document.addEventListener('pointerover', hint);
   document.addEventListener('focusin', hint);
@@ -86,6 +98,7 @@ export function warmWorlds(reduced: MediaQueryList) {
   }
 
   function schedule() {
+    hintedAt.clear();
     const ticket = ++generation;
     if (allowed()) whenIdle(() => warm(ticket));
   }

@@ -1,9 +1,9 @@
-/** 仅首页启用。成果与经历共用一处阅读位置，指针所在行优先于自动跟随。 */
+/** 首页的成果与经历共用一条阅读基准线。鼠标位置不参与选行。 */
 let dispose: (() => void) | undefined;
 
-type RecordPoint = { row: HTMLElement; center: number; localY: number };
+type RecordPoint = { row: HTMLElement; center: number; marker?: string };
 
-/** 找离阅读基准最近的一行。只在排版变化后才重算行坐标。 */
+/** 在按文档顺序排列的记录中二分查找，分界点为相邻两行中心的中点。 */
 function nearest(points: RecordPoint[], target: number) {
   let lo = 0, hi = points.length - 1;
   while (lo < hi) {
@@ -14,6 +14,7 @@ function nearest(points: RecordPoint[], target: number) {
   return points[lo];
 }
 
+/** 绑定当前首页。排版变化才测量坐标，滚动时每帧至多更新一次。 */
 function attachRecords() {
   dispose?.();
   const profile = document.querySelector<HTMLElement>('.profile');
@@ -22,87 +23,77 @@ function attachRecords() {
   if (!rows.length) return;
   const controller = new AbortController();
   const { signal } = controller;
-  const points = new Map<HTMLElement, RecordPoint>();
-  let order: RecordPoint[] = [];
-  let active: HTMLElement | undefined;
-  let pointer: { x: number; y: number } | undefined;
-  let pointingAtRow = false;
-  let frame = 0, start = 0, finish = 0, exit = 0;
+  const points: RecordPoint[] = rows.map(row => ({ row, center: 0 }));
+  let active: RecordPoint | undefined;
+  let frame = 0, dirty = true;
+  let start = 0, exit = 0, baseline = 0, tail = 0, tailLength = 1, remaining = 0;
 
-  function light(point?: RecordPoint) {
-    const row = point?.row;
-    if (row === active) return;
-    if (active) delete active.dataset.lit;
-    if (point && row) {
-      row.parentElement?.style.setProperty('--record-y', point.localY + 'px');
-      row.dataset.lit = 'true';
+  function measure(y: number) {
+    const height = innerHeight;
+    const finish = Math.max(0, document.documentElement.scrollHeight - height);
+    let list: HTMLElement | null = null;
+    let markerOrigin: number | undefined;
+    for (const point of points) {
+      const row = point.row;
+      if (list !== row.parentElement) {
+        list = row.parentElement;
+        // 只有简表用共享的叶形光标。时间轴的叶片随各自行着色。
+        markerOrigin = list?.closest('[data-display="list"]') ? list.getBoundingClientRect().top : undefined;
+      }
+      const box = row.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      point.center = y + middle;
+      if (markerOrigin !== undefined) point.marker = (middle - markerOrigin) + 'px';
     }
-    active = row;
+    baseline = height * .58;
+    const last = points[points.length - 1].center;
+    start = Math.min(finish, Math.max(0, points[0].center - height * .76));
+    exit = last - (document.querySelector('.site-header')?.clientHeight ?? 0);
+    // 临近页末，把滚不到基准线的几行分配给剩余的滚动距离。
+    remaining = Math.max(0, last - finish - baseline);
+    tail = Math.max(start, finish - height * .65);
+    tailLength = Math.max(1, finish - tail);
   }
 
   function update() {
     frame = 0;
-    // 滚轮移动文档时鼠标可保持静止，此时不能沿用上次 pointermove 的行号。
-    const under = pointer && document.elementFromPoint(pointer.x, pointer.y)?.closest<HTMLElement>('.profile-record');
-    pointingAtRow = !!under && points.has(under);
-    if (under && pointingAtRow) return light(points.get(under));
-    if (scrollY < start || scrollY > exit) return light();
-    // 最后几行可能永远滚不到视口中心。靠近页末时，把余下的距离分给它们。
-    const target = scrollY + innerHeight * .58;
-    const last = order[order.length - 1].center;
-    const remaining = Math.max(0, last - finish - innerHeight * .58);
-    const tail = Math.max(start, finish - innerHeight * .65);
-    const progress = Math.max(0, Math.min(1, (scrollY - tail) / Math.max(1, finish - tail)));
-    light(nearest(order, target + remaining * progress));
+    const y = scrollY;
+    const reflow = dirty;
+    if (reflow) {
+      dirty = false;
+      measure(y);
+    }
+    let next: RecordPoint | undefined;
+    if (y >= start && y <= exit) {
+      const progress = Math.max(0, Math.min(1, (y - tail) / tailLength));
+      next = nearest(points, y + baseline + remaining * progress);
+    }
+    if (next === active && !reflow) return;
+    if (next?.marker) next.row.parentElement?.style.setProperty('--record-y', next.marker);
+    if (next === active) return;
+    if (active) delete active.row.dataset.lit;
+    if (next) next.row.dataset.lit = 'true';
+    active = next;
   }
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
-
-  function measure() {
-    const y = scrollY;
-    order = rows.map(row => {
-      const box = row.getBoundingClientRect();
-      const point = { row, center: y + box.top + box.height / 2, localY: row.offsetTop + row.offsetHeight / 2 };
-      points.set(row, point);
-      return point;
-    });
-    finish = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-    start = Math.min(finish, Math.max(0, order[0].center - innerHeight * .76));
-    exit = order[order.length - 1].center - (document.querySelector('.site-header')?.clientHeight ?? 0);
-    if (active) active.parentElement?.style.setProperty('--record-y', points.get(active)!.localY + 'px');
+  function invalidate() {
+    dirty = true;
     schedule();
   }
 
-  function clearPointer() {
-    pointer = undefined;
-    schedule();
-  }
-  document.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    pointer = { x: event.clientX, y: event.clientY };
-    const row = event.target instanceof Element && event.target.closest<HTMLElement>('.profile-record');
-    if (row && points.has(row)) {
-      pointingAtRow = true;
-      light(points.get(row));
-    } else if (pointingAtRow) {
-      pointingAtRow = false;
-      schedule();
-    }
-  }, { signal, passive: true });
-  document.documentElement.addEventListener('pointerleave', clearPointer, { signal });
-  window.addEventListener('blur', clearPointer, { signal });
   window.addEventListener('scroll', schedule, { signal, passive: true });
-  window.addEventListener('resize', measure, { signal });
-  const observer = new ResizeObserver(measure);
+  window.addEventListener('resize', invalidate, { signal });
+  const observer = new ResizeObserver(invalidate);
   observer.observe(profile);
   observer.observe(document.body);
-  measure();
   dispose = () => {
     controller.abort();
     observer.disconnect();
     cancelAnimationFrame(frame);
+    if (active) delete active.row.dataset.lit;
     dispose = undefined;
   };
 }
