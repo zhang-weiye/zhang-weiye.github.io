@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 192 192" fill="none">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="142" y2="143">
+      <stop stop-color="#e7d69a"/><stop offset=".22" stop-color="#7c9563"/>
+      <stop offset=".5" stop-color="#485e42"/><stop offset=".79" stop-color="#c4ad68"/>
+      <stop offset="1" stop-color="#e4cd87"/>
+    </linearGradient>
+    <linearGradient id="wash" gradientUnits="userSpaceOnUse" x1="12" y1="143" x2="128" y2="12">
+      <stop stop-color="#70925a"/><stop offset=".32" stop-color="#253e2b"/>
+      <stop offset=".68" stop-color="#142a20"/><stop offset="1" stop-color="#617553"/>
+    </linearGradient>
+  </defs>
+  <!-- Narrow washes and tapered arcs echo the painted outer edge of the iris. -->
+  <circle cx="80" cy="80" r="82.5" stroke="url(#wash)" stroke-width="4.7"/>
+  <circle cx="80" cy="80" r="80.3" stroke="#12261d" stroke-width="1.7"/>
+  <circle cx="80" cy="80" r="84.6" stroke="url(#edge)" stroke-width="1.15"/>
+  <path fill="#cbb875" d="M-5 77C-2 31 30-6 82-5L63-2 69-2Q43 2 25 18L32 11Q4 31-5 77Z"/>
+  <path fill="#eee0a6" d="M-3 58Q6 20 47 1L29 12 36 9Q8 25-3 58ZM54-1 73-6 91-4 70-4Z"/>
+  <path fill="#92a864" d="M-2 95Q6 136 43 154L35 152 50 160Q9 145-2 95Z"/>
+  <path fill="#c9b573" d="M91 164Q134 157 155 119L151 129Q135 157 91 164ZM165 74Q164 34 127 10L143 20 141 20Q162 37 165 74Z"/>
+  <path fill="#f8db8d" d="M161 107Q155 139 120 155L133 147 127 149Q150 136 161 107Z"/>
+  <g stroke-linecap="round">
+    <path stroke="#b5b983" stroke-width=".6" opacity=".8" d="M-8 70Q-2 16 45-1M25 146Q59 177 107 163M166 96Q165 114 145 137"/>
+    <path stroke="#b69755" stroke-width=".75" d="M101-4Q126 1 140 18M-1 112Q-7 98-7 84"/>
+  </g>
+  <!-- A few brush facets follow the upward sweep of the signature sprig. -->
+  <path fill="#315039" d="M39 157Q12 154 1 136L12 141 10 138Q31 142 39 157ZM15 138Q-2 127-3 108L2 113V109Q14 118 15 138Z"/>
+  <path fill="#668952" d="M3 137 25 146 18 145 33 153 16 149ZM-3 108 6 119 5 115Q12 123 13 134L5 124Z"/>
+  <path fill="#a6b763" d="M12 144 25 148 21 148 35 155 22 151ZM1 115 9 124 11 130 6 126Z"/>
+  <path fill="#dbcb85" d="M1 136 15 145 13 145 28 153 44 157 29 155 13 147ZM-3 108 2 114 14 137 4 122Z"/>
+</svg>

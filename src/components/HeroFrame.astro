@@ -1,8 +1,14 @@
 ---
 import CardArt from './CardArt.astro';
 import { getWorldArt } from '../lib/world-art';
-import type { World } from '../lib/site';
+import { homePage, type World } from '../lib/site';
 import WorldPortal from './WorldPortal.astro';
+// 三个入口共用上层场景的样式。阅读页不下载主环与卡片动效。
+import '../styles/visual.css';
+import '../styles/entries.css';
+import '../styles/card-motion.css';
+import '../styles/instrument-motion.css';
+import '../styles/relic-motion.css';
 import '../styles/world-transition.css';
 import '../styles/heading-motion.css';
 import '../styles/scene-light.css';
@@ -72,7 +78,7 @@ const [paintingPath, texturePath, ornamentPath] = worldArt[world];
         {world === 'nature' ? (
           <>
             <div class="profile-signature">
-              {sample && <span class="sample-label">Fictional profile</span>}
+              {sample && <span class="sample-label">{homePage.sampleLabel}</span>}
               <h1 class="hero-title"><span>{title}</span></h1>
               <slot name="vine" />
               <div class="name-sprig" data-emblem="branch"><CardArt emblem="branch" cardId="name" /></div>

@@ -8,7 +8,7 @@ import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
 import { researchEmblems, defaultEmblem } from '../lib/emblems';
 
-/** 设备插画和日期共用左栏。文章保留独立的详情链接和资源入口。 */
+/** 左栏只保留设备，状态与日期跟随项目标题。整卡入口和资源链接分别响应。 */
 interface Props {
   entry: CollectionEntry<'research'>;
 }
@@ -21,12 +21,17 @@ const emblem = data.emblem ?? defaultEmblem(id, researchEmblems);
   <CardInlay world="technology" />
   <div class="instrument-bay">
     <CardArt emblem={emblem} cardId={id} />
-    {data.date && (
-      <p class="entry-meta"><time datetime={data.date.toISOString()}>{formatDate(data.date)}</time></p>
-    )}
   </div>
   <article>
-    <EntryTitle section="research" id={id} title={data.title} />
+    <header class="research-heading">
+      <EntryTitle section="work" id={id} title={data.title} />
+      {(data.status || data.date) && (
+        <p class="entry-meta">
+          {data.status && <span class="research-status">{data.status}</span>}
+          {data.date && <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>}
+        </p>
+      )}
+    </header>
     <p class="entry-copy">{data.description}</p>
     <ResearchResources links={data.links} />
   </article>

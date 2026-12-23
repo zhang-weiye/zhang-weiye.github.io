@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import PortraitLight from './PortraitLight.astro';
+import type { ImageMetadata } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { homePage } from '../lib/site';
+
+interface Props {
+  photo: ImageMetadata;
+  name: string;
+  /** 可选底色和缩略图宽度。完整照片始终直接使用原文件。 */
+  frame?: CollectionEntry<'about'>['data']['portraitFrame'];
+}
+const { photo, name, frame } = Astro.props;
+const inset = frame && frame.width < 100;
+const label = homePage.openPortrait.replaceAll('{name}', () => name);
+---
+<dialog class="portrait-viewer" id="portrait-viewer" aria-label={label}>
+  <form method="dialog">
+    <button type="submit" aria-label={homePage.closePortrait}>
+      <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="m5 5 14 14M19 5 5 19"/>
+      </svg>
+    </button>
+  </form>
+</dialog>
+<a class="profile-portrait" data-framed={frame ? '' : undefined} href={photo.src} data-astro-reload
+   aria-haspopup="dialog" aria-controls="portrait-viewer" aria-label={label}>
+  <span class="portrait-window" data-inset={inset ? '' : undefined}
+    style={frame && { '--portrait-width': frame.width + '%', '--portrait-background': frame.background }}>
+    <Image src={photo} alt={name} width={Math.min(400, photo.width)} format="webp" quality={92} loading="eager" />
+  </span>
+  {!frame && <PortraitLight />}
+</a>

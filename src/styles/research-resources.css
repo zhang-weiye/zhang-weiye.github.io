@@ -2,17 +2,28 @@
 .research-card:not([data-entry-opening]) .entry-title a {
   color: var(--card-gold, #96dbff);
 }
-[data-world="technology"] .reading-title { color: #96dbff; }
-[data-world="technology"] .reading-meta:empty { display: none; }
 
-/* 链接置于整卡的命中层之上，沿用 entry-link 的焦点轮廓和颜色反馈。 */
+/* 列表和详情共用资源入口，阅读页无需依赖整套卡片动效。 */
+.entry-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+body .entry-link:is(:focus-visible, :active) { color: #ffda98; }
+@media (hover: hover) and (pointer: fine) {
+  body:not([data-crossing]) .entry-link:hover { color: #ffda98; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-link { transition: color 135ms; }
+}
 ul.research-resources {
   margin-block: .5rem 0;
   padding: 0;
   gap: 0 1rem;
 }
 .research-resources > li { min-width: 0; max-width: 100%; }
+.research-resources .entry-link > span { min-width: 0; }
 .research-resources .entry-link {
+  position: relative;
+  z-index: 2;
+  font-size: 1rem;
+  text-underline-offset: .22em;
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
@@ -32,6 +43,13 @@ ul.research-resources {
   color: #77caff;
 }
 .research-resources .entry-link:is(:hover, :active, :focus-visible) svg { color: inherit; }
+.work-contribution > strong {
+  display: block;
+  margin-block-end: .25em;
+  font-size: .87em;
+  font-weight: var(--title-weight);
+  color: var(--reading-heading);
+}
 .reading-prose .research-search-note {
   margin: 0;
   color: var(--ink-secondary);

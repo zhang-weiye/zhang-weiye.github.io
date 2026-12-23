@@ -191,17 +191,20 @@
   overflow-wrap: anywhere;
 }
 
-/* 三页的单列列表共用起始位置，标题保持主题设定的字号。 */
+/* 三个世界共用标题行框和分隔线位置。矮屏只收紧留白，长标题仍能自然换行。 */
 @media (min-width: 701px) {
-  .hero-content:has(.entry-list) {
-    padding-block: clamp(50px, calc(var(--hero-height) * .105), 150px) 52px;
+  .hero-content {
+    --heading-inset: clamp(40px, calc(var(--viewport-block) * .44 - 294px), min(150px, calc(var(--hero-height) * .105)));
+    padding-block: var(--heading-inset) clamp(10px, calc(100svh - 54rem), 52px);
   }
-  .hero-content:has(.entry-list) .hero-divider { margin-block: 14px 20px; }
+  .hero-title { line-height: clamp(3.1rem, 5.88vw, 5.38rem); }
+  .hero-content .hero-divider {
+    margin-block: clamp(5px, calc(7.8svh - 50px), 14px) clamp(9px, calc(8.6svh - 54px), 20px);
+  }
 }
 
 @media (max-width: 700px) {
   .assembly-page {
-    --header-height: 72px;
     /* 导航下方是一幅横向构图。按短视口高度安排首卡，细长屏再按宽度收紧。 */
     --mobile-scene-end: clamp(144px, calc(var(--viewport-block) * .51 - var(--header-height)), min(94vw, 480px));
     --mobile-axis: calc(var(--mobile-scene-end) / 2);
@@ -217,7 +220,7 @@
   }
 
   .assembly-page[data-world] {
-    /* 最宽的 Research 约占 4.22em。标题最多用 44vw，给右侧主环留出间距。 */
+    /* 标题最多用 44vw，给右侧主环留出间距。 */
     --title-size: clamp(min(1.75rem, 10.4vw), min(10.3vw, calc(var(--mobile-scene-end) * .207)), 3.65rem);
   }
 

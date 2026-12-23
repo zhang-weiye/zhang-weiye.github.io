@@ -32,7 +32,7 @@
     transition: none;
   }
 
-  /* Research：零件合拢，机匣的两侧同时扣紧，蓝白色锁齿落位。 */
+  /* Work：零件合拢，机匣的两侧同时扣紧，蓝白色锁齿落位。 */
   .research-card[data-entry-opening] .circuit-trace { color: #ccf5ff; }
   .research-card[data-entry-opening] .lock-teeth {
     color: #ffe6a2;

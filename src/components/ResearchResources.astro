@@ -1,31 +1,24 @@
 ---
+import { workPage } from '../lib/site';
+import { describeWorkResource } from '../lib/work-resource';
 import type { CollectionEntry } from 'astro:content';
 import '../styles/research-resources.css';
 
-/** 卡片和详情页共用同一份链接。图标由地址决定，链接名仍由作者填写。 */
+/** 卡片和详情页共用同一份链接。图标取自网址，作者可按需覆盖名称。 */
 interface Props {
   links: CollectionEntry<'research'>['data']['links'];
   detail?: boolean;
 }
 
 const { links, detail = false } = Astro.props;
-const resources = links.map(({ label, url }) => {
-  const { hostname, pathname, searchParams } = new URL(url);
-  const host = hostname.replace(/^www\./, '');
-  const query =
-    host === 'github.com' && pathname === '/search' ? searchParams.get('q') :
-    host === 'arxiv.org' && pathname.startsWith('/search/') ? searchParams.get('query') :
-    (host === 'huggingface.co' || host === 'kaggle.com') && pathname === '/datasets' ? searchParams.get('search') :
-    null;
-  return { label, url, host, hint: query ? `${label} — example search for “${query}”` : undefined };
-});
+const resources = links.map(link => describeWorkResource(link, workPage));
 ---
 
 {detail && resources.some(({ hint }) => hint) && (
-  <p class="research-search-note">These example links open public searches for related work.</p>
+  <p class="research-search-note">{workPage.searchNote}</p>
 )}
 {resources.length > 0 && (
-  <ul class:list={['research-resources', detail ? 'reading-links' : 'entry-links']} aria-label="Research resources">
+  <ul class:list={['research-resources', detail ? 'reading-links' : 'entry-links']} aria-label={workPage.resourcesLabel}>
     {resources.map(({ label, url, host, hint }) => (
       <li>
         <a class="entry-link" href={url} title={hint} aria-label={hint}>

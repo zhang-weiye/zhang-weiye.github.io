@@ -1,12 +1,15 @@
 ---
-import { render } from 'astro:content';
-import type { AboutCard } from '../lib/content';
+import { render, type CollectionEntry } from 'astro:content';
 import CardArt from './CardArt.astro';
 import CardInlay from './CardInlay.astro';
 import EntryTitle from './EntryTitle.astro';
 
 /** 首页卡片与详情共用条目。未指定摘要时保留 Markdown 正文及其独立链接。 */
-type Props = AboutCard;
+interface Props {
+  entry: CollectionEntry<'about'> | CollectionEntry<'aboutSections'>;
+  title: string;
+  slug?: string;
+}
 const { entry, slug, title } = Astro.props;
 const { emblem, summary } = entry.data;
 const { Content } = await render(entry);

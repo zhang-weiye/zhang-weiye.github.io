@@ -1,15 +1,17 @@
 ---
+import { workPage } from '../lib/site';
 import { sitePath } from '../lib/paths';
 
 /** 标题是唯一的详情链接。箭头与正文共享该链接，不增加焦点或点击区域。 */
 type Props = { title: string } & (
   | { section: 'about'; id: string | undefined }
-  | { section: 'research' | 'blog'; id: string }
+  | { section: 'work' | 'blog'; id: string }
 );
 const { section, id, title } = Astro.props;
+const path = section === 'work' ? workPage.path : `${section}/`;
 ---
 <h2 class="entry-title">
-  <a href={sitePath(id ? `${section}/${id}/` : `${section}/`)}>{title}<svg class="entry-arrow" aria-hidden="true" focusable="false" viewBox="0 0 36 22" fill="currentColor">
+  <a href={sitePath(id ? `${path}${id}/` : path)}>{title}<svg class="entry-arrow" aria-hidden="true" focusable="false" viewBox="0 0 36 22" fill="currentColor">
     {section === 'about' ? (
       <>
         <path class="arrow-tail" d="M1 3q10 0 13 8Q4 11 1 3Zm2 15q5-7 12-6-5 7-12 6Z"/>
@@ -17,7 +19,7 @@ const { section, id, title } = Astro.props;
         <path d="M20 1q7 1 16 10-10 3-17 10l4-7 7-3Q23 8 20 1Z"/>
         <path fill="#fff5c3" opacity=".65" d="M22 2q7 3 13 9l-5-2ZM2 4l9 5-5-4Z"/>
       </>
-    ) : section === 'research' ? (
+    ) : section === 'work' ? (
       <>
         <path class="arrow-tail" d="M0 12.5 2.5 9H6l-2.5 3.5Zm6 0L8.5 9H11l-2.5 3.5Z"/>
         <path class="arrow-shaft" d="M10 12.5 12.5 9H27l2 2-1.5 1.5Z"/>

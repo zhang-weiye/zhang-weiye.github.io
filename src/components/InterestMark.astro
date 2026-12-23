@@ -1,0 +1,68 @@
+---
+/** 兴趣条目旁的静态小画。标题提供语义，每项只输出所选图案。 */
+interface Props {
+  icon: 'film' | 'gamepad' | 'football' | 'racing' | 'leaf';
+}
+
+const { icon } = Astro.props;
+---
+
+<svg class="interest-mark" viewBox="0 0 80 64" width="70" height="56" aria-hidden="true" focusable="false"
+  fill="none" stroke="#bacf9b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  {icon === 'film' && (
+    <g transform="rotate(-6 40 32)">
+      <path fill="#203d32" d="m14 23 51 .5-.7 29.7-49.4.5Z"/>
+      <path fill="#345541" d="M14 23 12 15 61 6l1.8 8.2Z"/>
+      <path fill="#aec78f" stroke="none" d="m19 14.3 6-1.1 6.7 7.2-6 1.1Zm14-2.6 6.1-1.1 6.7 7.2-6.1 1.1ZM47 9l6-1.1 6.8 7.4-6 1Zm-26 15h6l-5 8h-6Zm14 0h6l-5 8h-6Zm14 0h6l-5 8h-6Zm13 0h3l-.1 5-2 3h-6Z"/>
+      <path d="m14.5 32 50 .3M36 41l21-.2m-21 5.8 14-.2" stroke-width="1.2"/>
+      <path fill="#e9c17f" stroke="none" d="m23 37.7 9 5.1-9.3 5.4Zm-9-23.2 32-6.3-14 3.9-18.4 3.8Z"/>
+      <circle cx="17" cy="18.3" r="1.4" fill="#f2d699" stroke="none"/>
+    </g>
+  )}
+  {icon === 'gamepad' && (
+    <g transform="rotate(-6 40 32)">
+      <path fill="#243f34" d="M27 15q-9-1-13 10C10 36 7 51 14 52q4 1 9-5l6-7 22 .1 8 9q10 9 11-4c0-8-3-21-8-27q-4-5-12-3l-4 2H33Z"/>
+      <path fill="#41654b" stroke="none" d="M12 44q4-21 10-25l10-1-9 3-5 10Zm40-26 8-.4 5 10-6-6ZM30 39l8-5 16-.4 6 11-9-6Z"/>
+      <path fill="#bed497" stroke="none" d="M23.7 22h4.6v4.6H33v4.1h-4.7v4.6h-4.4v-4.5h-4.7v-4.1h4.5Z"/>
+      <path stroke="#e8bf7d" d="m37.5 23 5-.2M18 19q3-5 10-4m24-.4 6 .2"/>
+      <g fill="#ebc581" stroke="none">
+        <circle cx="54" cy="23.3" r="2.1"/><circle cx="59" cy="28.4" r="2.1"/>
+        <circle cx="49" cy="28.4" r="2.1"/><circle cx="54" cy="33.4" r="2.1"/>
+      </g>
+      <circle cx="39.5" cy="33" r="3.3" fill="#14291f" stroke-width="1.2"/>
+    </g>
+  )}
+  {icon === 'football' && (
+    <g transform="rotate(-13 40 32)">
+      <circle cx="40" cy="32" r="23.5" fill="#243f32"/>
+      <path fill="#5c8055" stroke="none" d="M20 23q7-13 19-14l-2 6-9 7-4 12-6-.3Zm24 18 11-8 6 2q-3 10-12 16Z"/>
+      <path d="m40 23-.1-9m-8.2 15L23 26m12 12-5 8m15-8 5 8m-1.5-17L57 26M23 19l9-7m16 0 9 7m4 13-4 12M34 51h12M19 32l3.5 12" stroke-width="1.35"/>
+      <path fill="#b1cc91" stroke="none" d="M32 10q8-3 16 0l-8 6ZM17.7 25 24 18l-.1 9-7 6ZM56 18l6.2 7 1 8.5-7.3-6.4ZM22 44l9 .8 4 9-8-3.3ZM58 44l-9 .8-4 9 8-3.3Z"/>
+      <path fill="#c8d89e" stroke="#dfc785" stroke-width="1.1" d="m40 22 9 6.6-3.5 10.1-11-.1L31 28.5Z"/>
+      <path stroke="#f0cd8e" d="M17.1 28Q19 15 33 9.7m18 43q5-3 8-7"/>
+    </g>
+  )}
+  {icon === 'racing' && (
+    <g>
+      <path d="m6 48 25-1m7 0 34-.4M5 32l6-.4M5 36h4" stroke="#769263" stroke-width="1.1"/>
+      <path fill="#2b523e" d="m13 34-1-8-5-.7-1.2-6 12.5.5.7 6-4 .4 2 8 11-11 5-1 3 7 9 .4 3.5-2 5 4L73 37l2 5.5-48 .1Z"/>
+      <path d="m37 29 1-5.5q2-3 5-1l2 3.6M27 42l3-8.4 15 .3-7 7.3Z" fill="#172f28" stroke-width="1.3"/>
+      <path fill="#e8c080" stroke="none" d="M6 18h13l-5 2.7-7.8-.5Zm21 12 4-6 3 5Zm15 10 8-7 11 2-8-.2ZM68 41l8-2 .7 4-10 .2Z"/>
+      <g fill="#12231f">
+        <circle cx="19" cy="38" r="9.6"/><circle cx="60" cy="38.8" r="8.5"/>
+      </g>
+      <g fill="#375440" stroke="#dfc284" stroke-width="1.3">
+        <circle cx="19" cy="38" r="4.3"/><circle cx="60" cy="38.8" r="3.8"/>
+      </g>
+      <path stroke="#e7cd92" stroke-width="1.2" d="m10 36q2-7 9-7.4M52 37q1-5 7-6.4"/>
+    </g>
+  )}
+  {icon === 'leaf' && (
+    <g>
+      <path fill="#284b38" d="M23 46Q16 27 34 18q8-5 19-6l-3 3 14-6-4 17-3 2 2 1Q48 52 23 46Z"/>
+      <path fill="#51794c" stroke="none" d="m25 43 4-10 12-13-3 6 19-11-17 16Zm8 .3L52 30 42 42l-8 2Z"/>
+      <path stroke="#91b16e" stroke-width="1.25" d="m31 39 1-13m9 5 4-11M30 40l13-2m-1-8 11-3"/>
+      <path fill="#e5c180" stroke="none" d="M12 55Q36 29 58 16 37 32 15 56Zm18-35q8-7 24-9l-14 4-5 3Zm17 22 9-10-3 6Z"/>
+    </g>
+  )}
+</svg>

@@ -2,7 +2,9 @@
 title: Experience
 summary: Education, research appointments and teaching
 placement: card
+draft: false
 format: records
+display: timeline
 emblem: butterfly
 order: 20
 ---

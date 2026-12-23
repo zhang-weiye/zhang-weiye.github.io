@@ -13,6 +13,8 @@ interface Props {
 }
 
 const { title, description, world, backHref, backLabel } = Astro.props;
+// 命名插槽可能只含空白。先渲染可信组件的插槽，避免没有元信息时留下空行和分隔线。
+const meta = (await Astro.slots.render('meta'))?.trim();
 ---
 
 <SiteLayout noindex={Astro.props.noindex} title={title} description={description} world={world} typography={world === 'magic' ? 'article' : undefined}>
@@ -26,10 +28,18 @@ const { title, description, world, backHref, backLabel } = Astro.props;
       </a>
       <header class="reading-header">
         <h1 class="reading-title">{title}</h1>
-        {Astro.slots.has('meta') && <div class="reading-meta"><slot name="meta" /></div>}
+        {meta && (
+          <div class="reading-byline">
+            <div class="reading-meta" set:html={meta} />
+            <hr class="tw-divider" data-world={world} aria-hidden="true" />
+          </div>
+        )}
       </header>
       <div class="reading-prose"><slot /></div>
     </article>
+    <footer class="reading-end">
+      <a class="reading-end-link" href={backHref}><span aria-hidden="true">←</span> {backLabel}</a>
+    </footer>
   </main>
 </SiteLayout>
 
@@ -40,8 +50,21 @@ const { title, description, world, backHref, backLabel } = Astro.props;
     entries(): readonly { readonly url: string | null }[];
   };
 
-  const link = document.querySelector<HTMLAnchorElement>('.reading-back');
-  link?.addEventListener('click', (event) => {
+  // 只观察正文，不把页末链接自身的高度计入判断。字体或插图加载后也能更新。
+  const article = document.querySelector<HTMLElement>('.reading-column');
+  const footer = document.querySelector<HTMLElement>('.reading-end');
+  if (article && footer && 'ResizeObserver' in window) {
+    const updateReturn = () => {
+      footer.hidden = article.getBoundingClientRect().bottom + window.scrollY <= window.innerHeight;
+    };
+    updateReturn();
+    new ResizeObserver(updateReturn).observe(article);
+    window.addEventListener('resize', updateReturn, { passive: true });
+  }
+
+  /** 列表确实是上一条历史时才恢复滚动位置。直达和新标签仍走普通链接。 */
+  function returnToList(this: HTMLAnchorElement, event: MouseEvent) {
+    const link = this;
     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         (link.target && link.target.toLowerCase() !== '_self') || link.hasAttribute('download')) return;
 
@@ -58,5 +81,9 @@ const { title, description, world, backHref, backLabel } = Astro.props;
 
     event.preventDefault();
     history.back();
-  });
+  }
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.reading-back, .reading-end-link')) {
+    link.addEventListener('click', returnToList);
+  }
 </script>

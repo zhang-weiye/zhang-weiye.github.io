@@ -1,0 +1,18 @@
+---
+import BlogEntry from './BlogEntry.astro';
+import CollectionLayout from '../layouts/CollectionLayout.astro';
+import { listBlog } from '../lib/content';
+import { blogPage } from '../lib/site';
+
+/** 按公开列表顺序切分第 page 页。只为本页条目生成插画和互动组件。 */
+interface Props { page?: number }
+const { page = 1 } = Astro.props;
+const entries = await listBlog();
+const { pageSize } = blogPage;
+const visible = entries.slice((page - 1) * pageSize, page * pageSize);
+---
+<CollectionLayout section="blog" page={page} total={entries.length}>
+  <ul class="entry-list blog-list">
+    {visible.map(entry => <BlogEntry entry={entry} />)}
+  </ul>
+</CollectionLayout>

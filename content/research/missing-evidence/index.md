@@ -1,12 +1,14 @@
 ---
 title: "When the evidence is missing"
 date: "2026-10-02"
-description: "How can a reading system tell when a passage leaves a question unanswered?"
+description: "Remove one fact from a passage and check whether the answer changes."
+status: "Proposal"
+contribution: "The proposed test would pair each answer with a supporting quote and a list of assumptions, then compare the records before and after an edit."
 emblem: arm
 draft: false
 ---
 
-*This example describes a proposed exercise. It contains no experimental results.*
+*This is a fictional proposal. The exercise has not been run and there are no experimental results.*
 
 ## A timetable with a blank row
 

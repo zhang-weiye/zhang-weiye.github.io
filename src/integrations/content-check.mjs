@@ -1,0 +1,172 @@
+/** 构建前检查原始目录和 YAML。Astro 的 glob 会忽略不匹配的文件，必须先检查。 */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { LineCounter, parseDocument } from 'yaml';
+import { markdownToHast } from 'satteri';
+import { entryFolders, isWebAddress, schemas, slugPattern } from '../lib/content-schemas.ts';
+import { readSettings, settingsSchemas } from '../lib/settings.ts';
+import { parseProfileRows } from '../lib/profile.ts';
+import { parseAttachment } from './attachments.mjs';
+
+const settings = new Set(Object.keys(settingsSchemas).map(name => name + '.md'));
+const ignored = new Set(['.gitkeep', '.DS_Store', 'Thumbs.db']);
+
+/** 将类型校验错误翻译成可直接修改的文件名、字段路径和修复建议。 */
+function fieldMessage(issue) {
+  const key = issue.path.at(-1);
+  if (issue.code === 'unrecognized_keys') {
+    const hint = issue.keys.includes('link') ? '请使用 links 列表，例如 links: [{ url: "https://github.com/example/demo" }]。'
+      : issue.keys.includes('dratf') ? '草稿请写 draft: true。' : '请对照模板检查拼写。';
+    return '未知字段 ' + issue.keys.join('、') + '，' + hint;
+  }
+  if (issue.code === 'invalid_value') return '请填写以下值之一：' + issue.values.join('、') + '。';
+  if (issue.code === 'custom' || key === 'draft' || (key === 'portrait' && issue.code === 'invalid_format')) return issue.message;
+  if (key === 'width') return '请填 1 到 100 的整数，表示照片宽度占圆框直径的百分比。';
+  if (key === 'background') return '请用引号包住六位十六进制背景色，例如 "#cecbbe"。';
+  if (key === 'date') return '请填写有效日期，例如 "2026-12-21"。';
+  if (key === 'order') return '请填写整数。';
+  if (key === 'sample') return '请填写 true 或 false，不要加引号。';
+  if (key === 'email') return '请填写完整的邮箱地址。';
+  if (key === 'url') return '请填写以 https:// 或 http:// 开头的完整网址。';
+  if (issue.code === 'invalid_format') return '填写账号或标识即可，请检查允许的字符。';
+  if (issue.expected === 'array') return '请按模板填写列表，注意短横线和缩进。';
+  if (issue.expected === 'object') return '请按模板填写成组的字段，注意缩进。';
+  return '请填写非空文字，数字或日期形式的文字需要加引号。';
+}
+
+/** 读取原始文件头。保留行号，以便在重复键被后一次赋值覆盖前指出错误。 */
+function readHeader(source, file, schema) {
+  const boundary = /^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m.exec(source);
+  if (boundary?.index !== 0) throw new Error(`${file} 需要在开头用两行 --- 包住文件头。`);
+  const counter = new LineCounter();
+  const doc = parseDocument(boundary[1], { lineCounter: counter, uniqueKeys: true });
+  const error = doc.errors[0] ?? doc.warnings[0];
+  if (error) {
+    const line = (error.linePos?.[0].line ?? 1) + 1;
+    const hint = error.code === 'DUPLICATE_KEY' ? '字段重复，每个字段在同一层只能填写一次。' : '文件头格式有误，请检查冒号、引号和缩进。';
+    throw new Error(`${file} 第 ${line} 行：${hint}`);
+  }
+  const result = schema.safeParse(doc.toJS());
+  if (!result.success) {
+    const errors = result.error.issues.map(issue => {
+      const path = issue.path.slice();
+      if (issue.code === 'unrecognized_keys') path.push(issue.keys[0]);
+      const offset = doc.getIn(path, true)?.range?.[0];
+      const position = offset == null ? '' : ' 第 ' + (counter.linePos(offset).line + 1) + ' 行';
+      const field = path.map(p => typeof p === 'number' ? '[' + (p + 1) + ']' : '.' + p).join('').replace(/^\./, '');
+      return `${file}${position}（${field || '文件头'}）：${fieldMessage(issue)}`;
+    });
+    throw new Error(errors.join('\n'));
+  }
+  return { data: result.data, body: source.slice(boundary[0].length), firstLine: boundary[0].split('\n').length };
+}
+
+/** 遍历真正渲染出的链接与配图，避免把代码块、注释里的示例误当成作者附件。 */
+function checkReferences(body, firstLine, file, assets) {
+  function visit(node) {
+    const image = node.tagName === 'img';
+    const value = image ? node.properties.src : node.tagName === 'a' && node.properties.href;
+    if (value) {
+      const location = file + ' 第 ' + (firstLine + (node.position?.start.line ?? 1) - 1) + ' 行';
+      if (/^https?:/i.test(value) ? !isWebAddress(value) : /^(?:javascript|data|vbscript|file):/i.test(value)) {
+        throw new Error(location + '：链接地址无效，请用完整的 HTTP 或 HTTPS 网址。');
+      }
+      let path;
+      try {
+        const attachment = parseAttachment(value);
+        if (attachment) path = 'files/' + attachment.name;
+        if (/^(?:\.\/)?figures\//.test(value)) {
+          path = decodeURIComponent(value.split(/[?#]/)[0].replace(/^\.\//, ''));
+        }
+      } catch (error) {
+        throw new Error(location + '：' + error.message);
+      }
+      if (path && !assets.has(path.normalize())) {
+        throw new Error(location + '：找不到 ' + path + '，请检查当前条目内的文件名、大小写和位置。');
+      }
+    }
+    for (const child of node.children ?? []) visit(child);
+  }
+  visit(markdownToHast(body));
+}
+
+/**
+ * 逐层检查作者目录及条目文件。设置页由单独的文案读取器校验内容。
+ * @param {string} root 项目根目录。只读本地文件，不发出网络请求。
+ */
+export function validateContent(root) {
+  const read = (path) => readdirSync(join(root, path), { withFileTypes: true }).filter(item => !ignored.has(item.name));
+  const fail = (path, hint) => { throw new Error(`${path}：${hint}`); };
+
+  function entry(folder, type) {
+    const assets = new Set();
+    let markdown;
+    for (const item of read(folder)) {
+      const path = folder + '/' + item.name;
+      if (type === 'about' && item.name === 'sections' && item.isDirectory()) continue;
+      if (item.name === 'index.md' && item.isFile()) {
+        markdown = path;
+      } else if (item.isDirectory() && ['figures', 'files'].includes(item.name)) {
+        for (const asset of read(path)) {
+          if (!asset.isFile()) fail(path + '/' + asset.name, '请将素材文件直接放入该目录，不要嵌套目录或使用符号链接。');
+          assets.add((item.name + '/' + asset.name).normalize());
+        }
+      } else {
+        fail(path, '每个条目只放 index.md、figures/ 配图和 files/ 附件，请检查拼写及目录层次。');
+      }
+    }
+    // 允许先上传图片或附件。没有 index.md 的素材目录不生成任何页面。
+    if (!markdown && type !== 'about' && assets.size) return;
+    if (!markdown) fail(folder, '找不到 index.md，请从相应模板复制。');
+    const source = readFileSync(join(root, markdown), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const { data, body, firstLine } = readHeader(source, markdown, schemas[type]);
+    if (data.portrait && !assets.has(data.portrait.slice(2).normalize())) {
+      fail(markdown, 'portrait 找不到 ' + data.portrait + '，请核对文件名和大小写，或删除 portrait 行。');
+    }
+    if (data.format === 'records') parseProfileRows(body, markdown, firstLine);
+    else checkReferences(body, firstLine, markdown, assets);
+  }
+
+  // 父目录从集合映射中推导。空列表无须占位文章。
+  function scan(path) {
+    const type = Object.keys(entryFolders).find(name => entryFolders[name] === path);
+    const folder = path ? 'content/' + path : 'content';
+    for (const item of read(folder)) {
+      const rel = path ? path + '/' + item.name : item.name;
+      const current = 'content/' + rel;
+      if (type) {
+        if (!item.isDirectory() || !slugPattern.test(item.name)) fail(current, '请使用小写英文、数字和单个连字符的目录，例如 ' + folder + '/my-entry/index.md。');
+        entry(current, type);
+      } else if (path === 'settings') {
+        if (!item.isFile() || !settings.has(item.name)) fail(current, '设置目录只允许 site.md、home.md、work.md 和 blog.md。');
+        readSettings(item.name.slice(0, -3), readFileSync(join(root, current), 'utf8'));
+      } else if (rel === 'about' && item.isDirectory()) {
+        entry(current, 'about');
+        if (existsSync(join(root, current, 'sections'))) scan('about/sections');
+      } else if (item.isDirectory() && (rel === 'settings' || Object.values(entryFolders).some(base => base === rel || base.startsWith(rel + '/')))) {
+        scan(rel);
+      } else {
+        fail(current, '目录或文件名错误。项目放在 content/research/，文章放在 content/blog/，附加区块放在 content/blocks/work/ 或 content/blocks/blog/。');
+      }
+    }
+  }
+  if (!existsSync(join(root, 'content/about/index.md'))) fail('content/about/index.md', '请保留首页简介。');
+  scan('');
+  for (const name of settings) {
+    const path = 'content/settings/' + name;
+    if (!existsSync(join(root, path))) fail(path, '缺少页面设置文件。');
+  }
+}
+
+/** 挂在 Astro 本身，保证开发预览、检查与直接执行 astro build 均经过同一关。 */
+export function contentCheck() {
+  return {
+    name: 'three-worlds-content-check',
+    hooks: {
+      'astro:config:setup'({ config }) {
+        validateContent(fileURLToPath(config.root));
+      },
+    },
+  };
+}

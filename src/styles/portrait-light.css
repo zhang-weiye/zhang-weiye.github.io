@@ -1,0 +1,122 @@
+/* 照片和点击区域固定。前景只下载一张透明插画，两个角分别沿风向展开。 */
+.hero-heading:has(.name-sprig), .profile-portrait:not([data-framed]) { --sun: 0; }
+.profile-portrait:not([data-framed]) { isolation: isolate; }
+.profile-portrait:not([data-framed]) .portrait-window img {
+  mask: url('../assets/portrait/canopy-stroke.svg') center / 100% 100% no-repeat;
+}
+.profile-portrait:not([data-framed])::before {
+  position: absolute;
+  content: "";
+  inset: -15%;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side at 30% 70%, #6ca64152, transparent),
+    radial-gradient(ellipse closest-side at 75% 23%, #d8ae5359, transparent);
+  opacity: calc(.28 + .72 * var(--sun));
+}
+.profile-portrait:not([data-framed]) .portrait-window::before,
+.profile-portrait:not([data-framed]) .portrait-window::after {
+  position: absolute;
+  content: "";
+  background: url('../assets/portrait/sunlit-foliage.webp') center / contain no-repeat;
+  inset: -9%;
+  pointer-events: none;
+  z-index: 1;
+}
+.profile-portrait:not([data-framed]) .portrait-window::before {
+  clip-path: inset(50% 30% 0 0);
+  transform-origin: 7% 95%;
+  transform: translate(calc(-3% * var(--sun)), calc(2% * var(--sun))) rotate(calc(-6deg * var(--sun)));
+}
+.profile-portrait:not([data-framed]) .portrait-window::after {
+  clip-path: inset(0 0 75% 65%);
+  transform-origin: 97% 5%;
+  transform: translate(calc(3% * var(--sun)), calc(-2% * var(--sun))) rotate(calc(10deg * var(--sun)));
+}
+.portrait-light {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.portrait-glints { opacity: calc(.27 + .73 * var(--sun)); }
+.portrait-rays {
+  filter: drop-shadow(0 0 2px #ffce56);
+  opacity: var(--sun);
+}
+.portrait-rays path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--sun)); }
+/* 从姓名的基线回接照片，即使身份换行也不会穿过文字。 */
+.portrait-glide { opacity: 0; }
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  @container hero-copy (min-width: 30rem) {
+    .hero-content:has(.profile-intro:first-child > .profile-portrait:not([data-framed])) .profile-signature {
+      & .vine-line { bottom: -4px; height: 30px; }
+      &::before {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        right: calc(100% - 1px);
+        top: calc(100% - 8px);
+        width: calc(var(--picture-indent) - var(--picture-width) + 6px);
+        height: 24px;
+        background: url('../assets/portrait/light-stem.svg') center / 100% 100% no-repeat;
+        filter: drop-shadow(0 0 2px #f1df78);
+        opacity: var(--sun);
+        clip-path: inset(0 calc((1 - var(--sun)) * 100%) 0 0);
+        transition: opacity 180ms, clip-path 230ms ease-out calc(180ms * var(--sun));
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-crossing]) .hero-content:has(.portrait-viewer:not([open]) + .profile-portrait:not([data-framed]):focus-visible) :is(.profile-portrait,.hero-heading) {
+    --sun: 1;
+    --glide: portrait-glide;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body:not([data-crossing]) .hero-content:has(.portrait-viewer:not([open]) + .profile-portrait:not([data-framed]):hover) :is(.profile-portrait,.hero-heading) {
+      --sun: 1;
+      --glide: portrait-glide;
+    }
+  }
+  .portrait-glide { animation: var(--glide, none) 640ms ease-out; }
+  @keyframes portrait-glide {
+    0% { opacity: 0; transform: translate(-9px, 7px); }
+    33% { opacity: .87; }
+    100% { opacity: 0; transform: translate(9px, -6px); }
+  }
+  .profile-portrait:not([data-framed]) .portrait-window::before,
+  .profile-portrait:not([data-framed]) .portrait-window::after {
+    transition: transform 630ms cubic-bezier(.2,.84,.26,1.24);
+  }
+  .profile-portrait:not([data-framed])::before, .portrait-glints, .portrait-rays {
+    transition: opacity 330ms ease-out;
+  }
+  .portrait-rays path {
+    transition: stroke-dashoffset 425ms cubic-bezier(.28,.67,.32,1) calc(var(--sun) * var(--start, 0ms));
+  }
+  .portrait-rays path:nth-child(2) { --start: 85ms; }
+  .portrait-rays path:nth-child(3) { --start: 40ms; }
+
+  /* 仅照片触发这组延时。移出时立即反向，其他入口仍使用原来的节奏。 */
+  .profile-signature .vine-line { transition-delay: calc(285ms * var(--sun)); }
+  .profile-signature :is(.vine-thread,.vine-leaf) {
+    transition-delay: calc(var(--unwind) * var(--engaged) + 280ms * var(--sun));
+  }
+  .profile-signature .name-sprig .botanical-spray > svg,
+  .profile-signature .name-sprig .sap { transition-delay: calc(525ms * var(--sun)); }
+  .profile-signature .name-sprig .leaf-fan {
+    transition-delay: calc(var(--when) * var(--engaged) + 510ms * var(--sun));
+  }
+  .profile-signature .name-sprig .new-shoot {
+    transition-delay: calc(195ms * var(--engaged) + 510ms * var(--sun)), calc(650ms * var(--sun));
+  }
+  .profile-signature .name-sprig .botanical-spray::before {
+    transition-delay: calc(135ms * var(--engaged) + 500ms * var(--sun));
+  }
+}
+@media print {
+  .profile-portrait:not([data-framed]) .portrait-window img { mask: none; }
+  .portrait-light, .profile-portrait .portrait-window::before, .profile-portrait .portrait-window::after { display: none; }
+}

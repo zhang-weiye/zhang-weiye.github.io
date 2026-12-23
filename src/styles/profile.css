@@ -1,4 +1,4 @@
-/* 文本可直接选取，只有联系方式、展开项和履历入口可点击。 */
+/* 文本可直接选取，联系方式和简介展开项保留交互反馈。 */
 [data-world="nature"] .hero-content:has(.profile) {
   --sprout: #bbd790;
   --settle: cubic-bezier(.2,.83,.26,1);
@@ -39,10 +39,9 @@
 }
 .hero-heading:has(.name-sprig) .hero-divider {
   width: 100%;
-  margin-block: 13px 16px;
   opacity: .64;
 }
-.profile-intro, .profile-chapter, .chapter-heading, .bio-actions { position: relative; isolation: isolate; }
+.profile-intro, .profile-chapter, .chapter-heading { position: relative; isolation: isolate; }
 .contact-area { margin: 0 0 .72em; }
 .profile-contacts { display: flex; flex-wrap: wrap; gap: 0 clamp(1em, 3.6cqi, 2em); }
 .profile-contacts :is(button,a) {
@@ -65,32 +64,47 @@
 .profile-contacts :is(button,a):is(:hover,:focus-visible,[aria-expanded=true]) svg { color: inherit; }
 .profile-contacts button[aria-expanded=true] { color: #ffda98; }
 #example-contact { font-size: .88em; color: #dae1ad; margin: 0; padding-block: .15em .35em; overflow-wrap: anywhere; }
-.bio-actions { margin-top: .48em; }
-.profile summary, .profile-cv {
+/* 原生展开控件与独立子页链接共用一行。正文占据前一整行，新增内容向下推开操作区。 */
+.bio-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  width: fit-content;
+  column-gap: clamp(.55rem, 2.4cqi, 1.35rem);
+  margin-top: .48em;
+  overflow-anchor: none;
+}
+.bio-more { display: contents; }
+.bio-more::details-content { flex: 0 0 100%; min-width: 0; order: -1; }
+.bio-more .bio-copy { padding-block: .3em .48em; min-width: 0; }
+.bio-more > summary, .bio-page {
+  display: inline-flex;
+  align-items: center;
+  gap: .53em;
   min-height: 44px;
+  max-width: 100%;
+  list-style: none;
   cursor: pointer;
   color: var(--sprout);
   font-size: max(1rem,.92em);
   line-height: 1.3;
   text-decoration: none;
-  gap: .53em;
   scroll-margin-top: calc(var(--header-height) + 24px);
 }
-.profile summary { list-style: none; }
-.profile summary::-webkit-details-marker { display: none; }
-.profile summary::after { content: '+'; font-family: inherit; font-size: 1.25em; }
-.profile details[open] > summary::after { content: '−'; }
-.profile details:not([open]) .open-label, .profile details[open] .closed-label { display: none; }
-.bio-more > summary { max-width: calc(100% - 6.4em); }
-.bio-more + .profile-cv { position: absolute; top: 0; left: 9.45em; }
-.bio-more[open] .bio-copy { margin-block: .5em .9em; }
+.bio-more > summary::-webkit-details-marker { display: none; }
+.bio-more > summary::after { content: '+'; font-size: 1.25em; }
+.bio-more[open] > summary::after { content: '−'; }
+.bio-more:not([open]) .open-label, .bio-more[open] .closed-label { display: none; }
+.bio-more + .bio-page { margin-inline-start: auto; }
+.bio-page span { font-size: 1.15em; }
+@media (max-width: 374px) {
+  .bio-actions { column-gap: .5rem; }
+  .bio-more > summary, .bio-page { font-size: 1rem; gap: .32em; }
+}
 .profile :is(summary, a, button):is(:hover,:focus-visible) { color: #ffda98; }
 .profile :is(summary, a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.profile-cv span { font-size: 1.15em; }
 
+.profile-intro:has(.bio-actions) + .profile-chapter { margin-block-start: clamp(12px, 2.1cqi, 18px); }
+.profile-chapter + .profile-intro { margin-block-start: clamp(24px,4.4cqi,42px); }
 .profile-chapter { margin-block-start: clamp(24px,4.4cqi,42px); scroll-margin-top: calc(var(--header-height) + 1.2em); }
 .chapter-heading, .chapter-name { display: flex; gap: .7em; align-items: center; }
 .chapter-heading { min-height: 4.4em; margin: 0 0 .8em; }
@@ -119,22 +133,70 @@
 .record-year { color: #b6c59b; font-size: .84em; padding-top: .16em; font-variant-numeric: tabular-nums; }
 .record-description { display: block; font-size: .87em; color: #bfcabf; margin-top: .15em; }
 /* 每项成果一行。缺少空间时仅说明自然换行，不裁切成果名。 */
-#achievements .profile-record {
+.profile-chapter[data-display="list"] .profile-record {
   grid-template-columns: 3.6em minmax(0,1fr);
   gap: 0;
   padding: .38em 0;
   line-height: 1.36;
 }
-#achievements .record-year { color: #d7bf8a; padding-top: .1em; font-size: .87em; }
-#achievements .profile-record strong { font-size: 1em; }
-#achievements .record-description { display: inline; font-size: .91em; color: #b8cabb; }
-#achievements .record-description::before { content: ' · '; color: #8fb37c; white-space: pre; }
-#experience .chapter-heading { margin-bottom: .16em; }
+.profile-chapter[data-display="list"] .record-year { color: #d7bf8a; padding-top: .1em; font-size: .87em; }
+.profile-chapter[data-display="list"] .profile-record strong { font-size: 1em; }
+.profile-chapter[data-display="list"] .record-description { display: inline; font-size: .91em; color: #b8cabb; }
+.profile-chapter[data-display="list"] .record-description::before { content: ' · '; color: #8fb37c; white-space: pre; }
+/* 成果列表共用一枚金色小叶和一片柔光。只滑动光影，文字与行高保持不动。 */
+.profile-chapter[data-display="list"] .profile-records {
+  position: relative;
+  isolation: isolate;
+}
+.profile-chapter[data-display="list"] .profile-records::before,
+.profile-chapter[data-display="list"] .profile-records::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  top: 0;
+  transform: translateY(calc(var(--record-y, 0px) - 50%));
+}
+.profile-chapter[data-display="list"] .profile-records::before {
+  z-index: -1;
+  inset-inline: -1em 0;
+  height: 2.55em;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 94%, transparent);
+  background: radial-gradient(ellipse 78% 53% at 24% 50%, #c4cc5330, #b4b24b12 61%, transparent);
+}
+.profile-chapter[data-display="list"] .profile-records::after {
+  left: -.8em;
+  width: .46em;
+  height: .33em;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(155deg, #faf8b4 45%, #c5aa50 50%, #ffe291 57%);
+  box-shadow: 0 0 .42em #f7d36b9e;
+}
+.profile-chapter[data-display="list"] .profile-records:has([data-lit])::before,
+.profile-chapter[data-display="list"] .profile-records:has([data-lit])::after { opacity: 1; }
+.profile-chapter[data-display="list"] [data-lit] .record-year { color: #ffda89; }
+.profile-chapter[data-display="list"] [data-lit] strong { color: #ffe5a4; }
+.profile-chapter[data-display="list"] [data-lit] .record-description { color: #dbe5c4; }
+@media (prefers-reduced-motion: no-preference) {
+  .profile-chapter[data-display="list"] .profile-records::before,
+  .profile-chapter[data-display="list"] .profile-records::after {
+    transition: transform 195ms var(--settle), opacity 155ms ease;
+  }
+  .profile-chapter[data-display="list"] :is(.record-year, strong, .record-description) {
+    transition: color 175ms ease;
+  }
+}
+.profile-chapter[data-display="timeline"] .chapter-heading { margin-bottom: .16em; }
 
-.cv-section { margin-top: 2rem; }
-.cv-section h2 { color: #dce5b2; }
+.reading-prose .cv-identity p { margin: 0; }
+.cv-identity p + p { color: var(--ink-secondary); font-size: .91em; }
+.cv-section + .cv-section, .cv-identity + .cv-section { margin-top: 1.65em; }
 @media (min-width: 701px) {
-  .hero-content:has(.profile) { padding-block: clamp(34px,calc(var(--hero-height) * .064),88px) clamp(48px,7vh,72px); }
+  .hero-content:has(.profile) { padding-block-end: clamp(48px,7vh,72px); }
+  /* 示例说明占用标题上方留白，换成真实姓名时不改变首屏位置。 */
+  .profile-signature { display: flow-root; }
+  .profile-signature .sample-label { margin-block-start: calc(-1lh - .45rem); }
+  .profile-signature .name-sprig { max-width: calc(var(--heading-inset) + 7rem); }
   .hero-scene:has(.profile) .page-content {
     background: radial-gradient(ellipse farthest-side at 33% 50%,#0b1a13c9,transparent 100%);
   }
@@ -159,17 +221,15 @@
 }
 @container hero-copy (max-width: 35rem) {
   .profile-record { grid-template-columns: minmax(0,1fr); gap: .16em; }
-  #achievements .profile-record { grid-template-columns: 3em minmax(0,1fr); padding: .51em 0; }
-  #achievements .record-description { display: block; margin-top: .12em; }
-  #achievements .record-description::before { content: none; }
+  .profile-chapter[data-display="list"] .profile-record { grid-template-columns: 3em minmax(0,1fr); padding: .51em 0; }
+  .profile-chapter[data-display="list"] .record-description { display: block; margin-top: .12em; }
+  .profile-chapter[data-display="list"] .record-description::before { content: none; }
   .profile-chapter h2 { font-size: min(1.84rem, 7.8cqi); }
   .chapter-heading { gap: .55em; margin-bottom: .5em; }
   .profile-contacts { display: grid; grid-template-columns: .86fr 1.14fr; gap: 0 1em; }
   .profile-contacts :is(button,a) { width: fit-content; font-size: 1rem; }
 }
 @container hero-copy (max-width: 20rem) {
-  .bio-more + .profile-cv { position: static; }
-  .bio-more > summary { max-width: 100%; }
   .sample-label { font-size: .79rem; }
   .profile-contacts { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); }
   .profile-contacts :is(button,a) { min-width: 0; max-width: 100%; }
@@ -178,6 +238,70 @@
   .cv-section .profile-record { grid-template-columns: minmax(0,1fr); gap: .16em; }
 }
 @media print {
-  .site-header, .reading-back { display: none; }
   .profile-record { break-inside: avoid; }
+}
+
+/* 窄栏或简介不在首位时，照片与联系方式并排，正文独占整行。 */
+.profile-portrait {
+  display: block;
+  width: clamp(72px, 19cqi, 108px);
+  height: auto;
+  grid-column: 1;
+  grid-row: 1;
+  margin-block-end: 1em;
+}
+.profile-intro:has(.profile-portrait) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1em;
+}
+.profile-portrait:not(:has(+ .contact-area)) { grid-column: 1 / -1; }
+.profile-intro:has(.profile-portrait) > .contact-area { grid-column: 2; grid-row: 1; }
+.profile-intro:has(.profile-portrait) > :is(.bio-copy,.bio-actions) { grid-column: 1 / -1; }
+@container hero-copy (max-width: 28rem) {
+  .profile-intro:has(.profile-portrait) .profile-contacts { display: flex; column-gap: .82em; }
+}
+
+/* 首屏照片跨过标题和联系方式，两处共享同一列宽。无照片时沿用普通标题。 */
+@media (min-width: 701px) {
+  @container hero-copy (min-width: 30rem) {
+    .hero-content:has(.profile-intro:first-child > .profile-portrait) > .hero-heading,
+    .profile-intro:first-child:has(> .profile-portrait) {
+      --picture-width: clamp(123px, 10.95vw, 159px);
+      --picture-indent: calc(var(--picture-width) + 4.1cqi);
+      --picture-overlap: 0px;
+    }
+    /* 对齐第一行联系方式的文字下缘，换行或展开联系方式时保持照片位置。 */
+    .hero-content:has(.profile-intro:first-child > .profile-portrait + .contact-area) > .hero-heading,
+    .profile-intro:first-child:has(> .profile-portrait + .contact-area) { --picture-overlap: 31px; }
+
+    .hero-content:has(.profile-intro:first-child > .profile-portrait) > .hero-heading {
+      box-sizing: border-box;
+      max-width: var(--reading-width);
+      padding-inline-start: var(--picture-indent);
+      min-height: calc(var(--picture-width) - var(--picture-overlap) + 10px);
+
+      & .profile-signature { max-width: calc(100% - min(12.8cqi, 108px)); }
+      & .hero-divider { margin-block: 1px 3px; }
+      & .profile-role { margin-bottom: 3px; }
+      & .name-sprig { width: clamp(80px, 12.8cqi, 108px); bottom: 13px; opacity: .91; }
+    }
+    .profile-intro:first-child:has(> .profile-portrait) {
+      display: block;
+
+      & > .profile-portrait {
+        position: absolute;
+        width: var(--picture-width);
+        inset-inline-start: 0;
+        bottom: calc(100% - var(--picture-overlap));
+        margin: 0;
+      }
+      & > .contact-area {
+        padding-inline-start: var(--picture-indent);
+        margin-bottom: 1em;
+      }
+      &:not(:has(> .contact-area)) { padding-block-start: 1em; }
+    }
+  }
 }

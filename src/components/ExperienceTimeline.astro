@@ -1,4 +1,5 @@
 ---
+import { homePage } from '../lib/site';
 import type { ProfileRow } from '../lib/profile';
 import '../styles/experience-timeline.css';
 
@@ -6,8 +7,8 @@ import '../styles/experience-timeline.css';
  * 每段履历只对应主茎上的一个叶节。茎段两端在相同坐标相接，叶片独立等比缩放。
  * 文字自然换行时只延长藤茎，不会拉长叶片。最早的经历位于根部。
  */
-interface Props { rows: ProfileRow[] }
-const { rows } = Astro.props;
+interface Props { rows: ProfileRow[]; id: string; title: string }
+const { rows, id, title } = Astro.props;
 const leafShapes = [
   [[-4,9,-61,1.18],[3,-4,34,1.03],[0,-19,-26,.63]],
   [[-2,4,69,1.19],[-4,6,-31,.79],[4,17,61,.62]],
@@ -17,7 +18,7 @@ const leafShapes = [
   [[-2,1,56,1.02],[-1,5,-37,1.11],[2,17,92,.65]],
 ];
 ---
-<ol class="profile-records experience-stem" aria-label="Experience, most recent first">
+<ol class="profile-records experience-stem" aria-label={homePage.timelineLabel.replaceAll('{title}', () => title)}>
   {rows.map(({year, title, summary}, i) => {
     const first = i === 0;
     const last = i === rows.length - 1;
@@ -38,7 +39,7 @@ const leafShapes = [
           </svg>
           <svg class="stem-node" viewBox="-50 -50 100 100" fill="none">
             <defs>
-              <g id={'time-leaf-'+i}>
+              <g id={'time-leaf-'+id+'-'+i}>
                 <path fill="var(--leaf-shadow)" d="M0 0Q-10-9-2-24L1-25 0-27 10-39Q14-31 12-23L9-21 12-22Q11-8 0 0Z"/>
                 <path fill="var(--leaf-face)" d="M0-1Q3-21 10-38L10-24 6-17 11-21Q8-9 0-1Z"/>
                 <path fill="var(--leaf-edge)" d="M-1 1Q0-15 10-38L5-20 9-25 3-13 0-2ZM-4-10Q-6-15-1-24L-3-16-1-18Z"/>
@@ -54,7 +55,7 @@ const leafShapes = [
             {leafShapes[i % leafShapes.length].map(([x,y,a,k], j) => (
               <g transform={`translate(${x} ${y}) rotate(${a}) scale(${k})`}>
                 <g class="stem-leaf" style={{'--fan-angle': (a < 0 ? -10 : 11) + 'deg', '--bud-delay': j*52 + 'ms'}}>
-                  <use href={'#time-leaf-'+i}/>
+                  <use href={'#time-leaf-'+id+'-'+i}/>
                 </g>
               </g>
             ))}

@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import HeroFrame from '../components/HeroFrame.astro';
+import SiteLayout from './SiteLayout.astro';
+import { listBlocks, listPath, listings, pageCount, type Listing } from '../lib/content';
+import { pageLabel, site } from '../lib/site';
+
+/** 两类列表共享区块编排和静态分页，卡面由各自的页面提供。附加文字只在第一页出现。 */
+interface Props { section: Listing; page: number; total: number }
+const { section, page, total } = Astro.props;
+const config = listings[section];
+const count = pageCount(section, total);
+const blocks = page === 1 ? await listBlocks(section) : [];
+const title = config.label + (page > 1 ? ' · ' + page : '');
+---
+<SiteLayout title={title} world={config.world} collectionPage>
+  <HeroFrame title={config.label} world={config.world}>
+    {config.blocks.map(group => group === 'entries' ? (
+      <>
+        {total > 0 ? <slot /> : <p class="entry-copy">{config.empty}</p>}
+        {count > 1 && (
+          <nav class="list-pager" aria-label={pageLabel(site.pagination, config.label)}>
+            {page > 1 && <a rel="prev" href={listPath(section, page - 1)}>← {site.previous}</a>}
+            <span aria-current="page">{page} / {count}</span>
+            {page < count && <a rel="next" href={listPath(section, page + 1)}>{site.next} →</a>}
+          </nav>
+        )}
+      </>
+    ) : blocks.filter(item => item.data.placement === group).map(async item => {
+      const { Content } = await render(item);
+      return (
+        <section class="list-note reading-prose">
+          <h2>{item.data.title}</h2>
+          <Content />
+        </section>
+      );
+    }))}
+  </HeroFrame>
+</SiteLayout>
+<style>
+  .list-note, .list-pager { max-width: var(--reading-width); overflow-wrap: anywhere; }
+  .list-note { margin-block: 1.35em; line-height: 1.65; color: var(--ink-secondary); }
+  .list-note:first-child { margin-block-start: 0; }
+  .list-note > h2 { color: var(--accent); font-size: 1.16em; margin: 0 0 .45em; }
+  .list-pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1em;
+    align-items: baseline;
+    margin-top: 1.5em;
+    color: var(--ink-secondary);
+    font-size: .93em;
+  }
+  .list-pager span { grid-column: 2; font-variant-numeric: tabular-nums; }
+  .list-pager a { color: var(--accent); padding-block: .5em; text-underline-offset: .25em; }
+  .list-pager a[rel=next] { justify-self: end; }
+  .list-pager a:hover, .list-pager a:focus-visible { color: var(--ink); }
+</style>

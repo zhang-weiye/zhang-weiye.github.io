@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import { join, resolve, sep } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const dist = join(root, 'dist');
+const dist = resolve(root, process.argv[2] ?? 'dist');
 const prefix = (process.env.SITE_BASE ?? '').trim().replace(/^\/+|\/+$/g, '');
 const base = new URL(prefix ? `/${prefix}/` : '/', 'https://site.invalid');
 const errors = new Set();
@@ -37,7 +37,7 @@ function checkReference(ref, source) {
   }
 }
 
-for (const path of ['index.html', 'research/index.html', 'blog/index.html']) {
+for (const path of ['index.html', 'work/index.html', 'blog/index.html']) {
   if (!existsSync(join(dist, path))) errors.add(`缺少主入口 ${path}`);
 }
 let pages = 0;

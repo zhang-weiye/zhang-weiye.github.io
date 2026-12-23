@@ -10,7 +10,7 @@
     --lit: 1;
     --card-gold: #ffda98;
   }
-  body:not([data-crossing]) :is(.home-summary a, .about-section a, .entry-link):hover {
+  body:not([data-crossing]) :is(.home-summary a, .about-section a):hover {
     color: #ffda98;
     text-decoration-thickness: .1em;
   }
@@ -19,7 +19,7 @@ body:not([data-crossing]) :is(.home-card, .research-card, .blog-entry):has(.entr
   --lit: 1;
   --card-gold: #ffda98;
 }
-body :is(.home-summary a, .about-section a, .entry-link):is(:focus-visible, :active) {
+body :is(.home-summary a, .about-section a):is(:focus-visible, :active) {
   color: #ffda98;
   text-decoration-thickness: .1em;
 }
@@ -84,7 +84,7 @@ body :is(.home-summary a, .about-section a, .entry-link):is(:focus-visible, :act
     stroke-dashoffset: calc(1 - var(--engaged));
     transition: stroke-dashoffset 450ms var(--settle);
   }
-  .entry-title a, .home-summary a, .entry-link { transition: color 135ms; }
+  .entry-title a, .home-summary a { transition: color 135ms; }
 
   /* 箭头向右，尾迹留在原处，文字和命中范围不移动。 */
   .entry-arrow {

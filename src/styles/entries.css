@@ -2,6 +2,7 @@
 .entry-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  --card-top-space: clamp(16px, calc(10svh - 56px), 21px);
   gap: clamp(12px, 1vw, 18px);
   max-width: var(--reading-width);
   margin: 0;
@@ -69,6 +70,9 @@
   padding: 21px clamp(55px, 8cqi, 73px) 23px clamp(18px, 3.2cqi, 32px);
 }
 
+@media (min-width: 1080px) and (max-height: 780px) {
+  .blog-entry { padding-block: var(--card-top-space) calc(var(--card-top-space) + 2px); }
+}
 .blog-entry .entry-emblem { align-self: start; width: clamp(66px, 10cqi, 86px); }
 .entry-meta {
   display: block;
@@ -118,17 +122,6 @@
   z-index: 1;
   content: "";
 }
-.entry-link {
-  display: inline-block;
-  position: relative;
-  z-index: 2;
-  margin-top: .68em;
-  color: var(--accent);
-  font-size: 1rem;
-  text-decoration: underline;
-  text-underline-offset: .22em;
-}
-
 /* 箭头由真实的标题链接绘制，始终让指针命中原链接。 */
 .entry-arrow {
   position: absolute;
@@ -147,7 +140,6 @@
   outline: 2px solid var(--arrow-ink);
   outline-offset: 2px;
 }
-.entry-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .entry-title a:focus-visible { outline: none; }
 
 @container hero-copy (max-width: 35rem) {

@@ -1,0 +1,10 @@
+---
+import WorkList from '../../../components/WorkList.astro';
+import { additionalPages, listResearch } from '../../../lib/content';
+
+/** 首页地址保持不变。这里只生成第二页起的静态路径。 */
+export async function getStaticPaths() {
+  return additionalPages('work', (await listResearch()).length);
+}
+---
+<WorkList page={Astro.props.page} />

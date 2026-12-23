@@ -1,4 +1,5 @@
 ---
+import ProfilePortrait from '../components/ProfilePortrait.astro';
 import HeroFrame from '../components/HeroFrame.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import CardArt from '../components/CardArt.astro';
@@ -6,30 +7,36 @@ import BotanicalVine from '../components/BotanicalVine.astro';
 import ProfileContacts from '../components/ProfileContacts.astro';
 import ProfileSection from '../components/ProfileSection.astro';
 import ProfileBiography from '../components/ProfileBiography.astro';
-import { getAboutPage } from '../lib/content';
+import { homePage } from '../lib/site';
+import { getAboutPage, recordDisplay } from '../lib/content';
 import { render } from 'astro:content';
 import '../styles/nature-motion.css';
 import '../styles/profile.css';
+import '../styles/profile-portrait.css';
 import '../styles/profile-botany.css';
 
-const { intro, sections } = await getAboutPage();
+const { intro, chapters, pages } = await getAboutPage();
 const { Content } = await render(intro);
 ---
 
 <SiteLayout title={intro.data.title} description={intro.data.description} world="nature" noindex={intro.data.sample}>
   <HeroFrame title={intro.data.title} world="nature" sample={intro.data.sample}>
     <BotanicalVine slot="vine" />
-    {intro.data.role && <p slot="byline" class="profile-role">{intro.data.role}</p>}
+    {homePage.showRole && intro.data.role && <p slot="byline" class="profile-role">{intro.data.role}</p>}
     <div class="profile">
-      <section class="profile-intro" aria-label="About me" data-emblem="branch">
-        <BotanicalVine variant="margin" />
-        <ProfileContacts data={intro.data} />
-        <ProfileBiography><Content /></ProfileBiography>
-      </section>
-      {sections.map(entry => (
-        <section class="profile-chapter" id={entry.id} data-emblem={entry.data.emblem} aria-labelledby={entry.id + '-label'}>
+      {homePage.blocks.map(block => block === 'intro' ? (
+        <section class="profile-intro" aria-label={homePage.introLabel} data-emblem="branch">
+          <BotanicalVine variant="margin" />
+          {intro.data.portrait && (
+            <ProfilePortrait photo={intro.data.portrait} name={intro.data.title} frame={intro.data.portraitFrame} />
+          )}
+          {homePage.showContacts && <ProfileContacts data={intro.data} />}
+          <ProfileBiography pages={pages}><Content /></ProfileBiography>
+        </section>
+      ) : chapters.map(entry => (
+        <section class="profile-chapter" id={entry.id} data-display={recordDisplay(entry)} data-emblem={entry.data.emblem} aria-labelledby={entry.id + '-label'}>
           <header class="chapter-heading">
-            <CardArt emblem={entry.data.emblem} cardId={entry.id} />
+            <CardArt emblem={entry.data.emblem} cardId={'section-' + entry.id} />
             <div class="chapter-name">
               <h2 id={entry.id + '-label'}>{entry.data.title}</h2>
               <BotanicalVine />
@@ -37,7 +44,7 @@ const { Content } = await render(intro);
           </header>
           <ProfileSection entry={entry} />
         </section>
-      ))}
+      )))}
     </div>
   </HeroFrame>
 </SiteLayout>

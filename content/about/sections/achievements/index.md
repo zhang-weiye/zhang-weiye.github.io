@@ -2,7 +2,9 @@
 title: Achievements
 summary: Selected papers, research tools and awards
 placement: card
+draft: false
 format: records
+display: list
 emblem: bloom
 order: 10
 ---

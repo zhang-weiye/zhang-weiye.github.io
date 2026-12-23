@@ -7,7 +7,7 @@ function showContact(button: HTMLButtonElement, show: boolean) {
     item.setAttribute('aria-expanded', String(show && item === button));
   }
   output.hidden = !show;
-  output.textContent = show ? 'Example only · ' + button.dataset.preview : '';
+  output.textContent = show ? (button.dataset.preview ?? '') : '';
 }
 document.addEventListener('click', event => {
   const target = event.target;

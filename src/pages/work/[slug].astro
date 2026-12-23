@@ -1,41 +1,46 @@
 ---
+import { workPage } from '../../lib/site';
 import { render } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import ResearchResources from '../../components/ResearchResources.astro';
-import { formatDate, listResearch } from '../../lib/content';
-import { sitePath } from '../../lib/paths';
+import { formatDate, getEntryListPath, listResearch } from '../../lib/content';
 
 /** 为每个已发布的研究条目生成固定路径，目录 ID 与列表中的详情链接保持一致。 */
 export async function getStaticPaths() {
-  return (await listResearch()).map((entry) => ({
+  return (await listResearch()).map((entry, index) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry, backHref: getEntryListPath('work', index) },
   }));
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { entry } = Astro.props;
-const { title, description, date, links, tags } = entry.data;
+const { entry, backHref } = Astro.props;
+const { title, description, date, status, contribution, links, tags } = entry.data;
 const { Content } = await render(entry);
 ---
 
 <ReadingLayout
   title={title}
   description={description}
-  world="technology"
-  backHref={sitePath('research/')}
-  backLabel="Back to Research"
+  world={workPage.world}
+  backHref={backHref}
+  backLabel={workPage.back}
 >
   <Fragment slot="meta">
+    {status && <span>{status}</span>}
+    {status && date && <span aria-hidden="true"> · </span>}
     {date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
-    {date && tags.length > 0 && <span aria-hidden="true"> · </span>}
+    {(date || status) && tags.length > 0 && <span aria-hidden="true"> · </span>}
     {tags.length > 0 && <span>{tags.join(' / ')}</span>}
   </Fragment>
+  {contribution && (
+    <p class="work-contribution"><strong>{workPage.contribution}</strong> {contribution}</p>
+  )}
   <Content />
   {links.length > 0 && (
     <section>
-      <h2>Resources</h2>
+      <h2>{workPage.resources}</h2>
       <ResearchResources links={links} detail />
     </section>
   )}

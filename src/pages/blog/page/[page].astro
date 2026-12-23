@@ -1,0 +1,10 @@
+---
+import BlogList from '../../../components/BlogList.astro';
+import { additionalPages, listBlog } from '../../../lib/content';
+
+/** 首页地址保持不变。这里只生成第二页起的静态路径。 */
+export async function getStaticPaths() {
+  return additionalPages('blog', (await listBlog()).length);
+}
+---
+<BlogList page={Astro.props.page} />

@@ -1,5 +1,5 @@
 ---
-import { site, type World } from '../lib/site';
+import { site, pageLabel, type World } from '../lib/site';
 import { sitePath } from '../lib/paths';
 import '../styles/portal.css';
 
@@ -12,7 +12,7 @@ const next = navigation[(index + 1) % navigation.length];
 ---
 
 <a class="world-portal" href={sitePath(next.path)} data-portal-world={next.world}
-   aria-label={`Next world: ${next.label}`} draggable="false">
+   aria-label={pageLabel(site.nextWorld, next.label)} draggable="false">
   <!-- 以主环的外接正方形为 750 单位。沿画中现有脉络描光，保留原画的笔触与留白。 -->
   <svg class="portal-etching" viewBox="0 0 750 750" fill="none" aria-hidden="true" focusable="false">
     {world === 'nature' && <>

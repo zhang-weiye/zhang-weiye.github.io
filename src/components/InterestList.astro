@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import InterestMark from './InterestMark.astro';
+
+/** 单页中的静态兴趣段落，按 Markdown 原顺序排列。没有条目跳转和悬停动效。 */
+interface Props {
+  topics: NonNullable<CollectionEntry<'aboutSections'>['data']['topics']>;
+}
+const { topics } = Astro.props;
+---
+<div class="interest-list">
+  {topics.map(({ title, icon, note }) => (
+    <section>
+      <h2><InterestMark icon={icon} />{title}</h2>
+      {note && <p>{note}</p>}
+    </section>
+  ))}
+</div>
+<style>
+  .interest-list { margin-block-end: 1.8em; }
+  .interest-list section + section { margin-block-start: 1.65em; }
+  .interest-list > section > h2 {
+    display: flex;
+    align-items: center;
+    gap: .4em;
+    margin: 0 0 .36em;
+    font-size: 1.36em;
+  }
+  .interest-list :global(.interest-mark) {
+    width: 1.6em;
+    height: auto;
+    margin-inline-start: -.17em;
+    flex: none;
+  }
+  .interest-list p { margin: 0; white-space: pre-line; }
+</style>

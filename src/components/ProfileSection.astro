@@ -1,7 +1,9 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import InterestList from './InterestList.astro';
 import ProfileRecords from './ProfileRecords.astro';
 import ExperienceTimeline from './ExperienceTimeline.astro';
+import { recordDisplay } from '../lib/content';
 import { profileRows } from '../lib/profile';
 
 /** 首页和履历共用一个分派入口。只有显式选择 records 的小节才解析为履历行。 */
@@ -10,7 +12,8 @@ const { entry, full = false } = Astro.props;
 const rows = entry.data.format === 'records' ? profileRows(entry) : null;
 const Content = rows ? null : (await render(entry)).Content;
 ---
+{entry.data.topics?.length ? <InterestList topics={entry.data.topics} /> : null}
 {Content && <div class="reading-prose"><Content /></div>}
-{rows && (!full && entry.id === 'experience'
-  ? <ExperienceTimeline rows={rows} />
+{rows && (!full && recordDisplay(entry) === 'timeline'
+  ? <ExperienceTimeline rows={rows} id={entry.id} title={entry.data.title} />
   : <ProfileRecords rows={rows} compact={!full} />)}

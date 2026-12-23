@@ -1,7 +1,9 @@
 ---
 title: "Reading noisy labels"
 date: "2026-12-15"
-description: "Two readers choose the same label. Do their explanations agree?"
+description: "Compare the reasons two readers give for the same label."
+status: "Paper draft"
+contribution: "The sample paper outlines how to group explanations by the source of ambiguity each reader noticed, even when their labels agree."
 emblem: laptop
 draft: false
 links:
@@ -15,7 +17,7 @@ links:
     url: "https://www.kaggle.com/datasets?search=noisy+labels"
 ---
 
-*Illustrative study design.*
+*This fictional paper draft illustrates a study design. No data were collected or results reported.*
 
 Imagine two people sorting notes about the weather. Both mark a sentence as ambiguous. One finds the location uncertain, while the other cannot tell when the storm began.
 

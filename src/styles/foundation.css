@@ -103,6 +103,9 @@
 }
 
 .assembly-page[data-typography="article"] {
-  --title-weight: 600;
-  --title-tracking: -0.025em;
+  --title-tracking: -0.02em;
+}
+
+@media (max-width: 700px) {
+  .assembly-page { --header-height: 72px; }
 }

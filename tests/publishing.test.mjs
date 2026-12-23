@@ -4,31 +4,10 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { project } from './project.mjs';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
-
-const root = resolve(import.meta.dirname, '..');
-
-/** 只拷贝构建所需源码。固定的测试内容与任何用户资料相互隔离。 */
-function project(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'three-worlds-test-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const file of ['astro.config.mjs', 'package.json', 'tsconfig.json', 'src', 'public', 'licenses', 'scripts', 'templates']) {
-    cpSync(join(root, file), join(dir, file), { recursive: true });
-  }
-  // Astro 的内置组件要在此站点根目录内编译。其余依赖只读复用，缓存彼此隔离。
-  const modules = join(root, 'node_modules');
-  mkdirSync(join(dir, 'node_modules'));
-  for (const name of readdirSync(modules)) {
-    if (name.startsWith('.')) continue;
-    const src = join(modules, name), dest = join(dir, 'node_modules', name);
-    if (name === 'astro') cpSync(src, dest, { recursive: true });
-    else symlinkSync(src, dest, 'junction');
-  }
-  return dir;
-}
 
 test('Markdown 在子路径生成首页小节、研究项目、博客、图片、附件与独立详情，忽略草稿', (t) => {
   const cwd = project(t);
@@ -46,29 +25,44 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   const contacts = 'contacts:\n  email: author@example.org\n  github: demo-author\n  kaggle: demo_author\n  scholar: demo_ID';
   write('about/index.md', `---\ntitle: Profile\nrole: Research fellow\nsample: true\n${contacts}\n---\nAbout the author\n\nSecond paragraph\n\n---\n\nExtended biography\n\n[CV](./files/cv.pdf)`);
   write('about/files/cv.pdf', 'CV');
-  write('about/sections/late/index.md', '---\ntitle: Later\norder: 20\n---\nSecond module\n\n[材料](./files/slides.pptx)');
+  write('about/sections/late/index.md', '---\ndraft: false\ntitle: Later\norder: 20\n---\nSecond module\n\n[材料](./files/slides.pptx)');
   write('about/sections/late/files/slides.pptx', 'slides');
-  write('about/sections/early/index.md', '---\ntitle: Earlier\norder: 1\n---\nFirst module');
-  write('about/sections/highlights/index.md', '---\ntitle: Selected work\nplacement: card\norder: 8\n---\nSupplementary **report**\n\n[Report](./files/report.pdf)');
+  write('about/sections/early/index.md', '---\ndraft: false\ntitle: Earlier\norder: 1\n---\nFirst module');
+  write('about/sections/highlights/index.md', '---\ndraft: false\ntitle: Selected work\nplacement: card\norder: 8\n---\nSupplementary **report**\n\n[Report](./files/report.pdf)');
   write('about/sections/highlights/files/report.pdf', 'report');
-  write('about/sections/achievements/index.md', '---\ntitle: Highlights\nformat: records\nplacement: card\nemblem: bloom\norder: 5\n---\n- **2026** | Tool release | Short award | Complete award citation');
+  write('about/sections/achievements/index.md', '---\ndraft: false\ntitle: Highlights\nformat: records\nplacement: card\nemblem: bloom\norder: 5\n---\n- **2026** | Tool release | Short award | Complete award citation');
+  write('about/sections/interests/index.md', `---
+draft: false
+title: Spare time
+placement: page
+topics:
+  - title: Cinema
+    icon: film
+    note: >-
+      Movies on Sundays.
+      An extra sentence.
+  - title: Museums
+---
+[Details](./files/notes.pdf)`);
+  write('about/sections/interests/files/notes.pdf', 'Notes');
+  write('about/sections/hidden-page/index.md', '---\ntitle: Invisible\nplacement: page\ndraft: true\n---\nSecret');
   const jobs = [
     '- **2026** | Research fellow | Short position | Complete work history',
     '- **2022** | Assistant | Program notes',
   ];
-  write('about/sections/experience/index.md', `---\ntitle: History\nformat: records\nplacement: card\nemblem: butterfly\norder: 7\n---\n${jobs.join('\n')}`);
+  write('about/sections/experience/index.md', `---\ndraft: false\ntitle: History\nformat: records\nplacement: card\nemblem: butterfly\norder: 7\n---\n${jobs.join('\n')}`);
   write('about/sections/private/index.md', '---\ntitle: Secret\nplacement: card\ndraft: true\n---\nHidden card');
   const automatic = ['auto-a', 'auto-b', 'auto-c'];
   for (const slug of automatic) {
-    write(`research/${slug}/index.md`, `---\ntitle: ${slug}\nkind: Project\ndescription: Brief\n---\nProject`);
+    write(`research/${slug}/index.md`, `---\ndraft: false\ntitle: ${slug}\nkind: Project\ndescription: Brief\n---\nProject`);
   }
-  write('research/paper/index.md', '---\ntitle: A paper\nemblem: lens\nkind: Example\ndescription: Brief\nlinks:\n  - label: Source\n    url: "https://example.org/project"\n  - label: Code\n    url: "https://github.com/demo-author/project"\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
-  write('research/device/index.md', '---\ntitle: A device\nemblem: satellite\ndescription: Brief\n---\nDevice');
-  write('research/robot/index.md', '---\ntitle: Robot\nemblem: prism\nkind: Project\ndescription: Brief\n---\nRobot');
+  write('research/paper/index.md', '---\ndraft: false\ntitle: A paper\nemblem: lens\nkind: Example\ndescription: Brief\nlinks:\n  - label: Source\n    url: "https://example.org/project"\n  - label: Code\n    url: "https://github.com/demo-author/project"\n---\nPaper content\n\n[论文](<./files/论文 2026.pdf#page=2>)');
+  write('research/device/index.md', '---\ndraft: false\ntitle: A device\nemblem: satellite\ndescription: Brief\n---\nDevice');
+  write('research/robot/index.md', '---\ndraft: false\ntitle: Robot\nemblem: prism\nkind: Project\ndescription: Brief\n---\nRobot');
   write('research/paper/files/论文 2026.pdf', 'published paper');
-  write('blog/older/index.md', '---\ntitle: Earlier post\nemblem: hourglass\ndate: "2025-01-01"\n---\nOld text\n\n[材料](./files/slides.pptx)');
+  write('blog/older/index.md', '---\ndraft: false\ntitle: Earlier post\nemblem: hourglass\ndate: "2025-01-01"\n---\nOld text\n\n[材料](./files/slides.pptx)');
   write('blog/older/files/slides.pptx', 'slides');
-  write('blog/newer/index.md', '---\ntitle: 新文章\ndate: "2026-12-21"\n---\n![Diagram](./figures/chart.png)\n\n[数据](./files/data.csv)\n\n<!-- [注释](./files/unused.zip) -->');
+  write('blog/newer/index.md', '---\ndraft: false\ntitle: 新文章\ndate: "2026-12-21"\n---\n![Diagram](./figures/chart.png)\n\n[数据](./files/data.csv)\n\n<!-- [注释](./files/unused.zip) -->');
   write('blog/newer/files/data.csv', 'data');
   write('blog/newer/files/unused.zip', 'unpublished');
   write('blog/secret/index.md', '---\ntitle: Draft\ndate: "2026-01-01"\ndraft: true\n---\n[草稿](./files/private.pdf)');
@@ -78,15 +72,24 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
     execFileSync(process.execPath, ['scripts/new-entry.mjs', kind, 'hidden-item'], options);
   }
   build();
-  const home = read(''), blog = read('blog'), research = read('research');
+  const home = read(''), blog = read('blog'), research = read('work');
   // 三个入口必须共享同一份带部署前缀的预取清单，且首屏的图源与预取一致。
   const manifest = (html) => JSON.parse(html.match(/data-world-art="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   const sources = manifest(home);
   assert.deepEqual(manifest(research), sources);
   assert.deepEqual(manifest(blog), sources);
+  // Markdown 来源目录与公开地址独立。旧地址不再生成列表、详情或跳转页面。
+  for (const retired of ['research', 'project']) assert.ok(!existsSync(join(cwd, 'dist', retired)));
+  assert.doesNotMatch(home + research + blog + read('work/paper'), /href="\/preview\/(?:research|project)\//);
+  for (const page of [home, research, blog, read('work/paper')]) {
+    assert.match(page, /<span class="nav-label">Work<\/span>/);
+  }
+  assert.match(research, /<title>Work · Three Worlds, One Universe<\/title>/);
+  assert.match(research, /<h1 class="hero-title"><span>Work<\/span><\/h1>/);
+  assert.match(read('work/paper'), /Back to Work/);
   // 主环按导航顺序循环，保留可供辅助技术和无脚本浏览器使用的真实链接。
   for (const [page, href, label] of [
-    [home, '/preview/research/', 'Research'],
+    [home, '/preview/work/', 'Work'],
     [research, '/preview/blog/', 'Blog'],
     [blog, '/preview/', 'Home'],
   ]) {
@@ -99,12 +102,19 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
     assert.match(page, /class="hero-ambience"/);
     assert.match(page, /<h1 class="hero-title"><span>[^<]+<\/span><\/h1>/);
   }
-  assert.doesNotMatch(read('research/paper') + read('blog/newer'), /class="world-portal"/);
-  assert.match(read('research/paper'), /class="reading-back" href="\/preview\/research\/"/);
-  assert.match(read('blog/newer'), /class="reading-back" href="\/preview\/blog\/"/);
+  // 详情页是独立的纯色阅读区。两个返回入口始终指向同一份列表。
+  for (const [route, list] of [['work/paper', 'work/'], ['blog/newer', 'blog/'], ['about', '']]) {
+    const detail = read(route);
+    assert.doesNotMatch(detail, /class="(?:world-portal|hero-backdrop|hero-texture|hero-ambience)\b|three-worlds-lighting\.css/);
+    assert.equal((detail.match(/<h1\b/g) ?? []).length, 1);
+    for (const style of ['reading-back', 'reading-end-link']) {
+      assert.ok(detail.includes(`class="${style}" href="/preview/${list}"`));
+    }
+  }
   // 示例联系方式原地展示，无外链。简介末段保留 Markdown 附件，只有简介可展开。
   assert.match(home, /class="profile-intro"/);
-  assert.match(home, /class="profile-cv" href="\/preview\/about\/"/);
+  assert.doesNotMatch(home, /class="profile-cv"|View CV/);
+  assert.match(home, /<summary>[^]*?More about me[^]*?Show less[^]*?<\/summary>[^]*?<\/details>\s*<a class="bio-page"[^]*?Spare time[^]*?<\/a>\s*<svg class="vine vine-line"/);
   assert.match(home, /class="sample-label"/);
   for (const channel of ['email', 'github', 'kaggle', 'scholar']) {
     assert.ok(home.match(/<button\b[^>]*>/g)?.some(tag => tag.includes(`data-channel="${channel}"`)));
@@ -119,17 +129,26 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   assert.doesNotMatch(home, /Complete award citation|Complete work history/);
   assert.equal((home.match(/class="tree-branch"/g) ?? []).length, jobs.length);
   const cv = read('about');
+  const interests = read('about/interests');
+  assert.match(home, /class="bio-page" href="\/preview\/about\/interests\/"/);
+  assert.doesNotMatch(home + cv, /Cinema|Museums|Movies on Sundays|notes\.pdf|Invisible/);
+  assert.doesNotMatch(cv, /Spare time/);
+  assert.match(interests, /Cinema[^]*Movies on Sundays. An extra sentence.[^]*Museums/);
+  assert.match(interests, /href="\/preview\/downloads\/about\/sections\/interests\/notes.pdf"/);
+  assert.doesNotMatch(interests, /Complete work history|Example CV|author@example/);
+  assert.equal((interests.match(/class="interest-mark"/g) ?? []).length, 2);
   // 只对这份明确标记为 sample 的测试资料检查搜索引擎提示，避免波及其他栏目。
   const noindex = /<meta\b[^>]*name="robots"[^>]*content="noindex"[^>]*>/;
   assert.match(home, noindex);
   assert.match(cv, noindex);
-  assert.doesNotMatch(research + blog + read('research/paper') + read('blog/newer'), noindex);
+  assert.doesNotMatch(research + blog + read('work/paper') + read('blog/newer'), noindex);
   assert.match(cv, /Research fellow/);
   assert.match(cv, /author@example\.org/);
   assert.match(cv, /Complete award citation[\s\S]*Complete work history[\s\S]*Program notes/);
   assert.doesNotMatch(cv, /Extended biography|First module|Second module|Hidden card/);
   for (const [route, title, body] of [
     ['about', 'Profile', 'Complete work history'],
+    ['about/interests', 'Spare time', 'Cinema'],
     ['about/achievements', 'Highlights', 'Complete award citation'],
     ['about/experience', 'History', 'Program notes'],
     ['about/highlights', 'Selected work', 'Supplementary <strong>report</strong>'],
@@ -148,12 +167,12 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   for (const detail of [home, cv, read('about/highlights')]) {
     assert.match(detail, /href="\/preview\/downloads\/about\/sections\/highlights\/report\.pdf"/);
   }
-  for (const slug of ['private', 'early', 'late', 'hidden-item']) {
+  for (const slug of ['private', 'early', 'late', 'hidden-item', 'hidden-page']) {
     assert.ok(!existsSync(join(cwd, 'dist/about', slug)));
   }
   // 资料链接独立于标题，每个详情入口只占一个焦点。
   for (const [page, section, slugs] of [
-    [research, 'research', [...automatic, 'device', 'paper', 'robot']],
+    [research, 'work', [...automatic, 'device', 'paper', 'robot']],
     [blog, 'blog', ['newer', 'older']],
   ]) {
     const lists = page.match(/<ul class="entry-list (?:research-grid|blog-list)">/g) ?? [];
@@ -169,7 +188,7 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
       assert.doesNotMatch(heading, /tabindex=|entry-link/);
     }
   }
-  for (const page of [research, read('research/paper')]) {
+  for (const page of [research, read('work/paper')]) {
     const resources = [...page.matchAll(/<a class="entry-link" href="([^"]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>\s*<\/a>/g)];
     assert.deepEqual(resources.map(([, url, label]) => [url, label]), [
       ['https://example.org/project', 'Source'],
@@ -208,34 +227,36 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   assert.ok(home.includes('First module') && home.indexOf('First module') < home.indexOf('Second module'));
   assert.ok(blog.includes('新文章') && blog.indexOf('新文章') < blog.indexOf('Earlier post'));
   assert.match(blog, /href="\/preview\/blog\/newer\/"/);
-  assert.match(research, /href="\/preview\/research\/paper\/"/);
+  assert.match(research, /href="\/preview\/work\/paper\/"/);
   assert.match(blog, /class="blog-entry" data-emblem="hourglass"/);
   const autoEmblem = html => html.match(/class="blog-entry" data-emblem="(quill|hourglass|book)"/)?.[1];
   assert.ok(autoEmblem(blog));
-  assert.match(read('research/paper'), /Paper content/);
+  assert.match(read('work/paper'), /Paper content/);
   assert.match(read('blog/newer'), /<img\b[^>]*src="\/preview\/_astro\//);
   const downloads = join(cwd, 'dist/downloads');
   assert.match(home, /href="\/preview\/downloads\/about\/cv\.pdf"/);
   assert.match(home, /href="\/preview\/downloads\/about\/sections\/late\/slides\.pptx"/);
-  assert.ok(read('research/paper').includes('/preview/downloads/research/paper/' + encodeURIComponent('论文 2026.pdf') + '#page=2'));
+  assert.ok(read('work/paper').includes('/preview/downloads/research/paper/' + encodeURIComponent('论文 2026.pdf') + '#page=2'));
   assert.equal(readFileSync(join(downloads, 'research/paper/论文 2026.pdf'), 'utf8'), 'published paper');
   assert.ok(existsSync(join(downloads, 'blog/newer/data.csv')));
   assert.match(read('blog/older'), /href="\/preview\/downloads\/blog\/older\/slides\.pptx"/);
   assert.ok(!existsSync(join(downloads, 'blog/newer/unused.zip')));
   assert.ok(!existsSync(join(downloads, 'blog/secret/private.pdf')));
   assert.doesNotMatch(home + blog + research, /hidden-item/);
-  for (const kind of ['blog', 'research']) assert.ok(!existsSync(join(cwd, 'dist', kind, 'hidden-item')));
-  write('about/sections/experience/index.md', '---\ntitle: History\nformat: records\nplacement: card\nemblem: butterfly\n---\n- 2027 | Next role | Updated activities');
+  for (const kind of ['blog', 'work']) assert.ok(!existsSync(join(cwd, 'dist', kind, 'hidden-item')));
+  write('about/sections/experience/index.md', '---\ndraft: false\ntitle: History\nformat: records\nplacement: card\nemblem: butterfly\n---\n- 2027 | Next role | Updated activities');
   write('about/index.md', `---\ntitle: New profile\nsample: false\n${contacts}\n---\nShort bio\n\n[CV](./files/cv.pdf)`);
-  write('blog/newer/index.md', '---\ntitle: New title\ndate: "2026-12-21"\n---\nUpdated text');
-  write('research/auto-a/index.md', '---\ntitle: Updated project\nkind: Project\ndescription: Brief\n---\nUpdated text');
-  write('research/paper/index.md', '---\ntitle: Revised paper\nemblem: laptop\nkind: Paper\ndescription: Brief\n---\nNew research');
-  write('research/device/index.md', '---\ntitle: A device\nemblem: chip\ndescription: Brief\n---\nDevice');
-  write('research/robot/index.md', '---\ntitle: Robot\nemblem: arm\nkind: Project\ndescription: Brief\n---\nRobot');
+  write('blog/newer/index.md', '---\ndraft: false\ntitle: New title\ndate: "2026-12-21"\n---\nUpdated text');
+  write('research/auto-a/index.md', '---\ndraft: false\ntitle: Updated project\nkind: Project\ndescription: Brief\n---\nUpdated text');
+  write('research/paper/index.md', '---\ndraft: false\ntitle: Revised paper\nemblem: laptop\nkind: Paper\ndescription: Brief\n---\nNew research');
+  write('research/device/index.md', '---\ndraft: false\ntitle: A device\nemblem: chip\ndescription: Brief\n---\nDevice');
+  write('research/robot/index.md', '---\ndraft: false\ntitle: Robot\nemblem: arm\nkind: Project\ndescription: Brief\n---\nRobot');
   build();
   const updated = read('');
   assert.doesNotMatch(updated + read('about'), noindex);
   assert.match(updated, /Short bio/);
+  assert.match(updated, /class="bio-page" href="\/preview\/about\/interests\/"/);
+  assert.doesNotMatch(read('about/interests'), noindex);
   assert.match(updated, /Updated activities/);
   assert.doesNotMatch(updated, /Extended biography|profile-bio|class="sample-label"|data-preview=|Short position/);
   for (const href of ['mailto:author@example.org', 'https://github.com/demo-author', 'https://www.kaggle.com/demo_author', 'https://scholar.google.com/citations?user=demo_ID']) {
@@ -246,11 +267,11 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
   assert.doesNotMatch(read('about'), /Complete work history/);
   assert.equal(autoEmblem(read('blog')), autoEmblem(blog));
   // 改标题不改变自动配图，新名称与同一装置的旧名称渲染结果一致。
-  assert.deepEqual(researchArt(read('research')), researchArt(research));
+  assert.deepEqual(researchArt(read('work')), researchArt(research));
   assert.match(read('blog'), /New title/);
   assert.match(read('blog/newer'), /Updated text/);
-  assert.match(read('research'), /Revised paper/);
-  assert.match(read('research/paper'), /New research/);
+  assert.match(read('work'), /Revised paper/);
+  assert.match(read('work/paper'), /New research/);
   assert.ok(!existsSync(join(downloads, 'research/paper/论文 2026.pdf')));
   assert.ok(existsSync(join(downloads, 'about/cv.pdf')));
 });

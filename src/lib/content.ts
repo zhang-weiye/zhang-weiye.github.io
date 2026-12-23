@@ -1,5 +1,7 @@
 /** 页面共用的公开内容查询。列表、详情和附件必须遵循同一份可见性规则。 */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { sitePath } from './paths';
+import { blogPage, site, workPage } from './site';
 
 type DatedEntry = CollectionEntry<'research'> | CollectionEntry<'blog'>;
 
@@ -17,18 +19,13 @@ function newestFirst(a: DatedEntry, b: DatedEntry) {
   return bDate.getTime() - aDate.getTime() || byId(a, b);
 }
 
-export interface AboutCard {
-  entry: CollectionEntry<'about'> | CollectionEntry<'aboutSections'>;
-  title: string;
-  slug: string | undefined;
-}
+type AboutSection = CollectionEntry<'aboutSections'>;
 
-/** 首页和详情共享卡片顺序、标题与地址。简介用 /about/，不占用小节的目录名。 */
-export async function getAboutPage(): Promise<{
-  intro: CollectionEntry<'about'>;
-  sections: CollectionEntry<'aboutSections'>[];
-  cards: AboutCard[];
-}> {
+/**
+ * 同一批非草稿数据供首页、子页和附件使用。独立页面只在首页出现入口，
+ * 履历仅汇总 card 小节。保持 sections 完整以便枚举各页的附件。
+ */
+export async function getAboutPage() {
   const [intro, sections] = await Promise.all([
     getEntry('about', 'index'),
     getCollection('aboutSections', ({ data }) => !data.draft),
@@ -36,11 +33,14 @@ export async function getAboutPage(): Promise<{
   if (!intro) throw new Error('Missing the Home introduction at content/about/index.md.');
 
   sections.sort((a, b) => a.data.order - b.data.order || byId(a, b));
-  const cards: AboutCard[] = [{ entry: intro, title: intro.data.cardTitle, slug: undefined }];
-  for (const entry of sections) {
-    if (entry.data.placement === 'card') cards.push({ entry, title: entry.data.title, slug: entry.id });
-  }
-  return { intro, sections, cards };
+  const withPlacement = (placement: AboutSection['data']['placement']) =>
+    sections.filter(section => section.data.placement === placement);
+  return {
+    intro, sections,
+    chapters: sections.filter(section => section.data.placement !== 'page'),
+    pages: withPlacement('page'),
+    cv: withPlacement('card'),
+  };
 }
 
 /** 获取公开研究记录。以后按 kind、tags 分类可在这一层扩展。 */
@@ -55,7 +55,7 @@ export async function listBlog(): Promise<CollectionEntry<'blog'>[]> {
   return entries.sort(newestFirst);
 }
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
+const dateFormatter = new Intl.DateTimeFormat(site.dateLocale, {
   year: 'numeric',
   month: 'short',
   day: 'numeric',
@@ -65,4 +65,44 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
 /** 以 UTC 格式化日历日期，防止本地与发布服务的时区造成日期偏移。 */
 export function formatDate(date: Date) {
   return dateFormatter.format(date);
+}
+
+/** 兼容旧版 experience 目录，所有新小节均可明确选择时间线或简表。 */
+export function recordDisplay(entry: AboutSection) {
+  if (entry.data.format !== 'records') return;
+  return entry.data.display ?? (entry.id === 'experience' ? 'timeline' : 'list');
+}
+
+export type Listing = 'work' | 'blog';
+export const listings = { work: workPage, blog: blogPage } as const;
+
+/** 只有启用的区块才渲染，也只有它们的文档能被下载。 */
+export async function listBlocks(section: Listing) {
+  const entries = section === 'work' ? await getCollection('workBlocks') : await getCollection('blogBlocks');
+  return entries.filter(({ data }) => !data.draft && listings[section].blocks.includes(data.placement))
+    .sort((a, b) => a.data.order - b.data.order || byId(a, b));
+}
+
+/** 第一页沿用栏目地址，额外分页使用两段路径，避免与文章短名冲突。 */
+export function listPath(section: Listing, page = 1) {
+  return sitePath(listings[section].path + (page > 1 ? 'page/' + page + '/' : ''));
+}
+
+/** 按排序后的索引计算回链。静态路径生成时只排一次序，无需逐篇重新查询。 */
+export function getEntryListPath(section: Listing, index: number) {
+  const config = listings[section];
+  return listPath(section, config.blocks.includes('entries') ? Math.floor(index / config.pageSize) + 1 : 1);
+}
+
+/** 分页只影响列表。隐藏 entries 不会撤销发布，单篇下架请使用 draft。 */
+export function pageCount(section: Listing, total: number) {
+  const config = listings[section];
+  return config.blocks.includes('entries') ? Math.max(1, Math.ceil(total / config.pageSize)) : 1;
+}
+
+/** 只有超出首页容量的条目才生成额外网页。 */
+export function additionalPages(section: Listing, total: number) {
+  return Array.from({ length: pageCount(section, total) - 1 }, (_, i) => ({
+    params: { page: String(i + 2) }, props: { page: i + 2 },
+  }));
 }

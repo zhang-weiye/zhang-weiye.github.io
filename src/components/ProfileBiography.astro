@@ -1,6 +1,11 @@
 ---
-import BotanicalVine from './BotanicalVine.astro';
+import { homePage } from '../lib/site';
+import type { CollectionEntry } from 'astro:content';
 import { sitePath } from '../lib/paths';
+import BotanicalVine from './BotanicalVine.astro';
+
+interface Props { pages: CollectionEntry<'aboutSections'>[] }
+const { pages } = Astro.props;
 
 /**
  * 先让 Astro 解析 Markdown 图片和附件，再以第一条分隔线划分简介。
@@ -12,11 +17,19 @@ const lead = divider ? html.slice(0, divider.index) : html;
 const extra = divider ? html.slice(divider.index + divider[0].length).trim() : '';
 ---
 <div class="bio-copy" set:html={lead} />
-<div class="bio-actions">
-  {extra && <details id="profile-bio" class="bio-more">
-    <summary><span class="closed-label">More about me</span><span class="open-label">Show less</span></summary>
-    <div class="bio-copy" set:html={extra} />
-  </details>}
-  <a class="profile-cv" href={sitePath('about/')}>View CV <span aria-hidden="true">→</span></a>
-  <BotanicalVine />
-</div>
+{(extra || pages.length > 0) && (
+  <div class="bio-actions">
+    {extra && (
+      <details id="profile-bio" class="bio-more">
+        <summary><span class="closed-label">{homePage.more}</span><span class="open-label">{homePage.less}</span></summary>
+        <div class="bio-copy" set:html={extra} />
+      </details>
+    )}
+    {pages.map(page => (
+      <a class="bio-page" href={sitePath('about/' + page.id + '/')}>
+        {page.data.title} <span aria-hidden="true">→</span>
+      </a>
+    ))}
+    <BotanicalVine />
+  </div>
+)}

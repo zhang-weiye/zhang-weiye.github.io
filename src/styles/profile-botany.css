@@ -37,7 +37,7 @@
   height: auto;
   margin: -.4em 0 -.4em -.43em;
 }
-#experience .chapter-heading .botanical-spray { width: clamp(99px,16.5cqi,140px); margin-left: -.63em; }
+.profile-chapter[data-display="timeline"] .chapter-heading .botanical-spray { width: clamp(99px,16.5cqi,140px); margin-left: -.63em; }
 .chapter-heading .botanical-spray > svg { filter: saturate(1.15) brightness(1.09); }
 .vine {
   pointer-events: none;
@@ -69,13 +69,12 @@
   height: min(100%, 440px);
   opacity: var(--engaged);
 }
+/* 整条藤蔓在两个入口下方随简介点亮，留足叶片舒展的空间。 */
 .bio-actions .vine-line {
-  position: absolute;
-  top: 3px;
-  right: 0;
-  width: calc(100% - 15.5em);
-  transform: scaleX(-1);
-  opacity: var(--engaged);
+  flex: 0 0 100%;
+  width: 100%;
+  height: clamp(24px, 3.85cqi, 32px);
+  opacity: calc(.32 + var(--engaged) * .68);
 }
 .profile-intro::before, .chapter-heading::before {
   content: "";
@@ -97,14 +96,14 @@
     transform: rotate(calc(-26deg * (1 - var(--engaged)))) scale(var(--engaged));
     transition: transform 340ms cubic-bezier(.28,.58,.25,1.32) calc(var(--unwind) * var(--engaged));
   }
-  .profile-cv span, .profile summary::after { transition: transform 210ms var(--settle); }
-  .profile-cv:is(:hover,:focus-visible) span { transform: translateX(4px); }
+  .bio-page span, .profile summary::after { transition: transform 210ms var(--settle); }
+  .bio-page:is(:hover,:focus-visible) span { transform: translateX(4px); }
   .profile summary:is(:hover,:focus-visible)::after { transform: scale(1.23); }
-  .profile-chapter:has(:focus-visible), .hero-content:has(.profile-intro :focus-visible) :is(.profile-intro, .hero-heading) { --engaged: 1; }
+  .profile-chapter:has(:focus-visible), .hero-content:has(.profile-intro :focus-visible:not([data-framed], .portrait-viewer *)) :is(.profile-intro, .hero-heading) { --engaged: 1; }
   .hero-scene:has(.world-portal:is(:hover,:focus-visible)) .name-sprig { --engaged: 1; }
   @media (hover: hover) and (pointer: fine) {
     body:not([data-crossing]) .profile-chapter:hover,
-    body:not([data-crossing]) .hero-content:has(.profile-intro:hover, .name-sprig:hover, .profile-role:hover) :is(.profile-intro, .hero-heading) { --engaged: 1; }
+    body:not([data-crossing]) .hero-content:not(:has(.profile-portrait[data-framed]:hover, .portrait-viewer[open])):has(.profile-intro:hover, .name-sprig:hover, .profile-role:hover) :is(.profile-intro, .hero-heading) { --engaged: 1; }
   }
   @media (hover: none) {
     .profile-chapter:has(.chapter-heading[data-growing]),
@@ -123,9 +122,9 @@
   .vine-margin { left: calc(0px - var(--mobile-reading-inset) + 2px); width: calc(var(--mobile-reading-inset) - 5px); height: min(100%, 450px); }
 }
 @container hero-copy (max-width: 35rem) {
-  .bio-actions .vine-line { display: none; }
+  .bio-actions .vine-line { height: 22px; }
   .chapter-heading .botanical-spray { width: min(26cqi,110px); }
-  #experience .chapter-heading .botanical-spray { width: min(28cqi,116px); }
+  .profile-chapter[data-display="timeline"] .chapter-heading .botanical-spray { width: min(28cqi,116px); }
   .chapter-name .vine-line { height: 27px; }
 }
 @container hero-copy (max-width: 26rem) {

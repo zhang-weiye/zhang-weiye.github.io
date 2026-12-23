@@ -1,7 +1,7 @@
 ---
 title: "小节标题"
 order: 10 # 数字小的排在前面
-placement: section # 改为 card 可同时纳入 CV 并生成独立详情页
+placement: section # card 同时进首页、CV 和详情。page 只在首页放链接，正文独立显示
 format: markdown # 结构化履历可改为 records，正文格式见 docs/writing.md
 emblem: branch # 可选 branch、bloom、butterfly
 draft: true

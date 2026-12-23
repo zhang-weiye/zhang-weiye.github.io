@@ -3,23 +3,35 @@ import type { InferGetStaticPropsType } from 'astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import ProfileSection from '../../components/ProfileSection.astro';
 import { getAboutPage } from '../../lib/content';
+import { homePage } from '../../lib/site';
 import { sitePath } from '../../lib/paths';
 import '../../styles/profile.css';
 
-/** 可打印履历和独立小节共用同一份记录。 */
+/** 履历汇总与独立页面分开生成，避免把个人兴趣写进 CV。 */
 export async function getStaticPaths() {
-  const { intro, cards, sections } = await getAboutPage();
-  return cards.map(({title, slug}) => ({
-    params: {slug}, props: {intro, title: slug ? title : intro.data.title, parts: sections.filter(section => section.data.placement === 'card' && (!slug || section.id === slug)), full: !slug},
-  }));
+  const { intro, cv, pages } = await getAboutPage();
+  return [
+    { params: { slug: undefined }, props: { intro, parts: cv, full: true } },
+    ...[...cv, ...pages].map(entry => ({
+      params: { slug: entry.id }, props: { intro, parts: [entry], full: false },
+    })),
+  ];
 }
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { intro, title, parts, full } = Astro.props;
+const { intro, parts, full } = Astro.props;
+const title = full ? intro.data.title : parts[0].data.title;
+const standalone = !full && parts[0].data.placement === 'page';
+const meta = standalone ? parts[0].data.summary
+  : intro.data.sample ? homePage.sampleCV : full ? homePage.cv : intro.data.title;
 ---
-<ReadingLayout title={title} world="nature" noindex={intro.data.sample} backHref={sitePath()} backLabel="Back to Home">
-  <Fragment slot="meta">{intro.data.sample ? 'Fictional profile · Example CV' : intro.data.title}</Fragment>
-  {full && <p>{intro.data.role}</p>}
-  {full && intro.data.contacts?.email && <p>{intro.data.contacts.email}</p>}
+<ReadingLayout title={title} world="nature" noindex={intro.data.sample} backHref={sitePath()} backLabel={homePage.back}>
+  <Fragment slot="meta">{meta}</Fragment>
+  {full && (intro.data.role || intro.data.contacts?.email) && (
+    <div class="cv-identity">
+      {intro.data.role && <p>{intro.data.role}</p>}
+      {intro.data.contacts?.email && <p>{intro.data.contacts.email}</p>}
+    </div>
+  )}
   {parts.map(entry => <section class="cv-section">
     {full && <h2>{entry.data.title}</h2>}
     <ProfileSection entry={entry} full />

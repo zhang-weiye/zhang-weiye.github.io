@@ -1,0 +1,100 @@
+/** 在独立的测试进程里模拟空闲队列和图片请求，避免等待真实网络或定时器。 */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+/** 每个用例使用独立的主题缓存。只模拟预热策略实际读取的浏览器接口。 */
+async function setup(t) {
+  const images = [], idle = [], handlers = new Map();
+  const reduced = { matches: false }, connection = {};
+  const worlds = ['nature', 'technology', 'magic'];
+  const sources = Object.fromEntries(worlds.map(world => [world, ['art', 'texture', 'rail'].map(part => world + '/' + part)]));
+  const document = {
+    readyState: 'complete', body: { dataset: { world: 'nature' } },
+    fonts: { load: async () => [] },
+    addEventListener: (name, fn) => handlers.set(name, fn),
+    querySelector(selector) {
+      if (selector === '.hero-artboard') return { dataset: { worldArt: JSON.stringify(sources) } };
+      if (selector === '.world-portal') return { dataset: { portalWorld: 'technology' } };
+      return null;
+    },
+  };
+  const globals = {
+    document, navigator: { connection },
+    window: { setTimeout() { assert.fail('支持空闲回调时不能额外引入固定等待'); } },
+    requestIdleCallback: fn => idle.push(fn),
+    Image: class {
+      naturalWidth = 1;
+      decodes = 0;
+      constructor() { images.push(this); }
+      async decode() { this.decodes++; }
+    },
+    Element: class { closest() { return this; } },
+    PointerEvent: class {},
+    MutationObserver: class {},
+  };
+  for (const [name, value] of Object.entries(globals)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+    t.after(() => old ? Object.defineProperty(globalThis, name, old) : Reflect.deleteProperty(globalThis, name));
+  }
+  const { warmWorlds, preparePaint } = await import('../src/scripts/world-paint.ts?' + encodeURIComponent(t.name));
+  warmWorlds(reduced);
+  return { images, idle, handlers, reduced, connection, preparePaint };
+}
+
+test('先准备主环目标，下一次空闲立即补反向', async t => {
+  const { idle, images } = await setup(t);
+  await idle.shift()();
+  assert.deepEqual(images.map(image => image.src), ['technology/art', 'technology/texture', 'technology/rail']);
+  assert.ok(images.every(image => image.fetchPriority === 'low'));
+  assert.equal(idle.length, 1);
+  await idle.shift()();
+  assert.equal(images.length, 6);
+  assert.equal(images[3].src, 'magic/art');
+  assert.ok(images.every(image => image.fetchPriority === 'low'));
+});
+
+test('聚焦与点击合并正在进行的解码，后续导航仍能复核', async t => {
+  const { idle, handlers, images, preparePaint } = await setup(t);
+  await idle.shift()();
+  handlers.get('focusin')({ target: Object.assign(new Element(), { dataset: { navWorld: 'magic' } }) });
+  assert.equal(images[3].fetchPriority, 'high');
+  assert.equal((await preparePaint('magic')).image, images[3]);
+  await idle.shift()();
+  assert.equal(images.length, 6);
+  assert.equal(images[3].decodes, 1);
+  await preparePaint('magic');
+  assert.equal(images[3].decodes, 2);
+});
+
+test('反向回调遇到转场、切页或新调度时丢弃旧目标', async t => {
+  const { idle, handlers, images } = await setup(t);
+  await idle.shift()();
+  const old = idle.shift();
+  document.body.dataset.crossing = 'release';
+  old();
+  delete document.body.dataset.crossing;
+  document.body.dataset.world = 'technology';
+  old();
+  document.body.dataset.world = 'nature';
+  handlers.get('visibilitychange')();
+  old();
+  assert.equal(images.length, 3);
+});
+
+test('空闲回调再次检查省流、弱网、后台、减少动效与转场，实际导航仍能准备', async t => {
+  const { idle, images, connection, reduced, preparePaint } = await setup(t);
+  const warm = idle.shift();
+  for (const [target, key, value] of [
+    [connection, 'saveData', true], [connection, 'effectiveType', '2g'],
+    [document, 'hidden', true], [reduced, 'matches', true], [document.body.dataset, 'crossing', 'gather'],
+  ]) {
+    const previous = target[key];
+    target[key] = value;
+    await warm();
+    assert.equal(images.length, 0);
+    target[key] = previous;
+  }
+  connection.saveData = true;
+  assert.equal((await preparePaint('magic')).image.fetchPriority, 'high');
+});

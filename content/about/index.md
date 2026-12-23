@@ -3,6 +3,7 @@ title: Rowan Lin
 cardTitle: Biography
 description: Fictional AI research profile for a layout test.
 emblem: branch
+portrait: ./figures/portrait.png
 sample: true
 contacts:
   email: rowan.lin@example.org

@@ -31,10 +31,13 @@ test('三种模板创建草稿，保留中文、标点和合法闰日', (t) => {
     assert.match(text, /^draft: true$/m);
     assert.match(text, type === 'section' ? /^order: 10/m : /^date: "2024-02-29"$/m);
     if (type === 'research') {
-      assert.match(text, /^kind: /m);
+      assert.match(text, /^# status: /m);
       assert.match(text, /^description: /m);
     }
-    for (const dir of ['figures', 'files']) assert.ok(existsSync(join(item, dir)));
+    for (const dir of ['figures', 'files']) {
+      assert.ok(existsSync(join(root, 'templates', type, dir)), '复制文件夹和命令创建的材料目录应当一致');
+      assert.ok(existsSync(join(item, dir)));
+    }
   }
 });
 
@@ -77,4 +80,24 @@ test('拒绝通过符号链接写入其他目录', (t) => {
   symlinkSync(outside, join(root, 'content/blog'), 'junction');
   assert.equal(run('blog', 'escape').status, 1);
   assert.equal(existsSync(join(outside, 'escape')), false);
+});
+
+test('Work 别名、首页记录、独立页和列表区块从对应的模板创建', (t) => {
+  const { root, run } = fixture(t);
+  const cases = [
+    ['work', 'research', 'research'], ['work-block', 'blocks/work', 'block'],
+    ['blog-block', 'blocks/blog', 'block'], ['page', 'about/sections', 'page'],
+    ['records', 'about/sections', 'records'], ['experience', 'about/sections', 'experience'],
+    ['interests', 'about/sections', 'interests'],
+  ];
+  for (const [type, parent, template] of cases) {
+    const source = readFileSync(join(root, 'templates', template, 'index.md'), 'utf8');
+    const args = type === 'work' ? ['--date', '2026-04-03'] : [];
+    const result = run(type, 'my-' + type, '--title', 'New entry', ...args);
+    assert.equal(result.status, 0, result.stderr);
+    const created = readFileSync(join(root, 'content', parent, 'my-' + type, 'index.md'), 'utf8');
+    assert.equal(created, source.replace(/^title: .*$/m, 'title: "New entry"').replace(/^date: .*$/m, 'date: "2026-04-03"'));
+  }
+  assert.equal(run('research', 'my-work').status, 1);
+  assert.equal(run('introduction', 'new').status, 1);
 });

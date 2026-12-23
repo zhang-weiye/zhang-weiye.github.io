@@ -1,14 +1,18 @@
 ---
-title: "研究标题"
-kind: "Project" # 例如 Paper 或 Project
-description: "用一两句话概括研究问题和主要结果。"
-date: "2026-01-01" # 没有明确日期时可以删除这一行
+title: "项目标题"
+description: "写一句话说明解决的问题、自己的工作或主要结果。"
+date: "2026-01-01" # 没有日期可删除这一行
 draft: true
-# emblem: laptop  # 可选 laptop、chip、arm。省略后按目录名自动选图
-# tags: [research]
+# status: "In progress"  # 显示在日期旁
+# contribution: "我负责……"  # 仅在详情页展示
+# emblem: laptop # 也可选 chip、arm，省略后按目录名自动选图
+# tags: [retrieval]
+# kind: "Project" # 预留分类，不显示
+# 需要资源时去掉下面每行开头的 # 和一个空格，换成真实地址。label 可选。
 # links:
-#   - label: "Code"
-#     url: "https://github.com/用户名/仓库名"
+#   - url: "https://github.com/USERNAME/REPOSITORY"
+#   - url: "https://huggingface.co/datasets/USERNAME/DATASET"
+#     label: "Dataset"
 ---
 
-<!-- 在下方写研究详情，图片放 figures/，附件放 files/。替换示例内容并核对链接后将 draft 改为 false。 -->
+在这里说明方法、证据、局限或论文信息。图片放 figures/，附件放 files/。
