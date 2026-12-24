@@ -65,7 +65,7 @@ npm run site -- preview --drafts
 | 新增项目、论文 | [research](../templates/research/) | `content/research/<英文短名>/`，显示在 Work |
 | 新增文章 | [blog](../templates/blog/) | `content/blog/<英文短名>/` |
 | 在 Work 或 Blog 列表上方或下方写一段文字 | [block](../templates/block/) | `content/blocks/work/<英文短名>/` 或 `content/blocks/blog/<英文短名>/` |
-| 改内容来源、栏目名、按钮、列表顺序、分页 | [五个设置文件](../content/settings/) | 直接修改对应文件，见[页面文字和区块](#页面文字和区块) |
+| 改内容来源、分享卡片、栏目名、按钮、列表顺序和分页 | [六个设置文件](../content/settings/) | 直接修改对应文件，见[页面文字和区块](#页面文字和区块) |
 
 **一项内容一个文件夹。** 名字只用小写英文字母、数字和单个连字符，例如 `my-project`。每个文件夹只有一份 `index.md`，图片与下载分别放在同级的 `figures/`、`files/`。两个条目可以有同名文件。引用的素材必须与正文同时或提前提交。正文写在第二条 `---` 之后。
 
@@ -178,6 +178,8 @@ contacts:
 
 ### 首页个人照与正文配图
 
+Home 的分享卡片默认用当前来源的生活照另裁一张横图。只调整分享图时，改 [`share.md` 的 `home` 设置](sharing.md#改全站或一个栏目)，无需换掉首页照片。
+
 如需个人照，把一张照片放在 `content/about/figures/`。在 [首页简介](../content/about/index.md) 开头两行 `---` 之间填写文件名，并按需添加图片说明。
 
 ```yaml
@@ -254,6 +256,7 @@ Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮
 | 设置文件 | 能改什么 |
 | --- | --- |
 | [sources.md](../content/settings/sources.md) | 为 Home、Work、Blog 分别[选择演示或正式内容](#选择各栏的内容来源) |
+| [share.md](../content/settings/share.md) | 正式域名、链接分享标题、简介、封面和搜索收录。[单篇覆盖与裁切预览](sharing.md) |
 | [site.md](../content/settings/site.md) | 站点名、语言、日期地区、跳转与返回、分页按钮、404。`reading` 设置目录、复制、图片放大和引用等阅读文案。中文可用 `language: zh-CN` 和 `dateLocale: zh-CN` |
 | [home.md](../content/settings/home.md) | 导航名、空白提示、展开收起、示例和联系按钮、履历及辅助标签。用 `showRole` 和 `showContacts` 控制首页身份与联系方式 |
 | [work.md](../content/settings/work.md) | 栏目名、空列表提示、贡献标题、资源标题与检索提示、区块顺序及每页数量 |
@@ -273,12 +276,13 @@ Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮
 
 | 类型 | 文件 | 必填 | 可选 |
 | --- | --- | --- | --- |
-| [研究模板](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`description`、`draft` | `date`、`status`、`contribution`、`links`、`tags`、`emblem`、`kind`、`toc`、`references` |
-| [博客模板](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date`、`draft` | `description`、`tags`、`emblem`、`toc`、`references` |
+| [研究模板](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`description`、`draft` | `date`、`status`、`contribution`、`links`、`tags`、`emblem`、`kind`、`toc`、`references`、`share` |
+| [博客模板](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date`、`draft` | `description`、`tags`、`emblem`、`toc`、`references`、`share` |
 
 Work 栏目使用 `/work/`，每个项目的网址为 `/work/<目录名>/`。写作目录仍为 `content/research/`。
 
 - `title` 已生成主标题。正文从 `##` 开始。默认在二级标题满 4 个时显示目录，可用 `toc: true` 或 `toc: false` 手动控制。`references` 用来登记[正文引用的文献](markdown.md#脚注和文献)。
+- 默认沿用单篇的标题与摘要。需要单独的分享文字、图片或收录设置时，在文件头加入 [`share:`](sharing.md#只改一篇)。
 - 日期写作 `"YYYY-MM-DD"`，从新到旧排列，同日按目录名排列。没有日期的研究放在末尾。未来日期也会立即发布。
 - Work 用 `description` 在卡片写一句话说明贡献。`status` 随日期展示，按实际进度填写，未填不显示。`contribution` 只在详情开头说明个人分工。论文题录、方法、证据和局限可用正文小标题组织。`tags` 在详情显示，`kind` 预留分类。
 - 草稿用 `draft: true`，完成后改为 `false`。删除整个条目目录也会让旧网址失效。

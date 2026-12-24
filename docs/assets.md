@@ -6,6 +6,12 @@
 - 三个入口的底色、纹理、光影、原画和左饰固定在导航下，正文和卡片在其上滚动。原画在相同视口中共用圆心、直径与右侧裁切。
 - 字体的授权和来源记录位于 `licenses/fonts/`。仓库中的内容配图和网页使用的绘画资源分目录管理。
 
+## 分享图与站点图标
+
+日常更换封面只需按[分享设置](sharing.md)填写 Markdown。横图按原图方向和所设焦点裁成 1200 × 630 的 JPEG。生成的 `/share/cards/` 图片按内容命名，原图不改动。不要直接编辑构建目录中的衍生文件。
+
+[默认分享图](../public/share/universe.jpg)按自然、科技、魔法排列，使用 `src/assets/artwork/` 中的原画和底纹，不含姓名或个人照。[站点图标](../public/favicon.svg)是独立矢量源，三道弧线围住中心星芒。更换基础设计后可运行 `node scripts/branding.mjs`，重建 `public/share/universe.jpg` 与 `public/favicon.ico`。后者内含 16、32、48、64 像素的透明图标。提交前检查深浅背景、16 像素缩略效果和分享图四边。
+
 ## 首页个人照
 
 个人照默认无硬边框。竖幅采用 4∶5 窗口，暖金断笔与左下叶影呼应，姓名、身份和联系方式按照片高度居中。姓名左边的缩略图和原图共用一份源文件。缩略图使用 `src/assets/portrait/canopy-stroke.svg` 的边缘轮廓和一张透明的 `sunlit-foliage.webp`，用不同裁切分别控制近处和远处的叶片。`PortraitLight.astro` 绘制逆光笔触，`portrait-light.css` 让光沿 `light-stem.svg` 连接到姓名下方的藤蔓。悬停或键盘聚焦仅触发一次，移出时复位。启用减少动效时保留静态枝叶。点开大图时不叠加笔触、叶片或滤镜。

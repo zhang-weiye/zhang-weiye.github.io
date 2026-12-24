@@ -30,6 +30,8 @@ Blog 和 Work 都只用 Markdown 写正文。需要目录、图注、代码、�
 
 ## 4. 核对清单，再发布
 
+运行 `npm run site -- preview`，打开终端给出的[分享预览](sharing.md)。查看标题、简介、封面裁切和搜索收录。需要调整时改[分享设置](../content/settings/share.md)，或在单篇文件头加 `share:`。
+
 1. 运行 `npm run preflight -- --html`，打开终端显示的[本机清单](deployment.md#发布前清单)。核对新增、更新、撤下和草稿。留意示例残留、旧网址变化、缺图及附件提示。按提示修正后重新检查。
 2. [准备 Chrome 或 Chromium](maintenance.md#预览与测试)，运行 `npm run site -- test`。通过后用 `npm run preview` 查看静态网站。
 3. 用 `npm run site -- status` 看变更。按[保存与发布](maintenance.md#保存与发布)仅保存选定路径，再用 `npm run site -- publish --dry-run` 离线预演。实际发布必须从本地 `main` 推送，远端检查通过才会部署。

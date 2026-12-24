@@ -32,6 +32,7 @@
 | 首页新增一节 | [小节模板](templates/section/) | 复制到首页小节目录后改名。用 Markdown 写图文，设 `placement: card` 可将本节加入 CV 并生成详情页 |
 | 新增 Work 项目 | [项目目录](content/research/) · [模板](templates/research/index.md) | 填写标题和摘要，可选 `laptop`、`chip` 或 `arm` 插画，用 `links` 添加项目资源 |
 | 修改导航名、返回文案、阅读按钮、展开按钮、空列表 | [公共设置](content/settings/site.md) · [Home](content/settings/home.md) · [Work](content/settings/work.md) · [Blog](content/settings/blog.md) | 改 `label` 可同步栏目名和返回提示，保留原网址。公共设置中的 `reading` 管目录、复制、放大等文案 |
+| 修改分享标题、介绍、封面和搜索收录 | [分享设置](content/settings/share.md) · [填写与预览](docs/sharing.md) | Home 默认跟随生活照，Work 和 Blog 使用三幅主画。单篇在 `index.md` 中写 `share:` |
 | 重新排列区块、调整分页 | [页面设置](content/settings/) | 改 `blocks` 的顺序，Work 和 Blog 用 `pageSize` 设置每页容量，默认 12 条 |
 | 在列表上下添加图文 | [Work 区块](content/blocks/work/) · [Blog 区块](content/blocks/blog/) | 复制 [block](templates/block/) 到对应目录，改名后填写正文和显示位置 |
 | 新博客 | [博客目录](content/blog/) · [模板](templates/blog/index.md) | 填写标题、日期和正文，图片放 `figures/`，下载资料放 `files/` |
@@ -71,7 +72,7 @@ npm ci
 npm run site -- preview
 ```
 
-打开终端显示的本机地址。附加 `--real` 可临时查看全部正式内容，`--demo` 查看全部演示。按 `Ctrl+C` 停止，重新运行 `npm run site -- preview` 即按各栏设置预览。
+打开终端显示的本机地址。另一个[分享预览](docs/sharing.md#先看一张卡片)链接可检查横图裁切和搜索收录，预览页仅在本机开发时提供。附加 `--real` 可临时查看全部正式内容，`--demo` 查看全部演示。按 `Ctrl+C` 停止，重新运行 `npm run site -- preview` 即按各栏设置预览。
 
 ### 先在本机写一篇草稿
 
@@ -116,6 +117,7 @@ npm run preflight -- --html
 - **编程智能体**从 [AGENTS.md](AGENTS.md) 起步。里面列出阅读顺序、修改边界和验证方法。
 - **开发者**先看 [目录与分层](docs/architecture.md)，调整主题时再看 [图像与字体](docs/assets.md)。
 - **性能测量**见 [桌面性能对照](docs/performance.md)，包括双向预加载、长列表和测量限制。
+- **搜索与订阅**见[站点地图、收录规则和 Blog RSS](docs/sharing.md#搜索收录与订阅)。演示条目和本机草稿不进入正式索引。
 - **发布维护**见 [部署、检查与回退](docs/deployment.md)。`npm run verify` 包含类型检查、Node 测试、生产构建和浏览器回归。请先[准备 Chrome 或 Chromium](docs/maintenance.md#预览与测试)。`npm run preview` 在本地查看构建结果。
 
 网站基于 Astro 生成静态 HTML。字体许可与来源保存在 [licenses/fonts](licenses/fonts/SOURCES.md)。

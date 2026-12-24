@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `examples/` | 独立的演示内容 | 与正式资料目录同构，不放第二套设置，生活照和虚构履历仅在这里维护 |
 | `content/about/` | 简介、联系方式和首页小节 | `placement` 控制是否纳入履历，`format` 区分普通 Markdown 和按行填写的记录 |
-| `content/settings/` | 全站与各页的文字和布局设置 | sources 决定内容来源，site、home、work、blog 决定文字与布局。显示名与 URL、主题标识分开 |
+| `content/settings/` | 全站与各页的文字和布局设置 | sources 决定内容来源，site、home、work、blog 决定文字与布局。share 控制卡片与收录，figures 放共享封面。显示名与 URL、主题标识分开 |
 | `content/blocks/` | 列表的可选图文 | work、blog 下分别放首尾介绍、公告或资料，草稿及隐藏组不生成下载 |
 | `content/research/`、`content/blog/` | 研究与文章 | 每个 `<slug>/index.md` 同时驱动列表和详情 |
 | 条目下的 `figures/`、`files/` | 图片与下载材料 | 路径以各自的 Markdown 为起点。空目录中的 `.gitkeep` 用于保留入口 |
@@ -16,7 +16,7 @@
 | `.site-trash.local/` | 本机回收站 | 保存删除的本地条目，不作为网站来源，也不进入 Git 或部署产物 |
 | `templates/` | 九份作者模板 | 唯一简介只作填写参考，其他模板由网页复制与创建命令共用，默认草稿 |
 | `src/content.config.ts` | 文件发现与字段校验 | 目录名生成条目标识，字段规则复用 `lib/content-schemas.ts` |
-| `src/lib/` | 公共配置、查询与地址 | `settings.ts` 校验五份设置，`content-sources.ts` 把三栏来源映射为固定根目录，`site.ts` 组合文案、网址和主题，`work-resource.ts` 按域名识别资源，`content.ts` 处理公开范围、排序、日期，`paths.ts` 统一部署前缀，`world-art.ts` 生成网页用图和地址表，`emblems.ts` 定义卡片插图选项和默认选择 |
+| `src/lib/` | 公共配置、查询与地址 | `settings.ts` 校验六份设置，`content-sources.ts` 把三栏来源映射为固定根目录，`site.ts` 组合文案、网址和主题，`work-resource.ts` 按域名识别资源，`content.ts` 处理公开范围、排序、日期，`paths.ts` 统一部署前缀，`world-art.ts` 生成网页用图和地址表，`emblems.ts` 定义卡片插图选项和默认选择 |
 | `src/pages/` | 首页、404 和内容路由 | `index.astro` 组织 Home，`about/[...slug].astro` 生成 CV 和小节详情。`blog/`、`work/` 的 `index.astro` 管列表第一页，`page/[page].astro` 生成后续页，`[slug].astro` 生成详情。`downloads/` 生成下载地址 |
 | `src/layouts/` | 全站文档和阅读框架 | `SiteLayout` 管导航、页面信息和主题。`CollectionLayout` 编排可选图文和分页，`ReadingLayout` 管返回链接、标题、元数据及正文列 |
 | `src/components/` | 可复用展示 | `WorldMark` 绘制导航徽记，`CardArt` 放入插画，`EntryTitle` 提供详情链接和主题箭头，`CardInlay` 绘制可进入详情的卡片边缘，`HeroFrame` 放主画与场景，`ProfileBiography`、`ProfileSection`、`ResearchCard`、`BlogEntry` 渲染各页内容 |
@@ -26,6 +26,8 @@
 | `src/assets/fonts/`、`licenses/fonts/` | 字体源文件、来源和授权 | 字体由 Astro 打包，许可随构建复制 |
 | `src/assets/artwork/` | 绘画原件 | 三张 WebP 主画和三张 PNG 纹理，构建时由 Astro 导出用于网页的版本 |
 | `src/assets/nav/`、`panels/`、`marks/` | 轻量 SVG | 导航笔触和卡片底板由 CSS 引用。条目插图和首页枝叶作为局部 SVG 嵌入 |
+| `src/endpoints/` | 分享图路由 | 开发服务按当前图片清单返回横图，构建时仅输出实际使用的版本 |
+| `src/preview/` | 只在开发服务注册的[分享预览](sharing.md) | `SharePreview.astro` 显示本机横图、正式网址和收录原因，`share-preview.css` 只服务这个页面 |
 | `public/assets/` | 静态装饰和光影 | SVG 左饰与分隔线、光影和分隔线样式。这里的文件会原样公开 |
 | `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建条目，`preview-drafts.mjs` 在本机预览草稿，`preflight.mjs` 核对发布范围，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
 | `scripts/site.mjs`、`scripts/site/` | [统一维护入口](maintenance.md) | 分发内容操作、预览、测试、本地保存、远端上传和发布复查 |
@@ -95,6 +97,13 @@ Work 和 Blog 的详情共用一套正文处理。首次修改时可对照[写�
 2. **Markdown 解析**　`src/integrations/article-markdown.mjs` 按文件路径选择处理器，仅为正式、演示或草稿中的 Blog 文章与 Work 项目启用数学语法、代码原文保留、`output` 结果块和独立配图图注。沿用 Astro 的标题、配图与高亮处理以及共用附件规则。首页与列表附加区块走普通 Markdown。
 3. **静态正文**　`src/lib/article.mjs` 组织正文处理，`src/lib/article-math.mjs` 在构建时排版公式并处理编号与跳转，`src/lib/article-references.mjs` 处理文献和脚注。`src/integrations/math-assets.mjs` 提供本地 KaTeX 样式和 WOFF2 字体。只有含公式的页面加载公式资源，浏览器无需运行排版引擎。
 4. **页面和交互**　`ReadingLayout` 保留返回入口、主标题和元数据。`src/components/ArticleBody.astro` 组织目录与正文，`src/styles/article.css` 处理阅读排版及局部横向滚动，`src/scripts/article-reader.ts` 处理代码复制与配图放大。按钮和辅助文案取自 `content/settings/site.md` 的 `reading`。构建和浏览器都不执行作者展示的代码。
+
+## 分享与收录
+
+1. `src/lib/share-settings.ts` 定义 `content/settings/share.md` 和各篇 `share` 的字段。`settings.ts` 与 `content-schemas.ts` 分别校验。作者操作见[分享指南](sharing.md)。
+2. `src/lib/sharing.ts` 从当前来源的可见条目、分页和首页信息生成页面清单。规范网址统一使用正式域名和 `sitePath`。页面头部、预览、站点地图与订阅共用这份清单，不能各自放宽收录限制。
+3. `src/lib/share-images.ts` 从声明图片的 Markdown 所在目录解析素材，按焦点生成横图。`src/endpoints/share-card.ts` 只返回清单里已有的图片，开发时同名换图后刷新即可。`src/endpoints/static-cards.ts` 负责枚举构建时要输出的衍生图。默认主画和图标见[素材说明](assets.md#分享图与站点图标)。
+4. `astro.config.mjs` 只在开发模式注入 `/share-preview/`。生产端点 `sitemap.xml.ts` 列出可收录网址，`rss.xml.ts` 仅列可收录的 Blog 详情，`robots.txt.ts` 指向站点地图并允许爬虫读取页面收录指令。
 
 ## 设置、区块与分页
 

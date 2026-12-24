@@ -20,6 +20,7 @@
 | 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
 | Work 和 Blog 的 Markdown 阅读 | [写作速查](docs/markdown.md) → [长文分层](docs/architecture.md#markdown-长文从写作到阅读) → `src/integrations/article-markdown.mjs`、`src/lib/article*.mjs` → `ArticleBody.astro`、`article.css`、`article-reader.ts` → [完整样文](tests/fixtures/reading/near-duplicates/index.md) |
 | Home 简介与履历 | [写作手册](docs/writing.md) → `src/content.config.ts` → `src/lib/content.ts`、`src/lib/profile.ts` → `src/pages/index.astro`、`src/pages/about/` → `ProfileBiography`、`ProfileContacts`、`ProfilePortrait`、`profile-portrait.ts`、`ProfileSection`、`ExperienceTimeline` → `tests/publishing.test.mjs` |
+| 分享文案、图片、网址和收录 | [作者指南](docs/sharing.md) → [分享分层](docs/architecture.md#分享与收录) → `content/settings/share.md` → `src/lib/{share-settings,sharing,share-images}.ts` → `SiteLayout.astro`、`src/preview/`、`src/pages/` 的索引与 `src/endpoints/` 的分享图路由 → `tests/sharing.test.mjs`、`tests/site-index.test.mjs` |
 | 栏目名、按钮、区块排序 | `content/settings/*.md` → `src/lib/settings.ts` → `src/lib/site.ts` → `src/layouts/CollectionLayout.astro` → `tests/authoring.test.mjs` |
 | 新字段、分类、分页、排序 | `src/lib/content-schemas.ts` → `src/integrations/content-check.mjs` → `src/content.config.ts` → `src/lib/content.ts` → `src/pages/` 的列表与详情 → 对应组件 → `tests/publishing.test.mjs` |
 | 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
@@ -42,7 +43,7 @@
 - 调整预热或分页前先读 [性能对照](docs/performance.md)。在相同网络和内容规模下比较首开、反向、改选以及每次最长帧间隔，不将模拟结果当成线上保证。
 - 三页导航顺序、主画裁切和主题字体是现有设计约定。首页与详情页通过普通网址互通。保留键盘焦点、减少动效、无脚本导航、后退恢复和响应式阅读。
 - 三个入口只有一个常驻的 `.hero-artboard`，内部使用同一个 `.hero-rotor` 和 `.hero-art`。替换 `.hero-scene` 时不得复制或搬移主画。对齐依据是实际彩绘主环。任何新动画均要检查重影、归位跳动和文字遮挡。
-- 除简介和五个设置文件外，内容都要显式声明 `draft`。不允许把无效或漏填状态恢复为默认公开。模板、手册中的可复制示例和 `tests/authoring.test.mjs` 保持同步。测试用 `tests/fixtures/settings/` 保留稳定的英文场景，作者正常修改 `content/settings/` 不应导致测试报错。
+- 除简介和六个设置文件外，内容都要显式声明 `draft`。不允许把无效或漏填状态恢复为默认公开。模板、手册中的可复制示例和 `tests/authoring.test.mjs` 保持同步。测试用 `tests/fixtures/settings/` 保留稳定的英文场景，作者正常修改 `content/settings/` 不应导致测试报错。
 - 卡片和详情共用 `work-resource.ts`。在 `content/blocks/{work,blog}/` 添加图文无需改组件。分页后的详情回链来自完整列表中的索引。分页样本至少验证末页不足一页、跨页返回、隐藏区块及其下载、站点前缀。
 - `npm run build` 在临时目录完成构建和检查后替换 `dist/`。不能把未完成的临时产物传给 Pages。用一次无效草稿和一个缺失站内目标测试两类失败时的回退。
 - `dist/`、`.astro/`、`node_modules/` 是生成物。不要手改或纳入版本库。依赖变更同步更新锁文件。不要上传私钥、访问令牌、私密草稿、缓存、截图或测试数据。
@@ -51,6 +52,8 @@
 ## 验收
 
 维护命令、回收站、Git 操作和发布失败路径使用临时仓库与测试远端验证。不要移动作者的文件或为测试触发真实部署。新增 `tests/*.test.mjs` 须在 `scripts/site/checks.mjs` 的 `groups` 中登记一次。浏览器组使用隔离站和固定样文，新增用例通过共享 `check` 创建独立上下文。等待页面状态或可见元素，避免固定延时。
+
+修改分享或收录时，用独立副本覆盖正式、演示、混合来源、空栏、草稿、分页及子路径。核对 `/share-preview/` 的文案、图片、来源、正式网址与收录原因，正式构建不能含预览页。检查真实页不会引用演示照片，撤下后不残留分享衍生图。页头、站点地图和 RSS 应遵守相同的收录限制。只报告本站生成结果，外部平台的抓取和缓存另行验证。
 
 修改 Markdown 阅读时，用临时副本分别验证短文和[长文样例](tests/fixtures/reading/near-duplicates/index.md)，覆盖 Blog 与 Work。检查目录开关与定位、代码复制与静态结果、宽表格、图注与放大后焦点、附件、公式编号、脚注和文献往返。验证错误引用有明确提示，无公式的页面不请求 KaTeX 资源。样文和测试附件留在 `tests/fixtures/`，不加入正式或演示内容。
 

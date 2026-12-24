@@ -5,6 +5,7 @@
 | 我想做什么 | 从哪里开始 | 会改变什么 |
 | --- | --- | --- |
 | 写新稿或导入旧稿 | [新建与编辑](#新建与编辑) | `drafts/`，留在本机 |
+| 预览分享封面和收录状态 | [分享卡片与搜索收录](sharing.md) | `npm run site -- preview` 提供本机 `/share-preview/` |
 | 试读或检查 | [预览与测试](#预览与测试) | 本机预览、测试和构建产物 |
 | 转正、撤下、恢复或改名 | [管理条目](#管理条目) | 本地文件，发布后才影响网站 |
 | 保存版本、上传或更新主页 | [保存与发布](#保存与发布) | `save` 只存本机，`push` 上传分支，`publish` 更新公开主页 |
@@ -43,7 +44,7 @@ npm run site -- preview --drafts
 | 命令 | 检查重点 |
 | --- | --- |
 | `npm run site -- test content` | 当前内容、素材、来源、维护命令和发布清单 |
-| `npm run site -- test build` | 类型检查、模板与草稿隔离、发布保护、构建和站内链接 |
+| `npm run site -- test build` | 类型检查、模板与草稿隔离、分享与索引、发布保护、构建和站内链接 |
 | `npm run site -- test interaction` | 三个入口、减少动效、照片和详情返回 |
 | `npm run site -- test reading` | 长文目录、代码复制、图片、公式和引用 |
 | `npm run site -- test performance` | 主画选源、预取和重复下载。实际流畅度仍需在目标设备上查看 |
@@ -69,7 +70,7 @@ npm run site -- preview --drafts
 在带 Git 历史的仓库中操作。若下载的是 ZIP，先按[部署指南](deployment.md#网页编辑与其他工作副本)取得工作副本。以下示例中的 `--` 用来分隔说明和路径，不能省略。
 
 1. `npm run site -- status` 查看变更和公开范围。需要逐条核对内容与旧网址时，用 `npm run preflight -- --html` 打开[发布前清单](deployment.md#发布前清单)。
-2. `npm run site -- save "新增第一篇笔记" -- content/blog/first-note content/settings/sources.md` 只将指定路径保存为本地 Git 提交。若未改来源设置，省略最后一个路径。检查提交中包含了文章引用的图片和附件。改名时同时列出旧目录和新目录。
+2. `npm run site -- save "新增第一篇笔记" -- content/blog/first-note content/settings/sources.md` 只将指定路径保存为本地 Git 提交。若未改来源设置，省略最后一个路径。检查提交中包含了文章引用的图片和附件。改过全站分享卡片时，把 `content/settings/share.md` 和对应的 `content/settings/figures/` 里的新图也列入保存路径。改名时同时列出旧目录和新目录。
 3. 先模拟并查看差异和完整检查结果。模拟允许有未保存的改动，也可在开发分支预演正式发布。实际上传时按当前分支选对应命令。
 
 | 当前分支 | 只做本地模拟 | 实际上传 |
