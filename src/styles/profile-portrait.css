@@ -27,6 +27,11 @@
   object-fit: contain;
 }
 .profile-portrait[data-framed] .portrait-window:not([data-inset]) img { object-fit: cover; }
+/* 4∶5 原样展示。更窄的竖图将裁切集中在底部，弹窗保留完整构图。 */
+.profile-portrait[data-upright] .portrait-window img {
+  object-fit: cover;
+  object-position: 50% 32%;
+}
 /* 单色背景的近照只在上方和两侧延展底色，原始下边缘与圆框底边相切。 */
 .portrait-window[data-inset] {
   background: var(--portrait-background);

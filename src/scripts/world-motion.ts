@@ -1,4 +1,4 @@
-import { wheelPose, worldTiming, type WorldTempo } from './world-timing';
+import { wheelPose, worldTiming, type WorldTempo } from './world-timing.ts';
 
 /** 入口顺序中的下一页顺时针转一格，上一页逆时针转一格。 */
 export type Direction = 1 | -1;
@@ -7,6 +7,20 @@ export type Painting = { world: string; image: HTMLImageElement };
 
 const gather = 'cubic-bezier(.32, .76, .70, .84)'; // applied in reverse
 const reveal = 'cubic-bezier(.20, .39, .33, 1)';
+
+type Bounds = Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'>;
+
+/**
+ * 把可见舞台换算到各层的局部坐标。首屏照片从正文跨到标题，两层须共用
+ * 同一窗口和纵向跨度，收拢与展开时才能保留整张照片及超出左缘的叶影。
+ */
+export function sceneInsets(rect: Bounds, stage: Bounds, shared: boolean) {
+  const top = stage.top - rect.top;
+  const bottom = rect.bottom - stage.bottom;
+  return shared
+    ? { top, right: rect.right - stage.right, bottom, left: stage.left - rect.left }
+    : { top: Math.max(-24, top), right: -8, bottom: Math.max(-8, bottom), left: -8 };
+}
 
 // At rest the rotor is the measured perimeter, excluding the transparent file margins.
 // Never derive the reveal centre from a rotated image's bounding box.
@@ -107,6 +121,9 @@ export function moveWorld(direction: Direction, tempo: WorldTempo, target?: Pain
     const { x, y, radius } = measureDock(rotor);
     const screen = sky.getBoundingClientRect();
     const field = backdrop.getBoundingClientRect();
+    const stage = { top: field.top, right: screen.right, bottom: screen.bottom, left: screen.left };
+    const portrait = body.querySelector('.profile-intro > .profile-portrait');
+    const spansHeading = portrait && getComputedStyle(portrait).position === 'absolute';
     // 先读齐布局再启动动画，避免每写一层动画又为下一层强制刷新样式。
     const layers = Array.from(body.querySelectorAll<HTMLElement>(
       '.hero-margin, .hero-heading, .page-content, .about-sections',
@@ -130,9 +147,9 @@ export function moveWorld(direction: Direction, tempo: WorldTempo, target?: Pain
 
     for (const { layer, rect, backgroundColor } of layers) {
       const origin = `${x - rect.left}px ${y - rect.top}px`;
-      const top = Math.max(-24, field.top - rect.top);
-      const bottom = Math.max(-8, rect.bottom - screen.bottom);
-      const clip = `inset(${top}px -8px ${bottom}px -8px)`;
+      const shared = !!spansHeading && layer.matches('.hero-heading, .page-content');
+      const { top, right, bottom, left } = sceneInsets(rect, stage, shared);
+      const clip = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
       const extentY = Math.max(Math.abs(y - rect.top - top), Math.abs(rect.bottom - bottom - y));
       const rim = Math.min(1, radius / Math.hypot(x - rect.left, extentY));
       run(layer, [

@@ -19,6 +19,7 @@ const about = z.strictObject({
   sample: z.boolean().default(true),
   portrait: text.regex(/^\.\/figures\/[^/\\?#]+\.(?:jpe?g|png|webp)$/i,
     '请使用简介目录下的图片，例如 ./figures/portrait.jpg。').optional(),
+  portraitAlt: text.optional(),
   portraitFrame: z.strictObject({
     width: z.number().int().min(1).max(100),
     background: text.regex(/^#[0-9a-f]{6}$/i),

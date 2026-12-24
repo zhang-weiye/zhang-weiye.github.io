@@ -20,7 +20,7 @@
 | 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `world-art.ts` → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
 | 卡片布局与动效 | `docs/architecture.md` → `ProfileSection.astro`、`ResearchCard.astro`、`BlogEntry.astro` → `EntryTitle.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`profile-botany.css`、`research-card.css`、`card-motion.css`、`nature-motion.css`、`instrument-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
 | 右侧主画的悬停与点击 | `docs/assets.md` → `site.ts` → `HeroFrame.astro` → `WorldPortal.astro` → `visual.css`、`portal.css` → `world-portal.ts`、`world-navigation.ts` |
-| 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts` → `world-timing.ts` → `world-motion.ts` → `world-transition.css` |
+| 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts`、`world-prefetch.ts`、`world-resolution.ts` → `world-timing.ts` → `world-motion.ts` → `world-transition.css` |
 | 修改构建或发布 | [部署与回退](docs/deployment.md) → `package.json` → `astro.config.mjs` → `scripts/build.mjs` → `scripts/verify-build.mjs` → `.github/workflows/pages.yml` |
 
 ## 修改边界
@@ -49,8 +49,8 @@ Work 和 Blog 的标题链接应覆盖整张卡。悬停和键盘聚焦主链接
 
 Work、Blog 单列排版。桌面左侧只放装置，标题、状态与日期共享标题行，窄栏可换行。分别核对笔记本开盖、芯片分层、机械臂夹取。研究资源链接在列表与详情一致。博客道具保持独立动效。两页箭头在桌面右侧居中，手机右上。
 
-检查首页简介的展开与收起及联系按钮。展开时，补充正文紧接简介，Show less 与 Interests 同排位于末段下方，藤蔓独占下一行。没有补充内容时应隐藏展开控件。确认 Home 无 View CV 入口，Interests 在展开和收起时都能打开，返回时恢复原来位置。兴趣详情不进入首页正文或履历。直接打开 `/about/` 可打印并能通过 Back to Home 返回。核对短说明、CV 长说明、每行经历的叶节、普通 Markdown 附件和草稿过滤。首页各组记录由 `src/scripts/profile-records.ts` 共用一个活动行。运行 `tests/profile-records.test.mjs`，核对上滚、下滚都能依次到达首尾行，任一时刻最多一行点亮。鼠标滑过行或标题不得改选，花朵和蝴蝶只随当前小节舒展。另检查展开简介、切页返回和减少动效。可选个人照只在首页简介显示，检查有图、无图及窄栏，正文首行不绕图。桌面简介居首时照片居左，悬停或键盘聚焦无框照片时，叶影、肩线、姓名下的藤蔓和新芽应依次响应。核对减少动效、打开原图、Esc 关闭与焦点恢复。圆框选项保持静态。直达与刷新小节详情也要可用。
+检查首页简介的展开与收起及联系按钮。展开时，补充正文紧接简介，Show less 与 Interests 同排位于末段下方，藤蔓独占下一行。没有补充内容时应隐藏展开控件。确认 Home 无 View CV 入口，Interests 在展开和收起时都能打开，返回时恢复原来位置。兴趣详情不进入首页正文或履历。直接打开 `/about/` 可打印并能通过 Back to Home 返回。核对短说明、CV 长说明、每行经历的叶节、普通 Markdown 附件和草稿过滤。首页各组记录由 `src/scripts/profile-records.ts` 共用一个活动行。运行 `tests/profile-records.test.mjs`，核对上滚、下滚都能依次到达首尾行，任一时刻最多一行点亮。鼠标滑过行或标题不得改选，花朵和蝴蝶只随当前小节舒展。另检查展开简介、切页返回和减少动效。可选个人照只在首页简介显示，检查 4∶5 生活照、方图、无图及窄栏，正文首行不绕图。桌面简介居首时照片居左，悬停或键盘聚焦无框照片时，叶影、肩线、姓名下的藤蔓和新芽应依次响应。从 Work 经导航、从 Blog 经主画返回 Home，检查转场期间照片与叶影是否完整，模拟缩略图延迟时原页应保持可读。核对减少动效、打开原图、Esc 关闭与焦点恢复。圆框选项保持静态。直达与刷新小节详情也要可用。
 
 大标题使用普通光标，悬停时保持静止。检查 `portal.css`、`heading-motion.css`、`scene-light.css` 的联动。悬停主画时仅标题、左饰、分隔线、底纹和光影响应，卡片独立，圆内不显示去向提示。右侧圆的点击区只覆盖彩绘主环，手机正文滚到圆上方时优先响应正文。点圆切换后保持鼠标不动，确认新画静止，再稍微移动鼠标检查预览。点击卡片后立即改选、后退或撤销时，不能有旧页面补跳。
 
-分别通过顶栏和主画进入同一目标页，核对快速与完整两套节奏。改选应加快剩余动作，保持圆心、画面和文字连续。转场回归时清空缓存，分别延迟首屏主画、目标底纹或主画、目标 HTML，再测试首次点击、连续改选与切到其他标签页后返回。确认没有先收成黑幕等待，也没有用整页跳转跳过转动。窄屏从末条进入详情，分别核对浏览器后退、页内返回与直达详情的行为。临时示例只放在独立测试副本。
+调整选源后检查 1440×900 的 1× 和 2×、390×844 的 2× 和 3×，确认同一档位首屏和预热不会重复下载两套主画，转动中跨档等归位后再换。分别通过顶栏和主画进入同一目标页，核对快速与完整两套节奏。改选应加快剩余动作，保持圆心、画面和文字连续。转场回归时清空缓存，分别延迟首屏主画、目标底纹或主画、目标 HTML，再测试首次点击、连续改选与切到其他标签页后返回。确认没有先收成黑幕等待，也没有用整页跳转跳过转动。窄屏从末条进入详情，分别核对浏览器后退、页内返回与直达详情的行为。临时示例只放在独立测试副本。

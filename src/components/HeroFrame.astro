@@ -1,6 +1,6 @@
 ---
 import CardArt from './CardArt.astro';
-import { getWorldArt } from '../lib/world-art';
+import { compactMedia, getWorldArt } from '../lib/world-art';
 import { homePage, type World } from '../lib/site';
 import WorldPortal from './WorldPortal.astro';
 // 三个入口共用上层场景的样式。阅读页不下载主环与卡片动效。
@@ -26,22 +26,26 @@ interface Props {
 }
 
 const { title, world, withSections = false, sample = false } = Astro.props;
-const worldArt = await getWorldArt();
+const { full: worldArt, compact } = await getWorldArt();
 const [paintingPath, texturePath, ornamentPath] = worldArt[world];
 ---
 
 <main id="main" class:list={['stage-hero', { 'stage-hero--with-sections': withSections }]} tabindex="-1">
-  <div class="hero-artboard" data-paint={world} data-world-art={JSON.stringify(worldArt)} aria-hidden="true">
+  <div class="hero-artboard" data-paint={world} data-world-art={JSON.stringify(worldArt)}
+       data-world-compact={JSON.stringify(compact)} aria-hidden="true">
     <div class="hero-rotor">
-      <img
-        class="hero-art"
-        src={paintingPath}
-        width="1344"
-        height="1344"
-        alt=""
-        fetchpriority="high"
-        decoding="sync"
-      />
+      <picture>
+        <source media={compactMedia} srcset={compact[world]} />
+        <img
+          class="hero-art"
+          src={paintingPath}
+          width="1344"
+          height="1344"
+          alt=""
+          fetchpriority="high"
+          decoding="sync"
+        />
+      </picture>
     </div>
   </div>
   <div class="hero-scene">

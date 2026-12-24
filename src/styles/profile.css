@@ -263,30 +263,69 @@
   .profile-intro:has(.profile-portrait) .profile-contacts { display: flex; column-gap: .82em; }
 }
 
+/* 竖幅生活照与联系人共用一个完整的横排。窄屏时链接逐行排列。 */
+.profile-portrait[data-upright] {
+  width: clamp(98px, 33cqi, 145px);
+  aspect-ratio: 4 / 5;
+}
+@container hero-copy (max-width: 28rem) {
+  .profile-intro:has(.profile-portrait[data-upright]) .profile-contacts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-intro:has(.profile-portrait[data-upright]) .profile-contacts :is(a, button) {
+    min-height: 42px;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* 首屏照片跨过标题和联系方式，两处共享同一列宽。无照片时沿用普通标题。 */
 @media (min-width: 701px) {
   @container hero-copy (min-width: 30rem) {
     .hero-content:has(.profile-intro:first-child > .profile-portrait) > .hero-heading,
     .profile-intro:first-child:has(> .profile-portrait) {
       --picture-width: clamp(123px, 10.95vw, 159px);
+      --picture-height: var(--picture-width);
+      --picture-inset: 10px;
       --picture-indent: calc(var(--picture-width) + 4.1cqi);
       --picture-overlap: 0px;
+    }
+    .hero-content:has(.profile-intro:first-child > .profile-portrait[data-upright]) > .hero-heading,
+    .profile-intro:first-child:has(> .profile-portrait[data-upright]) {
+      --picture-width: clamp(138px, min(23cqi, 13.6vw), 196px);
+      --picture-height: calc(var(--picture-width) * 1.25);
+      --picture-inset: -1.45rem;
+      --picture-indent: calc(var(--picture-width) + 4.5cqi);
     }
     /* 对齐第一行联系方式的文字下缘，换行或展开联系方式时保持照片位置。 */
     .hero-content:has(.profile-intro:first-child > .profile-portrait + .contact-area) > .hero-heading,
     .profile-intro:first-child:has(> .profile-portrait + .contact-area) { --picture-overlap: 31px; }
 
+    .hero-content:has(.profile-intro:first-child > .profile-portrait[data-upright] + .contact-area) > .hero-heading,
+    .profile-intro:first-child:has(> .profile-portrait[data-upright] + .contact-area) {
+      --picture-overlap: 42px;
+    }
+
     .hero-content:has(.profile-intro:first-child > .profile-portrait) > .hero-heading {
       box-sizing: border-box;
       max-width: var(--reading-width);
       padding-inline-start: var(--picture-indent);
-      min-height: calc(var(--picture-width) - var(--picture-overlap) + 10px);
+      min-height: calc(var(--picture-height) - var(--picture-overlap) + var(--picture-inset));
 
       & .profile-signature { max-width: calc(100% - min(12.8cqi, 108px)); }
       & .hero-divider { margin-block: 1px 3px; }
       & .profile-role { margin-bottom: 3px; }
       & .name-sprig { width: clamp(80px, 12.8cqi, 108px); bottom: 13px; opacity: .91; }
     }
+    /* 照片高度决定这一组的留白，身份换行时让标题自然撑高。 */
+    .hero-content:has(.profile-intro:first-child > .profile-portrait[data-upright]) > .hero-heading {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(3px, 1cqi, 9px);
+      & .profile-role { text-wrap: balance; }
+    }
+
     .profile-intro:first-child:has(> .profile-portrait) {
       display: block;
 
@@ -301,6 +340,7 @@
         padding-inline-start: var(--picture-indent);
         margin-bottom: 1em;
       }
+      & > .profile-portrait[data-upright] + .contact-area { margin-bottom: calc(1em + 11px); }
       &:not(:has(> .contact-area)) { padding-block-start: 1em; }
     }
   }

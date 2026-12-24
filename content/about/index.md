@@ -4,6 +4,7 @@ cardTitle: Biography
 description: Fictional AI research profile for a layout test.
 emblem: branch
 portrait: ./figures/portrait.png
+portraitAlt: Holding a birthday cake by the window in a restaurant.
 sample: true
 contacts:
   email: rowan.lin@example.org

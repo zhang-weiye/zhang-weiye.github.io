@@ -18,7 +18,7 @@
 | `src/layouts/` | 全站文档和阅读框架 | `SiteLayout` 管导航、页面信息和主题。`CollectionLayout` 编排可选图文和分页，`ReadingLayout` 管返回链接、标题、元数据及正文列 |
 | `src/components/` | 可复用展示 | `WorldMark` 绘制导航徽记，`CardArt` 放入插画，`EntryTitle` 提供详情链接和主题箭头，`CardInlay` 绘制可进入详情的卡片边缘，`HeroFrame` 放主画与场景，`ProfileBiography`、`ProfileSection`、`ResearchCard`、`BlogEntry` 渲染各页内容 |
 | `src/styles/` | 视觉系统 | `foundation` 管色彩、字体和布局变量，`visual` 管首屏，`navigation` 管导航，`heading-motion` 管标题联动，`portal` 管主画交互，`entries` 管单列列表及研究与博客的卡片排版，`profile` 管个人资料，`research-card` 与 `research-resources` 管研究项目与链接，`card-motion` 管卡片共用反馈，`nature-motion`、`instrument-motion` 和 `relic-motion` 管各主题插画，`entry-activation` 管点击确认，`reading` 管阅读，`world-transition` 管转场层次 |
-| `src/scripts/` | 浏览器行为 | `world-navigation` 负责路由、改选和取消，`world-paint` 负责图片预取和解码，`world-timing` 定义节奏和空间轨迹，`world-motion` 执行转场，`world-portal` 负责点击主画时的反馈，`entry-activation` 负责进入详情前的确认动作 |
+| `src/scripts/` | 浏览器行为 | `world-navigation` 负责路由、改选和取消，`world-paint` 调度预热与解码，`world-prefetch` 预取页面和样式，`world-resolution` 选择主画尺寸，`world-timing` 定义节奏和空间轨迹，`world-motion` 执行转场，`world-portal` 负责点击主画时的反馈，`entry-activation` 负责进入详情前的确认动作 |
 | `src/integrations/` | Astro 构建扩展 | `content-check.mjs` 在构建前检查目录、字段和素材，`attachments.mjs` 识别正文实际引用的附件，生成下载清单。开发环境沿用同样的下载路径 |
 | `src/assets/fonts/`、`licenses/fonts/` | 字体源文件、来源和授权 | 字体由 Astro 打包，许可随构建复制 |
 | `src/assets/artwork/` | 绘画原件 | 三张 WebP 主画和三张 PNG 纹理，构建时由 Astro 导出用于网页的版本 |
@@ -86,11 +86,15 @@ Work 和 Blog 使用 `.entry-list` 单列排版。首页使用可直接阅读的
 
 首页排版在 `profile.css`。藤蔓与插画反馈在 `profile-botany.css` 和 `nature-motion.css`，时间轴在 `experience-timeline.css`。首页展开与返回状态、联系按钮、触摸及滚动由 `profile-state`、`profile-contacts`、`profile-touch` 和 `profile-records` 处理。首页各组记录只跟随阅读位置。尺寸变化后缓存行中心与简表叶片坐标，滚动时每帧至多二分查找一次。阅读基准线位于视口高度的 58%，靠近页末时逐步补偿最后几行无法滚到基准线的距离。所有记录共用一个 `data-lit` 活动行，所属标题的插画跟随该行所在小节，悬停和触屏标题观察器都不介入选行。一个页面共用一组事件和一个尺寸观察器，换页时释放。时间线保留叶节，简表只移动一枚小叶与柔光，完整履历不启用行特效。
 
-可选 `portrait` 由 `content-schemas.ts` 和构建前检查核对路径，`src/content.config.ts` 的本地图片加载器提供图片元数据，首页简介用 `ProfilePortrait.astro` 显示最长宽度为 400 像素的 WebP 缩略图。默认展示无框缩略图，`PortraitLight.astro` 和 `portrait-light.css` 负责边缘笔触与姓名枝叶的联动。`portraitFrame` 可改用静态圆框并设置留白，`profile-portrait.css` 控制底色、边框与弹窗。`world-navigation.ts` 在三个入口预先注册 `profile-portrait.ts`，换入 Home 后通过事件委托打开原生弹窗，首次打开才加载原图。简介居首且桌面阅读栏足够宽时，`profile.css` 让照片位于姓名左侧，标题和联系方式共用相同缩进。窄栏或简介排在其他区块后时，照片与联系方式并排，正文始终占满阅读栏。
+可选 `portrait` 由 `content-schemas.ts` 和构建前检查核对路径，`src/content.config.ts` 的本地图片加载器提供图片元数据，首页简介用 `ProfilePortrait.astro` 按视口和像素密度选择 240、432 或 576 像素宽的 WebP 缩略图，尺寸上限为原始宽度。可选的 `portraitAlt` 描述场景。竖图优先用 4∶5 构图，圆框选项具有更高优先级。默认展示无框缩略图，`PortraitLight.astro` 和 `portrait-light.css` 负责边缘笔触与姓名枝叶的联动。`portraitFrame` 可改用静态圆框并设置留白，`profile-portrait.css` 控制底色、边框与弹窗。`world-navigation.ts` 在三个入口预先注册 `profile-portrait.ts`，换入 Home 后通过事件委托打开原生弹窗，首次打开才加载原图。简介居首且桌面阅读栏足够宽时，`profile.css` 让照片位于姓名左侧，标题和联系方式共用相同缩进。窄栏或简介排在其他区块后时，照片与联系方式并排，正文始终占满阅读栏。
 
 进入详情时，`prepareEntry()` 只对卡片主链接增加 185 ms 确认动作。Work 卡片锁合，Blog 印记展开。随后由浏览器按原链接加载详情。改选或离开页面时撤销待执行的动作。附加链接、修饰键点击、减少动态效果和无脚本访问均保留原先的导航行为。
 
 ## 主画和转场契约
+
+返回有照片的 Home 时，`preparePortrait` 在当前窗口按目标页的 `sizes` 和 `srcset` 解码缩略图，同时准备叶影或圆框。它与主画并行，失败时仍可进入首页。原图仅在主动打开时加载。
+
+照片在桌面跨越姓名与正文两层。转场收拢和展开时，`world-motion.ts` 的 `sceneInsets` 将同一块可见舞台换算为两层各自的裁切范围，让照片和左侧叶影从第一帧起保持完整。滚动后只保留导航下方至视口底部的内容。照片在正常文档流内时沿用各层原有裁切。
 
 `HeroFrame` 把常驻主画与可替换场景分开。路由先准备目标页面与图片，趁主画停在右侧时更新导航和场景。转动只发生在同一画板上，中点切换同一图片的图源和校准值。主环边光与阴影随圆移动，归位后不再改变主画的位置。
 
@@ -117,7 +121,9 @@ Work 和 Blog 使用 `.entry-list` 单列排版。首页使用可直接阅读的
 
 ### 资源与连续操作
 
-- 主画板携带 `data-world-art`，每个主题依次提供主画、纹理、左饰。首屏加载后优先在空闲时预热主环的下一站，下一次空闲即补反向。悬停与键盘聚焦会优先准备目标，同一目标在 1.5 秒内复用已有的预热结果。并发请求共享一次解码，失败时允许立即重试。真实点击始终复核主画，过期的空闲回调不会启动新任务。页面不可见、省流、极慢网络和减少动态效果模式不主动预热。点击时并行获取页面和图片，在当前主画与目标图层就绪后才收拢。等待期间导航先标亮，原内容保持可读。主画加载失败时仍允许正常访问目标页。
+- `world-art.ts` 定义 1344 与 960 两档主画及共用媒体条件。`HeroFrame` 的 `picture` 负责首次访问和无脚本选图。`world-resolution.ts` 把选定地址交给唯一的 `img` 再移除首屏 `source`，避免覆盖转动中的换画。`world-paint.ts` 和实际画板共用同一份当前地址表。窗口跨档时等待当前行程结束，再淘汰旧档缓存。纹理和遮罩始终同址。
+- 首屏完成后利用空闲时间先准备主环下一站的图像，完成后预取它的页面和缺失样式，并安排反向图像。其余页面等到悬停或键盘聚焦时准备。三个主页面的顶栏与圆形入口由本站接管预取，避免与 Astro 默认预取叠加。详情页沿用原有机制。`world-prefetch.ts` 仅解析同源目标的文档头，复用浏览器缓存，不挂载目标组件或样式。成功后 60 秒内不重复预取该地址。
+- 切回前台时下一次空闲仅复核已缓存的下一站主画，30 秒内避免重复唤醒。真实点击始终并行获取页面并复核当前主画与目标图层，就绪后才开始收拢。等待期间导航先标亮，原内容保持可读。后台、离线、省流、3G 或更慢、减少动效时跳过主动预热。主画失败时仍允许正常访问目标页。
 - 收拢期间改选以最后一次为准，若新目标仍在加载，原内容会展开。重选当前页可撤回收拢。提交到交换页面之间的点击先排队，DOM 交换后再由新导航接收。在转动或展开期间改选，先让本轮加速归位并展开，再从顶栏进入新一轮。旋转时约用 100 ms 提速，完整转场最多加速到 1.75 倍，快速转场最多到 1.4 倍，连续点击不叠乘。改选仍遵守每帧 50 ms 的推进上限。
 - 标签页隐藏时暂停动画，回到前台继续。轮盘每帧最多推进 50 ms，以限制长帧造成的跳位。开启减少动态效果时跳过轮盘。
 - 详情页保留标准返回链接。浏览器能确认同一标签页里的上一项是同源的对应列表时，普通点击沿历史记录返回，交给浏览器还原滚动位置。直达、来源不明、组合键和无脚本访问都保留链接本身的行为。

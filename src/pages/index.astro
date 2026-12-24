@@ -28,7 +28,7 @@ const { Content } = await render(intro);
         <section class="profile-intro" aria-label={homePage.introLabel} data-emblem="branch">
           <BotanicalVine variant="margin" />
           {intro.data.portrait && (
-            <ProfilePortrait photo={intro.data.portrait} name={intro.data.title} frame={intro.data.portraitFrame} />
+            <ProfilePortrait photo={intro.data.portrait} name={intro.data.title} alt={intro.data.portraitAlt} frame={intro.data.portraitFrame} />
           )}
           {homePage.showContacts && <ProfileContacts data={intro.data} />}
           <ProfileBiography pages={pages}><Content /></ProfileBiography>

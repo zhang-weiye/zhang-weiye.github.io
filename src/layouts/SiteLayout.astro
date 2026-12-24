@@ -47,6 +47,7 @@ const isWorldIndex = Astro.props.collectionPage || navigation.some(({ path }) =>
           <a
             href={sitePath(item.path)}
             data-nav-world={item.world}
+            data-astro-prefetch={isWorldIndex ? 'false' : undefined}
             data-long-label={Array.from(item.label).length > 6 ? '' : undefined}
             aria-current={item.world === world ? 'page' : undefined}
           >

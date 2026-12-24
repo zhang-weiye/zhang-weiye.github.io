@@ -13,7 +13,7 @@
 | 想更新的内容 | 编辑位置 | 写法 |
 | --- | --- | --- |
 | 姓名、身份、简介和联系方式 | [首页简介](content/about/index.md) · [在 GitHub 编辑](https://github.com/zhang-weiye/zhang-weiye.github.io/edit/main/content/about/index.md) | 正文直接显示在 Home。正文中用前后留空行的 `---` 分出 **More about me** 的内容 |
-| 首页个人照（可选） | [简介图片目录](content/about/figures/) · [填写示例](docs/writing.md#首页个人照与正文配图) | 上传图片后在简介文件头加入 `portrait: ./figures/portrait.jpg`，默认无框，点击查看完整原图，省略则不占位置 |
+| 首页个人照（可选） | [简介图片目录](content/about/figures/) · [填写示例](docs/writing.md#首页个人照与正文配图) | 上传图片后在简介文件头加入 `portrait: ./figures/portrait.jpg`，自动识别 4∶5 生活照，支持 `portraitAlt` 描述场景，点击查看完整原图。省略照片则不占位置 |
 | 论文、项目、奖项 | [Achievements](content/about/sections/achievements/index.md) | 每行一项，可另写 CV 长说明 |
 | 教育与工作经历 | [Experience](content/about/sections/experience/index.md) | 每行一段，按文件顺序生成藤蔓时间轴 |
 | 电影、游戏、足球和 F1 | [Interests](content/about/sections/interests/index.md) | 每个兴趣改一段 `note`。首页只留入口，完整内容在同一张子页，不进入 CV |

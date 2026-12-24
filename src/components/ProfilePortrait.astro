@@ -8,10 +8,15 @@ import { homePage } from '../lib/site';
 interface Props {
   photo: ImageMetadata;
   name: string;
+  /** 生活照可以单独描述场景。未设置时沿用姓名。 */
+  alt?: string;
   /** 可选底色和缩略图宽度。完整照片始终直接使用原文件。 */
   frame?: CollectionEntry<'about'>['data']['portraitFrame'];
 }
-const { photo, name, frame } = Astro.props;
+const { photo, name, frame, alt = name } = Astro.props;
+const upright = !frame && photo.height > photo.width * 1.08;
+// 小图不放大。只为列表首屏准备缩略图，原件留给主动点开的读者。
+const widths = [...new Set([240, 432, 576].map(w => Math.min(w, photo.width)))];
 const inset = frame && frame.width < 100;
 const label = homePage.openPortrait.replaceAll('{name}', () => name);
 ---
@@ -24,11 +29,13 @@ const label = homePage.openPortrait.replaceAll('{name}', () => name);
     </button>
   </form>
 </dialog>
-<a class="profile-portrait" data-framed={frame ? '' : undefined} href={photo.src} data-astro-reload
+<a class="profile-portrait" data-framed={frame ? '' : undefined} data-upright={upright || undefined} href={photo.src} data-astro-reload data-astro-prefetch="false"
    aria-haspopup="dialog" aria-controls="portrait-viewer" aria-label={label}>
   <span class="portrait-window" data-inset={inset ? '' : undefined}
     style={frame && { '--portrait-width': frame.width + '%', '--portrait-background': frame.background }}>
-    <Image src={photo} alt={name} width={Math.min(400, photo.width)} format="webp" quality={92} loading="eager" />
+    <Image src={photo} alt={alt} width={Math.min(432, photo.width)} widths={widths}
+      sizes="(max-width: 700px) 138px, (max-width: 1200px) 156px, 196px"
+      format="webp" quality={89} loading="eager" />
   </span>
   {!frame && <PortraitLight />}
 </a>

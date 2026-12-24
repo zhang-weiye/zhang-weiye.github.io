@@ -86,6 +86,11 @@ test('直接上传真实模板、手册双链接项目和博客，改栏目、�
   const home = page('');
   const portrait = home.match(/<a class="profile-portrait"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
   assert.match(portrait, /aria-haspopup="dialog"/);
+  assert.match(portrait, /data-astro-prefetch="false"/);
+  assert.doesNotMatch(portrait, /data-upright/);
+  assert.match(home, /data-world-compact=/);
+  assert.match(home, /<source [^>]*media="[^"]*max-resolution/);
+  assert.match(home, /data-nav-world="technology"[^>]*data-astro-prefetch="false"/);
   assert.match(portrait, /data-framed/);
   assert.match(portrait, /data-inset/);
   assert.match(portrait, /--portrait-width:\s*67%/);

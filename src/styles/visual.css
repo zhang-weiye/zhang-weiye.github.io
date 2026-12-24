@@ -68,6 +68,9 @@
 }
 
 .hero-margin {
+  /* 左侧原画与描光只占这一条，不为窄笔触创建横跨整个视口的动画层。 */
+  right: auto;
+  width: var(--ornament-width);
   z-index: 3;
 }
 

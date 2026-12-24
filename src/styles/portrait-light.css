@@ -23,11 +23,13 @@
   z-index: 1;
 }
 .profile-portrait:not([data-framed]) .portrait-window::before {
+  background-position: left bottom;
   clip-path: inset(50% 30% 0 0);
   transform-origin: 7% 95%;
   transform: translate(calc(-3% * var(--sun)), calc(2% * var(--sun))) rotate(calc(-6deg * var(--sun)));
 }
 .profile-portrait:not([data-framed]) .portrait-window::after {
+  background-position: right top;
   clip-path: inset(0 0 75% 65%);
   transform-origin: 97% 5%;
   transform: translate(calc(3% * var(--sun)), calc(-2% * var(--sun))) rotate(calc(10deg * var(--sun)));
@@ -39,6 +41,20 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+/* 竖幅沿暖光勾出两道断笔。逆光只经过边沿，人物和蛋糕始终保持原色。 */
+.portrait-brush { display: none; }
+.profile-portrait[data-upright] .portrait-brush {
+  display: block;
+  opacity: calc(.58 + .42 * var(--sun));
+}
+.profile-portrait[data-upright] .portrait-window::before {
+  background-size: 91% auto;
+  transform-origin: 9% 92%;
+}
+.profile-portrait[data-upright] .portrait-window::after {
+  background-size: 93% auto;
+  transform-origin: 96% 7%;
 }
 .portrait-glints { opacity: calc(.27 + .73 * var(--sun)); }
 .portrait-rays {
@@ -90,7 +106,7 @@
   .profile-portrait:not([data-framed]) .portrait-window::after {
     transition: transform 630ms cubic-bezier(.2,.84,.26,1.24);
   }
-  .profile-portrait:not([data-framed])::before, .portrait-glints, .portrait-rays {
+  .profile-portrait:not([data-framed])::before, .portrait-glints, .portrait-brush, .portrait-rays {
     transition: opacity 330ms ease-out;
   }
   .portrait-rays path {

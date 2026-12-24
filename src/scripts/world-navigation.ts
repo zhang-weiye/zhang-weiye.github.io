@@ -7,7 +7,7 @@ import { preparePaint, warmWorlds } from './world-paint';
 // 自定义场景切换只替换 hero-scene。三个入口均需预先注册首页交互。
 import './profile-state';
 import './profile-contacts';
-import './profile-portrait';
+import { preparePortrait } from './profile-portrait';
 import './profile-touch';
 import './profile-records';
 import { prepareEntry } from './entry-activation';
@@ -120,7 +120,7 @@ document.addEventListener('astro:before-preparation', event => {
         return;
       }
       // 并行等待页面和图像。慢网络只推迟收拢，不让黑幕替代加载，也不因超过固定秒数跳过转动。
-      const [paint] = await Promise.all([ready, currentReady, feedback]);
+      const [paint] = await Promise.all([ready, currentReady, feedback, preparePortrait(route.newDocument)]);
       if (opening) await opening.finished;
       if (!ownsTrip()) return;
       if (!paint || !art.naturalWidth) {

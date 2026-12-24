@@ -8,19 +8,20 @@ async function setup(t) {
   const reduced = { matches: false }, connection = {};
   const worlds = ['nature', 'technology', 'magic'];
   const sources = Object.fromEntries(worlds.map(world => [world, ['art', 'texture', 'rail'].map(part => world + '/' + part)]));
+  const portal = { dataset: { portalWorld: 'technology' } };
   const document = {
     readyState: 'complete', body: { dataset: { world: 'nature' } },
     fonts: { check: () => false, load: async () => [] },
     addEventListener: (name, fn) => handlers.set(name, fn),
     querySelector(selector) {
       if (selector === '.hero-artboard') return { dataset: { worldArt: JSON.stringify(sources) } };
-      if (selector === '.world-portal') return { dataset: { portalWorld: 'technology' } };
+      if (selector === '.world-portal') return portal;
       return null;
     },
   };
   const globals = {
     document, navigator: { connection },
-    window: { setTimeout() { assert.fail('支持空闲回调时不能额外引入固定等待'); } },
+    window: { addEventListener: (name, fn) => handlers.set(name, fn), setTimeout() { assert.fail('支持空闲回调时不能额外引入固定等待'); } },
     requestIdleCallback: fn => idle.push(fn),
     Image: class {
       naturalWidth = 1;
@@ -39,7 +40,7 @@ async function setup(t) {
   }
   const { warmWorlds, preparePaint } = await import('../src/scripts/world-paint.ts?' + encodeURIComponent(t.name));
   warmWorlds(reduced);
-  return { images, idle, handlers, reduced, connection, preparePaint };
+  return { images, idle, handlers, reduced, connection, preparePaint, portal };
 }
 
 test('先准备主环目标，下一次空闲立即补反向', async t => {
@@ -86,7 +87,8 @@ test('空闲回调再次检查省流、弱网、后台、减少动效与转场�
   const { idle, images, connection, reduced, preparePaint } = await setup(t);
   const warm = idle.shift();
   for (const [target, key, value] of [
-    [connection, 'saveData', true], [connection, 'effectiveType', '2g'],
+    [connection, 'saveData', true], [connection, 'effectiveType', '2g'], [connection, 'effectiveType', '3g'],
+    [navigator, 'onLine', false],
     [document, 'hidden', true], [reduced, 'matches', true], [document.body.dataset, 'crossing', 'gather'],
   ]) {
     const previous = target[key];
@@ -125,4 +127,59 @@ test('短时间反复扫过与聚焦只预热一次，点击、闲置后和失�
   await hover();
   assert.equal(images.length, 6);
   assert.equal(images[3].decodes, 1);
+});
+
+test('恢复时只复核主环下一张主画，频繁切出不重复解码，点击仍检查其余素材', async t => {
+  const { idle, handlers, images, preparePaint } = await setup(t);
+  let now = 100;
+  t.mock.method(Date, 'now', () => now);
+  await idle.shift()();
+  await idle.shift()();
+  document.hidden = true;
+  handlers.get('visibilitychange')();
+  assert.equal(idle.length, 0);
+  document.hidden = false;
+  handlers.get('visibilitychange')();
+  await idle.shift()();
+  assert.deepEqual(images.map(i => i.decodes), [2, 1, 1, 1, 1, 1]);
+  handlers.get('pageshow')({ persisted: false });
+  assert.equal(idle.length, 0);
+  handlers.get('pageshow')({ persisted: true });
+  await idle.shift()();
+  assert.equal(images[0].decodes, 2);
+  now += 30_001;
+  handlers.get('pageshow')({ persisted: true });
+  const restore = idle.shift()();
+  await Promise.all([restore, preparePaint('technology')]);
+  assert.deepEqual(images.map(i => i.decodes), [3, 2, 2, 1, 1, 1]);
+  await preparePaint('technology');
+  assert.deepEqual(images.map(i => i.decodes), [4, 3, 3, 1, 1, 1]);
+});
+
+test('先预热主画，空闲只取下一站页面，有反向访问意图时才预取反向页面', async t => {
+  const { idle, handlers, images, portal, connection } = await setup(t);
+  const pages = [];
+  portal.href = 'https://example.test/work/';
+  const magic = Object.assign(new Element(), { dataset: { navWorld: 'magic' }, href: 'https://example.test/blog/' });
+  Object.defineProperty(globalThis, 'location', { value: new URL('https://example.test/'), configurable: true });
+  t.after(() => Reflect.deleteProperty(globalThis, 'location'));
+  t.mock.method(globalThis, 'fetch', async url => {
+    pages.push([url, images.length]);
+    return new Response('<head></head>', { headers: { 'Content-Type': 'text/html' } });
+  });
+  const parser = class { parseFromString() { return { head: { querySelectorAll: () => [] } }; } };
+  Object.defineProperty(globalThis, 'DOMParser', { value: parser, configurable: true });
+  document.querySelectorAll = () => [];
+  t.after(() => Reflect.deleteProperty(globalThis, 'DOMParser'));
+  await idle.shift()();
+  await idle.shift()();
+  assert.deepEqual(pages, [[portal.href, 3]]);
+  connection.saveData = true;
+  handlers.get('focusin')({ target: magic });
+  assert.equal(pages.length, 1);
+  connection.saveData = false;
+  handlers.get('focusin')({ target: magic });
+  handlers.get('pointerover')({ target: magic });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(pages, [[portal.href, 3], [magic.href, 6]]);
 });
