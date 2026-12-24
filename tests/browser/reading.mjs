@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const blog = '/blog/near-duplicates/';
 const work = '/work/near-duplicates/';
 const narrow = { viewport: { width: 390, height: 844 } };
+const phone = { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true };
 const fixture = new URL('../fixtures/reading/near-duplicates/', import.meta.url);
 
 /** 页内链接须命中可见目标，不能仅改变地址栏。 */
@@ -24,6 +25,25 @@ async function pan(page, region) {
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(x => document.activeElement.scrollLeft > x, before);
   assert.ok(await region.evaluate(el => el === document.activeElement && el.scrollLeft > 0));
+}
+
+/** 由浏览器处理手指滑动，不通过设置 scrollLeft 来假定局部区域可以触摸。 */
+async function swipeLeft(page, region) {
+  const touch = await page.context().newCDPSession(page);
+  const box = await region.boundingBox();
+  const [left, top] = await region.evaluate(el => [el.scrollLeft, scrollY]);
+  const y = box.y + box.height / 2;
+  try {
+    for (let step = 0; step <= 5; step++) {
+      await touch.send('Input.dispatchTouchEvent', {
+        type: step ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: box.x + box.width / 2 + 50 - step * 20, y }],
+      });
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(([el, x]) => el.scrollLeft > x, [await region.elementHandle(), left]);
+    assert.equal(await page.evaluate(() => scrollY), top);
+  } finally { await touch.detach(); }
 }
 
 async function imageViewer(page) {
@@ -129,6 +149,60 @@ export async function reading({ check }) {
     assert.deepEqual([align[0], align[1], align.at(-1)], ['right', 'left', 'center']);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   }, narrow);
+
+  await check('手机大字模式下目录定位、复制与代码、公式、表格手势', work, async page => {
+    await page.locator('.code-copy').first().waitFor();
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '24px';
+      await document.fonts.ready;
+    });
+    const summary = page.locator('.article-toc summary');
+    await summary.tap();
+    await page.waitForFunction(() => document.querySelector('.article-toc ol').getBoundingClientRect().bottom <= innerHeight + 1);
+    assert.ok(await page.locator('.article-toc summary, .article-toc a, .code-copy')
+      .evaluateAll(items => items.every(el => el.getBoundingClientRect().height >= 44)));
+    const chapter = page.locator('.article-toc a').nth(3);
+    const label = await chapter.textContent();
+    await chapter.tap();
+    await page.waitForFunction(text => document.querySelector('.toc-current').textContent === text, label);
+    const bar = await summary.boundingBox();
+    assert.ok(bar.y < 2 && (await page.locator(':target').boundingBox()).y > bar.y + bar.height);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { async writeText(text) { window.touchCopy = text; } } });
+    });
+    await page.locator('.code-copy').first().tap();
+    assert.equal(await page.evaluate(() => window.touchCopy), await page.locator('.code-block pre code').first().textContent());
+    for (const region of [page.locator('.code-block pre').last(), page.locator('.equation-scroll').nth(1), page.locator('.table-scroll')]) {
+      await region.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await swipeLeft(page, region);
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await summary.tap();
+    await page.keyboard.press('Escape');
+    await page.locator('.article-toc summary:focus').waitFor();
+    assert.equal(await page.locator('.article-toc details[open]').count(), 0);
+  }, { ...phone, reducedMotion: 'reduce' });
+
+  await check('横屏看大图时工具不遮挡，手势平移和转向后仍回到原图', blog, async page => {
+    const figure = page.locator('.figure-zoom');
+    await page.locator('.code-copy').first().waitFor();
+    await figure.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await figure.tap();
+    await page.locator('.viewer-scale:enabled').tap();
+    const canvas = page.locator('.viewer-canvas');
+    const bounds = await canvas.boundingBox();
+    const tools = await page.locator('.viewer-tools').boundingBox();
+    assert.ok(tools.y + tools.height <= bounds.y);
+    assert.ok(bounds.y + bounds.height <= (await page.locator('.image-viewer figcaption').boundingBox()).y);
+    await swipeLeft(page, canvas);
+    await page.setViewportSize(phone.viewport);
+    await page.waitForFunction(() => innerWidth < innerHeight && document.querySelector('.viewer-canvas').scrollWidth > innerWidth);
+    assert.equal(await page.locator('.viewer-scale').getAttribute('aria-pressed'), 'true');
+    await page.locator('.viewer-close').tap();
+    await page.locator('.figure-zoom:focus').waitFor();
+    const image = await figure.boundingBox();
+    assert.ok(image.y > 44 && image.y + image.height < phone.viewport.height);
+  }, { ...phone, viewport: { width: 568, height: 320 } });
 
   await check('附件下载和原文件一致', work, async page => {
     const ready = page.waitForEvent('download');

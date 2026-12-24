@@ -48,15 +48,31 @@ export async function fixture() {
     writeFileSync(file, value);
   };
   try {
-    write('about/index.md', '---\ntitle: Reading Lab\nsample: false\nportrait: ./figures/portrait.png\nportraitAlt: Four coloured edges\n---\nI study retrieval and ranking.\n\n---\n\nMore about this experiment.');
+    write('about/index.md', '---\ntitle: Reading Lab\nsample: false\nportrait: ./figures/portrait.png\nportraitAlt: Four coloured edges\nrole: Research fellow · Language Lab\ncontacts:\n  email: writer@example.org\n  github: example\n  kaggle: example\n  scholar: example\n---\nI study retrieval and ranking.\n\n---\n\nMore about this experiment.');
     write('about/figures/portrait.png', readFileSync(join(source, 'browser/portrait.png')));
     write('about/sections/interests/index.md', '---\ntitle: Interests\nplacement: page\ndraft: false\n---\nFilm and football.');
     for (const section of ['blog', 'research']) {
+      const list = section === 'blog' ? 'blog' : 'work';
+      const settings = 'settings/' + list + '.md';
+      write(settings, readFileSync(join(cwd, 'content', settings), 'utf8').replace('pageSize: 12', 'pageSize: 6'));
       const path = section + '/near-duplicates';
       const sample = join(source, 'reading/near-duplicates');
       cpSync(sample, join(cwd, 'content', path), { recursive: true });
       write(path + '/index.md', readFileSync(join(sample, 'index.md'), 'utf8').replace('draft: true', 'draft: false'));
       write(section + '/short/index.md', '---\ntitle: Short note\ndate: "2026-10-01"\ndescription: A short note.\ndraft: false\n---\nA short article with no interactive blocks.');
+      const links = section === 'blog' ? '' : [
+        'links:', '  - url: https://github.com/example/project', '  - url: https://huggingface.co/example/project',
+        '  - url: https://arxiv.org/abs/1234.12345', '  - url: https://www.kaggle.com/datasets/example/project', '',
+      ].join('\n');
+      write(section + '/controls/index.md', '---\ntitle: Retrieval under uncertainty with a small collection of multilingual documents\ndate: "2026-09-01"\ndescription: How do search results change when two answers share the same words?\ndraft: false\n' + links + '---\nDetails.');
+      // 足够长的第二页才能区分定位到列表顶端、原卡片和前一个分页。
+      for (let n = 1; n <= 8; n++) {
+        write(section + '/example-' + n + '/index.md', '---\ntitle: Experiment ' + n + '\ndate: "2026-08-01"\ndraft: false\ndescription: Measuring the effect of document order on search and retrieval.\n---\nNotes.');
+      }
+      const tail = section + '/tail';
+      cpSync(sample, join(cwd, 'content', tail), { recursive: true });
+      write(tail + '/index.md', readFileSync(join(sample, 'index.md'), 'utf8')
+        .replace(/^title: .+$/m, 'title: Tail article').replace(/^date: .+$/m, 'date: "2026-01-01"').replace('draft: true', 'draft: false'));
     }
     execFileSync(process.execPath, ['scripts/build.mjs'], {
       cwd, env: { ...process.env, LOCAL_DRAFT_PREVIEW: '', SITE_BASE: '', SITE_CONTENT: 'real', ASTRO_TELEMETRY_DISABLED: '1' },

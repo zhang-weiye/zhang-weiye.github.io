@@ -26,6 +26,7 @@
 | 图片与文档下载 | [写作手册](docs/writing.md) → `astro.config.mjs` → `src/integrations/attachments.mjs` → `src/pages/downloads/[...file].ts` → `tests/attachments.test.mjs` |
 | 新页面或首页新模块 | `src/lib/site.ts` → `src/layouts/` → 目标路由 → `src/components/` → 对应样式 |
 | 修改美术、裁切和字体 | [docs/assets.md](docs/assets.md) → `world-art.ts` → `HeroFrame.astro` → `foundation.css` → `visual.css` 或 `entries.css`、`reading.css` |
+| 手机首屏、阅读与返回 | [手机布局与触控](docs/architecture.md#手机布局与触控) → `foundation.css`、`visual.css`、`navigation.css` → `profile*.css`、`entries.css`、`research-card.css` 或 `article.css`、`article-reader.ts` → `entry-activation.ts`、`entry-return.ts`、`ReadingLayout.astro` → `tests/browser/` 的 `mobile-scene`、`mobile-cards`、`reading`、`return-position` |
 | 卡片布局与动效 | `docs/architecture.md` → `ProfileSection.astro`、`ResearchCard.astro`、`BlogEntry.astro` → `EntryTitle.astro`、`CardArt.astro`、`CardInlay.astro` → `src/assets/marks/` → `entries.css`、`profile-botany.css`、`research-card.css`、`card-motion.css`、`nature-motion.css`、`instrument-motion.css`、`relic-motion.css` → `entry-activation.css` 与 `entry-activation.ts` |
 | 右侧主画的悬停与点击 | `docs/assets.md` → `site.ts` → `HeroFrame.astro` → `WorldPortal.astro` → `visual.css`、`portal.css` → `world-portal.ts`、`world-navigation.ts` |
 | 修改导航或转场 | [分层与时序](docs/architecture.md) → `SiteLayout.astro` → `WorldMark.astro` → `navigation.css` → `HeroFrame.astro` → `world-navigation.ts` → `world-paint.ts`、`world-prefetch.ts`、`world-resolution.ts` → `world-timing.ts` → `world-motion.ts` → `world-transition.css` |

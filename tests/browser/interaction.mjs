@@ -1,5 +1,8 @@
 /** 在独立站点验证三个入口、首页资料与详情返回。正文控件由阅读用例单独覆盖。 */
 import assert from 'node:assert/strict';
+import { mobileScene } from './mobile-scene.mjs';
+import { mobileCards } from './mobile-cards.mjs';
+import { returnPosition } from './return-position.mjs';
 
 const narrow = { viewport: { width: 390, height: 844 } };
 const worlds = { '/': 'nature', '/work/': 'technology', '/blog/': 'magic' };
@@ -150,4 +153,7 @@ export async function interaction({ check }) {
       await check(size + ' ' + label + ' 卡片点击、键盘打开与两种返回', path, page => roundTrip(page, path), options);
     }
   }
+  await mobileScene({ check, settled });
+  await mobileCards({ check });
+  await returnPosition({ check });
 }
