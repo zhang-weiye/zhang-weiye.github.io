@@ -21,7 +21,7 @@
 | `src/components/` | 可复用展示 | `WorldMark` 绘制导航徽记，`CardArt` 放入插画，`EntryTitle` 提供详情链接和主题箭头，`CardInlay` 绘制可进入详情的卡片边缘，`HeroFrame` 放主画与场景，`ProfileBiography`、`ProfileSection`、`ResearchCard`、`BlogEntry` 渲染各页内容 |
 | `src/styles/` | 视觉系统 | `foundation` 管色彩、字体和布局变量，`visual` 管首屏，`navigation` 管导航，`heading-motion` 管标题联动，`portal` 管主画交互，`entries` 管单列列表及研究与博客的卡片排版，`profile` 管个人资料，`research-card` 与 `research-resources` 管研究项目与链接，`card-motion` 管卡片共用反馈，`nature-motion`、`instrument-motion` 和 `relic-motion` 管各主题插画，`entry-activation` 管点击确认，`reading` 管阅读，`world-transition` 管转场层次 |
 | `src/scripts/` | 浏览器行为 | `world-navigation` 负责路由、改选和取消，`world-paint` 调度预热与解码，`world-prefetch` 预取页面和样式，`world-resolution` 选择主画尺寸，`world-timing` 定义节奏和空间轨迹，`world-motion` 执行转场，`world-portal` 负责点击主画时的反馈，`entry-activation` 负责进入详情前的确认动作 |
-| `src/integrations/` | Astro 构建扩展 | `content-check.mjs` 在构建前检查目录、字段和素材，`attachments.mjs` 识别正文实际引用的附件，生成下载清单。开发环境沿用同样的下载路径 |
+| `src/integrations/` | Astro 构建扩展 | `content-check.mjs` 在构建前检查目录、字段和素材，`attachments.mjs` 识别正文实际引用的附件，生成下载清单。开发环境沿用同样的下载路径。`article-markdown.mjs`、`math-assets.mjs` 负责[长文语法与公式资源](#markdown-长文从写作到阅读) |
 | `src/assets/fonts/`、`licenses/fonts/` | 字体源文件、来源和授权 | 字体由 Astro 打包，许可随构建复制 |
 | `src/assets/artwork/` | 绘画原件 | 三张 WebP 主画和三张 PNG 纹理，构建时由 Astro 导出用于网页的版本 |
 | `src/assets/nav/`、`panels/`、`marks/` | 轻量 SVG | 导航笔触和卡片底板由 CSS 引用。条目插图和首页枝叶作为局部 SVG 嵌入 |
@@ -74,6 +74,15 @@
 6. Home 不显示 View CV 入口。`/about/` 仍可直接访问，使用姓名、身份、邮箱和所有 `placement: card` 的公开小节生成可打印履历。这些小节还生成 `/about/<slug>/`，使用完整说明。普通 `placement: section` 只出现在首页。
 7. `placement: page` 只在简介末尾显示链接。完整内容和可选的 `topics` 由 `ProfileSection`、`InterestList` 和 `InterestMark` 在子页生成。`getAboutPage()` 的 `chapters`、`pages`、`cv` 各管自己的展示范围，`sections` 保留全部非草稿小节供下载路由使用。
 8. 主画、列表与卡片动效只由 `HeroFrame` 引入。场景光影样式只在三个入口和列表分页加载。阅读页的资源链接使用独立的 `research-resources.css`，验证拆分时须同时检查项目卡和详情中的链接悬停、独立点击和键盘焦点。
+
+## Markdown 长文从写作到阅读
+
+Work 和 Blog 的详情共用一套正文处理。首次修改时可对照[写作速查](markdown.md)与[完整样文](../tests/fixtures/reading/near-duplicates/index.md)。样文只在测试副本中进入内容集合。
+
+1. **内容与检查**　每条只有一个 `index.md`，`figures/` 放配图，`files/` 放下载。`src/lib/content-schemas.ts` 定义可选的 `toc` 和 `references`，`src/integrations/content-check.mjs` 在构建前检查。HTML 和 Notebook 没有独立导入路径。
+2. **Markdown 解析**　`src/integrations/article-markdown.mjs` 按文件路径选择处理器，仅为正式、演示或草稿中的 Blog 文章与 Work 项目启用数学语法、代码原文保留、`output` 结果块和独立配图图注。沿用 Astro 的标题、配图与高亮处理以及共用附件规则。首页与列表附加区块走普通 Markdown。
+3. **静态正文**　`src/lib/article.mjs` 组织正文处理，`src/lib/article-math.mjs` 在构建时排版公式并处理编号与跳转，`src/lib/article-references.mjs` 处理文献和脚注。`src/integrations/math-assets.mjs` 提供本地 KaTeX 样式和 WOFF2 字体。只有含公式的页面加载公式资源，浏览器无需运行排版引擎。
+4. **页面和交互**　`ReadingLayout` 保留返回入口、主标题和元数据。`src/components/ArticleBody.astro` 组织目录与正文，`src/styles/article.css` 处理阅读排版及局部横向滚动，`src/scripts/article-reader.ts` 处理代码复制与配图放大。按钮和辅助文案取自 `content/settings/site.md` 的 `reading`。构建和浏览器都不执行作者展示的代码。
 
 ## 设置、区块与分页
 

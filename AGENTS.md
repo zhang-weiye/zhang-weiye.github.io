@@ -5,7 +5,7 @@
 ## 阅读顺序
 
 1. 先读本文件和 [README.md](README.md)，了解目前面向作者的操作和公开范围。检查 `git status --short`，保留作者已有的改动。
-2. 先查[当前验收记录](docs/acceptance.md)与[开发计划](docs/roadmap.md)。每次只交付当前编号，新增、删除和修复各自留下本地 Git 记录。个人验收与公开发布分开，未经作者确认不推进下一项。
+2. 先查[当前验收记录](docs/acceptance.md)与[开发计划](docs/roadmap.md)。每次只交付当前编号，新增、删除和修复各自留下本地 Git 记录。个人验收与公开发布分开，未经作者确认不推进下一项。6.11 的正文阅读、公式与引用、样文及写作流程合并为一次验收。
 3. 读 [docs/architecture.md](docs/architecture.md) 的目录与依赖表，确定要改的最小层。根据下表选读相关指南和源码，按从左到右的顺序。
 4. 查看同类组件、模板或测试，再修改。若变更作者操作或目录约定，同步更新文档、模板与相应检查。
 5. 按下方验收方法核对。交接时写清已改内容、实测结果、尚未验证的环境以及有没有发布。
@@ -16,6 +16,7 @@
 | 切换或修改演示、正式内容来源 | [来源设置](content/settings/sources.md) → `src/lib/content-sources.ts`、`astro.config.mjs` → `src/content.config.ts`、`src/integrations/content-check.mjs`、`src/integrations/attachments.mjs` → `tests/content-sources.test.mjs` |
 | 新建、试读与隔离本机草稿 | [草稿指南](docs/writing.md#在本机试读草稿) → `scripts/new-entry.mjs`、`scripts/preview-drafts.mjs` → `src/integrations/draft-mode.mjs`、`content-check.mjs` → `src/content.config.ts`、`src/lib/draft-preview.ts`、`src/lib/content.ts` → `DraftPreview`、`DraftLabel` → `tests/draft-preview.test.mjs` |
 | 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
+| Work 和 Blog 的 Markdown 阅读 | [写作速查](docs/markdown.md) → [长文分层](docs/architecture.md#markdown-长文从写作到阅读) → `src/integrations/article-markdown.mjs`、`src/lib/article*.mjs` → `ArticleBody.astro`、`article.css`、`article-reader.ts` → [完整样文](tests/fixtures/reading/near-duplicates/index.md) |
 | Home 简介与履历 | [写作手册](docs/writing.md) → `src/content.config.ts` → `src/lib/content.ts`、`src/lib/profile.ts` → `src/pages/index.astro`、`src/pages/about/` → `ProfileBiography`、`ProfileContacts`、`ProfilePortrait`、`profile-portrait.ts`、`ProfileSection`、`ExperienceTimeline` → `tests/publishing.test.mjs` |
 | 栏目名、按钮、区块排序 | `content/settings/*.md` → `src/lib/settings.ts` → `src/lib/site.ts` → `src/layouts/CollectionLayout.astro` → `tests/authoring.test.mjs` |
 | 新字段、分类、分页、排序 | `src/lib/content-schemas.ts` → `src/integrations/content-check.mjs` → `src/content.config.ts` → `src/lib/content.ts` → `src/pages/` 的列表与详情 → 对应组件 → `tests/publishing.test.mjs` |
@@ -29,6 +30,7 @@
 
 ## 修改边界
 
+- Work 和 Blog 的正文只接受各条目内的 `index.md`。配图、附件各归同级 `figures/`、`files/`。不增加 HTML 或 Notebook 导入，不执行作者代码。保持扩展语法仅在这两类详情生效，阅读文案从 `content/settings/site.md` 的 `reading` 读取。
 - 正式资料只写 `content/`，演示资料只写 `examples/`。先看 `content/settings/sources.md`，三个栏目分别选用 demo 或 real，列表附加图文与栏目同源。不要复制或合并两套记录。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
 - 本机 `drafts/` 不纳入版本管理。不要在常规检查、提交、打包或测试中读入作者的本机草稿。用独立临时副本生成测试数据。只允许回环地址上的专用开发服务显示草稿。保留 `draft: true` 和原来的栏目来源，不能靠改成公开状态来预览。
 - 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。正式构建还要在集合加载前排除草稿，避免 Astro 收集草稿图片。列表、详情和下载都使用同一组可见条目。作者已选择公开 Work 和 Blog 各三篇示例，按已发布条目维护。正文配图使用 `figures/`，下载使用 `files/`。
@@ -45,6 +47,8 @@
 - 发布需要作者明确授权。已有的发布授权只针对当次任务。不要强制推送或覆盖他人的新提交。
 
 ## 验收
+
+修改 Markdown 阅读时，用临时副本分别验证短文和[长文样例](tests/fixtures/reading/near-duplicates/index.md)，覆盖 Blog 与 Work。检查目录开关与定位、代码复制与静态结果、宽表格、图注与放大后焦点、附件、公式编号、脚注和文献往返。验证错误引用有明确提示，无公式的页面不请求 KaTeX 资源。样文和测试附件留在 `tests/fixtures/`，不加入正式或演示内容。
 
 涉及发布范围时先运行 `npm run preflight`。对照的是本机保存的 `origin/main` 和当前工作区。看不到准确基线时说明限制，禁止悄悄改用 HEAD 或把未比较说成没有改动。`--initial` 只适合明确查看首次发布的完整列表。普通核验不读取私人草稿区，Git 跟踪情况只读索引。不要提交 `.astro/preflight.html` 或带作者资料的清单。完整测试与上传授权仍分别处理。
 

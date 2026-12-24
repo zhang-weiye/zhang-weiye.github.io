@@ -12,6 +12,8 @@
 
 以 Blog 为例，打开 `drafts/blog/first-note/index.md`，核对标题和日期，在第二个 `---` 下方写正文。保留 `draft: true`。配图放同级 `figures/`，下载附件放 `files/`。[查看插图和附件写法](writing.md#插图和附件)
 
+Blog 和 Work 都只用 Markdown 写正文。需要目录、图注、代码、公式或文献时，直接对照[写作速查](markdown.md)。
+
 ## 2. 在本机试读
 
 运行 `npm run dev:drafts`，打开终端显示的网址。点进标有 **Draft** 的文章，检查正文、图片和下载。按 `Ctrl+C` 停止预览。

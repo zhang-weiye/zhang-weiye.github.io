@@ -49,7 +49,7 @@ const meta = (await Astro.slots.render('meta'))?.trim();
   type NavigationHistory = {
     readonly canGoBack: boolean;
     readonly currentEntry: { readonly index: number } | null;
-    entries(): readonly { readonly url: string | null }[];
+    entries(): readonly { readonly url: string | null; readonly sameDocument?: boolean }[];
   };
 
   // 只观察正文，不把页末链接自身的高度计入判断。字体或插图加载后也能更新。
@@ -75,14 +75,18 @@ const meta = (await Astro.slots.render('meta'))?.trim();
     const index = navigation?.currentEntry?.index ?? -1;
     if (!navigation?.canGoBack || index < 1 || typeof navigation.entries !== 'function') return;
 
-    const previousUrl = navigation.entries()[index - 1]?.url;
+    // 目录、脚注和公式会添加本篇内的历史记录。只跨过当前文档的锚点。
+    const entries = navigation.entries();
+    let cursor = index - 1;
+    while (cursor > 0 && entries[cursor]?.sameDocument) cursor--;
+    const previousUrl = entries[cursor]?.url;
     if (!previousUrl) return;
     const previous = new URL(previousUrl);
     const list = new URL(link.href);
     if (list.origin !== location.origin || previous.origin !== list.origin || previous.pathname !== list.pathname) return;
 
     event.preventDefault();
-    history.back();
+    history.go(cursor - index);
   }
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.reading-back, .reading-end-link')) {

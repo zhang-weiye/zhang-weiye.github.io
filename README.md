@@ -8,6 +8,8 @@
 
 **[一页上手指南](docs/quickstart.md)**　从试写第一篇博客到核对公开范围，也可以从 Home 或 Work 单独开始。
 
+**[Markdown 写作速查](docs/markdown.md)**　Blog 和 Work 都用 `index.md` 写正文。参照[完整样文](tests/fixtures/reading/near-duplicates/index.md)添加目录、代码和结果、公式、图表、脚注和文献。样文只用于测试，不会出现在公开列表。
+
 **默认三栏都展示演示内容。** [examples/](examples/) 保存示例简介、生活照、履历、兴趣、Work 和 Blog 各三篇示例及列表附加区块。Rowan Lin、学校、履历和成果均为虚构。
 
 1. 先在 `content/` 填写准备好的栏目。Home 从[首页简介](content/about/index.md)开始，其他条目从[模板](templates/)复制，写好后将 `draft` 改为 `false`。
@@ -27,7 +29,7 @@
 | 电影、游戏、足球和 F1 | [兴趣模板](templates/interests/) | 复制到首页小节目录，每个兴趣写一段 `note`。首页只留入口，完整内容在同一张子页，不进入 CV |
 | 首页新增一节 | [小节模板](templates/section/) | 复制到首页小节目录后改名。用 Markdown 写图文，设 `placement: card` 可将本节加入 CV 并生成详情页 |
 | 新增 Work 项目 | [项目目录](content/research/) · [模板](templates/research/index.md) | 填写标题和摘要，可选 `laptop`、`chip` 或 `arm` 插画，用 `links` 添加项目资源 |
-| 修改导航名、返回文案、展开按钮、空列表 | [公共设置](content/settings/site.md) · [Home](content/settings/home.md) · [Work](content/settings/work.md) · [Blog](content/settings/blog.md) | 改 `label` 可同步栏目名和返回提示，保留原网址 |
+| 修改导航名、返回文案、阅读按钮、展开按钮、空列表 | [公共设置](content/settings/site.md) · [Home](content/settings/home.md) · [Work](content/settings/work.md) · [Blog](content/settings/blog.md) | 改 `label` 可同步栏目名和返回提示，保留原网址。公共设置中的 `reading` 管目录、复制、放大等文案 |
 | 重新排列区块、调整分页 | [页面设置](content/settings/) | 改 `blocks` 的顺序，Work 和 Blog 用 `pageSize` 设置每页容量，默认 12 条 |
 | 在列表上下添加图文 | [Work 区块](content/blocks/work/) · [Blog 区块](content/blocks/blog/) | 复制 [block](templates/block/) 到对应目录，改名后填写正文和显示位置 |
 | 新博客 | [博客目录](content/blog/) · [模板](templates/blog/index.md) | 填写标题、日期和正文，图片放 `figures/`，下载资料放 `files/` |

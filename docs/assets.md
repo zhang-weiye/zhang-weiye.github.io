@@ -1,8 +1,8 @@
 # 素材与字体
 
 - `src/assets/artwork/` 的三张归一化 WebP 共用一套主环校准参数。Home 的重绘版沿用原有渐隐边缘，三页透明画布边长 1344 px、可见主环目标直径 1040 px，按同一视口的公共圆心裁切。
-- 底色在 `src/styles/foundation.css` 中定义。主画与纹理在 `src/styles/visual.css` 中定位。左饰、分隔线与光影独立保存在 `public/assets/`。正文和列表分别由 `reading.css`、`entries.css` 控制。
-- Home 使用 Philosopher，Work 使用 Tomorrow，Blog 列表与文章阅读页统一使用 Marcellus。导航、标题、日期、摘要和正文继承所在页面的字体族。英文按原文大小写显示，字体文件随仓库提供，缺字按系统字体回退。
+- 底色在 `src/styles/foundation.css` 中定义。主画与纹理在 `src/styles/visual.css` 中定位。左饰、分隔线与光影独立保存在 `public/assets/`。`entries.css` 管列表，`reading.css` 管详情框架，`article.css` 管 Work 和 Blog 的正文排版。
+- Home 使用 Philosopher，Work 使用 Tomorrow，Blog 列表与文章阅读页统一使用 Marcellus。导航、标题、日期、摘要和普通段落继承所在页面的字体族。英文按原文大小写显示，字体文件随仓库提供，缺字按系统字体回退。
 - 三个入口的底色、纹理、光影、原画和左饰固定在导航下，正文和卡片在其上滚动。原画在相同视口中共用圆心、直径与右侧裁切。
 - 字体的授权和来源记录位于 `licenses/fonts/`。仓库中的内容配图和网页使用的绘画资源分目录管理。
 
@@ -16,7 +16,8 @@
 
 - 桌面入口共享 `visual.css` 的 `--heading-inset`、标题行高及分隔线上下间距。矮屏先压缩留白，卡片仍随内容增高。姓名上方的示例说明不占用标题行。检查 1280 × 720、1366 × 768、1440 × 900 和 1920 × 1080 时，对照标题行框和 Work、Blog 首卡上沿。三款字体的可见字形顶部允许有少量差异。
 - 详情页在 `reading.css` 中单独设定纯色背景、正文和辅助文字。Home 使用深绿，Work 使用深蓝，Blog 使用暗酒红。主题细节限于导航、页首返回笔触和信息行的细线。正文后方保持纯色，不挂载主环、底纹、侧饰或环境光。
-- 默认字号下，文章与项目阅读栏最大宽度为 736 px，履历的年份和经历共用 784 px。正文桌面字号为 21 px，行高约 36 px。检查长标题、日期、引用、项目资源、文末返回和打印。调整颜色时用实际显示的背景核对正文及次级文字对比度。
+- 履历的年份和经历共用 784 px。文章和项目用[完整样文](../tests/fixtures/reading/near-duplicates/index.md)核对阅读宽度、标题、目录、图注和打印。窄屏下让长代码、宽表格与公式在自身区域内滚动，避免撑宽整页。调整颜色时用实际显示的背景核对正文及次级文字对比度。
+- 公式由 KaTeX 在构建时排版。`src/integrations/math-assets.mjs` 提供本地 CSS 和 WOFF2 字体。只在含公式的详情加载这些资源，浏览器不加载 KaTeX 排版引擎。修改前先读[长文分层](architecture.md#markdown-长文从写作到阅读)。
 
 ## 从原画到网页
 

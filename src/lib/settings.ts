@@ -20,9 +20,26 @@ const list = {
 
 const source = z.enum(['demo', 'real'], { error: '请选择 demo（演示）或 real（正式）。' });
 
+const reading = z.strictObject({
+  contents: text.default('On this page'),
+  copy: text.default('Copy'),
+  copied: text.default('Copied'),
+  manualCopy: text.default('Select and copy'),
+  output: text.default('Output'),
+  code: text.default('Code'),
+  table: text.default('Scrollable table'),
+  enlarge: text.default('Enlarge image'),
+  close: text.default('Close image'),
+  references: text.default('References'),
+  footnotes: text.default('Notes'),
+  backToCitation: text.default('Back to citation'),
+  backToNote: text.default('Back to note'),
+});
+
 export const settingsSchemas = {
   sources: z.strictObject({ home: source, work: source, blog: source }),
   site: z.strictObject({
+    reading: reading.prefault({}),
     title: text, language: locale, dateLocale: locale, navigationLabel: text, skip: text,
     back: withTokens('page'), nextWorld: withTokens('page'), pagination: withTokens('page'),
     previous: text, next: text, notFoundTitle: text, notFoundText: text, returnHome: text,

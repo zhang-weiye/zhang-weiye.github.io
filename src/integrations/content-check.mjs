@@ -26,6 +26,7 @@ function fieldMessage(issue) {
   if (issue.code === 'custom' || key === 'draft' || (key === 'portrait' && issue.code === 'invalid_format')) return issue.message;
   if (key === 'width') return '请填 1 到 100 的整数，表示照片宽度占圆框直径的百分比。';
   if (key === 'background') return '请用引号包住六位十六进制背景色，例如 "#cecbbe"。';
+  if (key === 'toc' || key === 'id') return issue.message;
   if (key === 'date') return '请填写有效日期，例如 "2026-12-21"。';
   if (key === 'order') return '请填写整数。';
   if (key === 'sample') return '请填写 true 或 false，不要加引号。';
@@ -65,7 +66,7 @@ function readHeader(source, file, schema) {
 }
 
 /** 遍历真正渲染出的链接与配图，避免把代码块、注释里的示例误当成作者附件。 */
-function inspectReferences(body, firstLine, file, report) {
+function inspectReferences(body, firstLine, file, report, article) {
   const refs = [];
   function visit(node) {
     const image = node.tagName === 'img';
@@ -95,7 +96,7 @@ function inspectReferences(body, firstLine, file, report) {
     }
     for (const child of node.children ?? []) visit(child);
   }
-  visit(markdownToHast(body));
+  visit(markdownToHast(body, { features: { math: article, gfm: true } }));
   return refs;
 }
 
@@ -108,7 +109,7 @@ function stop(message) { throw new Error(message); }
 export function inspectEntry(file, type, source, report = stop) {
   const { data, body, firstLine } = readHeader(source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'), file, schemas[type]);
   if (data.format === 'records') parseProfileRows(body, file, firstLine);
-  const refs = data.format === 'records' ? [] : inspectReferences(body, firstLine, file, report);
+  const refs = data.format === 'records' ? [] : inspectReferences(body, firstLine, file, report, type === 'blog' || type === 'research');
   if (data.portrait) refs.push({ path: data.portrait.slice(2).normalize(), location: file, image: true, value: data.portrait });
   return { file, type, data, body, refs };
 }

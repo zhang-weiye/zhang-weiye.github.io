@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { contentSources } from './src/lib/content-sources.ts';
 import { defineConfig } from 'astro/config';
 import { contentCheck } from './src/integrations/content-check.mjs';
+import { articleMarkdown } from './src/integrations/article-markdown.mjs';
+import { mathAssets } from './src/integrations/math-assets.mjs';
 import { attachments } from './src/integrations/attachments.mjs';
 
 const projectPath = (process.env.SITE_BASE ?? '/').trim().replace(/^\/+|\/+$/g, '');
@@ -16,9 +18,10 @@ export default defineConfig({
   vite: { define: { __CONTENT_SOURCES__: JSON.stringify(sources) } },
   base: projectPath ? `/${projectPath}` : '/',
   output: 'static',
-  integrations: [contentCheck(sources), attachments()],
+  integrations: [contentCheck(sources), attachments(), mathAssets()],
   trailingSlash: 'always',
   markdown: {
+    processor: articleMarkdown(),
     shikiConfig: { theme: 'github-dark' },
   },
 });

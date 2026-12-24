@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import ArticleBody from '../../components/ArticleBody.astro';
 import { formatDate, listBlog, getEntryListPath } from '../../lib/content';
 import { blogPage } from '../../lib/site';
 
@@ -31,5 +32,7 @@ const { Content } = await render(entry);
     <time datetime={date.toISOString()}>{formatDate(date)}</time>
     {tags.length > 0 && <span> · {tags.join(' / ')}</span>}
   </Fragment>
-  <Content />
+  <ArticleBody file={entry.filePath ?? entry.id} toc={entry.data.toc} references={entry.data.references}>
+    <Content />
+  </ArticleBody>
 </ReadingLayout>

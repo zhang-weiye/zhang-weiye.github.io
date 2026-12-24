@@ -3,6 +3,7 @@ import { workPage } from '../../lib/site';
 import { render } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import ArticleBody from '../../components/ArticleBody.astro';
 import ResearchResources from '../../components/ResearchResources.astro';
 import { formatDate, getEntryListPath, listResearch } from '../../lib/content';
 
@@ -38,7 +39,9 @@ const { Content } = await render(entry);
   {contribution && (
     <p class="work-contribution"><strong>{workPage.contribution}</strong> {contribution}</p>
   )}
-  <Content />
+  <ArticleBody file={entry.filePath ?? entry.id} toc={entry.data.toc} references={entry.data.references}>
+    <Content />
+  </ArticleBody>
   {links.length > 0 && (
     <section>
       <h2>{workPage.resources}</h2>

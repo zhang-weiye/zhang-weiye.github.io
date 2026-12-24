@@ -1,0 +1,49 @@
+---
+import { prepareArticle } from '../lib/article.mjs';
+import { sitePath } from '../lib/paths';
+import { site } from '../lib/site';
+import '../styles/article.css';
+
+/** 文章和项目详情共享阅读功能，各自的标题、元信息与资源仍留在原页面。 */
+interface Props {
+  file: string;
+  toc?: boolean;
+  references?: { id: string; text: string; url?: string }[];
+}
+const labels = site.reading;
+const { html, headings, math, hasImages } = await prepareArticle(
+  await Astro.slots.render('default'), { ...Astro.props, labels },
+);
+---
+{math && <link rel="stylesheet" href={sitePath('assets/tex/katex.css')} />}
+<div class="article-reader">
+  {headings.length > 0 && (
+    <div class="article-rail">
+      <nav class="article-toc" aria-label={labels.contents}>
+        <details>
+          <summary>{labels.contents}</summary>
+          <ol>
+            {headings.map(({ id, label, level }) => (
+              <li data-level={level}><a href={'#' + id}>{label}</a></li>
+            ))}
+          </ol>
+        </details>
+      </nav>
+    </div>
+  )}
+  <div class="article-body" set:html={html} />
+  {hasImages && (
+    <dialog class="image-viewer" aria-label={labels.enlarge}>
+      <div class="viewer-tools">
+        <button class="viewer-scale" type="button" aria-label={labels.enlarge} aria-pressed="false">+</button>
+        <button class="viewer-close" type="button" aria-label={labels.close} autofocus>×</button>
+      </div>
+      <figure><div class="viewer-canvas" tabindex="0"></div><figcaption></figcaption></figure>
+    </dialog>
+  )}
+</div>
+<script>
+  if (document.querySelector('.article-toc, .code-copy, .figure-zoom')) {
+    void import('../scripts/article-reader').then(({ initReader }) => initReader());
+  }
+</script>

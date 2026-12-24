@@ -4,6 +4,8 @@
 
 在 `content/` 里编辑个人简介、首页小节、Work 项目和博客文章。模板保存在 [templates](../templates/) 中，复制到自己的条目后再改。直接修改模板只会影响以后创建的草稿。
 
+Blog 和 Work 都只用 Markdown 写正文。目录、代码复制与静态结果、表格、公式、图注、脚注和文献的写法见 [Markdown 写作速查](markdown.md)。也可以直接查看[带配图和附件的完整样文](../tests/fixtures/reading/near-duplicates/index.md)。
+
 ## 选择各栏的内容来源
 
 **第一次发布某一栏时，先写内容，再切换来源。** 打开 [content/settings/sources.md](../content/settings/sources.md)。默认三栏都是 `demo`，读取 `examples/`。把准备好的栏目改为 `real`，它就会读取 `content/`。例如只发布自己的 Work，保留首页和博客演示，可写成下面这样。
@@ -252,7 +254,7 @@ Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮
 | 设置文件 | 能改什么 |
 | --- | --- |
 | [sources.md](../content/settings/sources.md) | 为 Home、Work、Blog 分别[选择演示或正式内容](#选择各栏的内容来源) |
-| [site.md](../content/settings/site.md) | 站点名、语言、日期地区、跳转与返回、分页按钮、404。中文可用 `language: zh-CN` 和 `dateLocale: zh-CN` |
+| [site.md](../content/settings/site.md) | 站点名、语言、日期地区、跳转与返回、分页按钮、404。`reading` 设置目录、复制、图片放大和引用等阅读文案。中文可用 `language: zh-CN` 和 `dateLocale: zh-CN` |
 | [home.md](../content/settings/home.md) | 导航名、空白提示、展开收起、示例和联系按钮、履历及辅助标签。用 `showRole` 和 `showContacts` 控制首页身份与联系方式 |
 | [work.md](../content/settings/work.md) | 栏目名、空列表提示、贡献标题、资源标题与检索提示、区块顺序及每页数量 |
 | [blog.md](../content/settings/blog.md) | 栏目名、空列表提示、区块顺序及每页数量 |
@@ -271,11 +273,12 @@ Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮
 
 | 类型 | 文件 | 必填 | 可选 |
 | --- | --- | --- | --- |
-| [研究模板](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`description`、`draft` | `date`、`status`、`contribution`、`links`、`tags`、`emblem`、`kind` |
-| [博客模板](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date`、`draft` | `description`、`tags`、`emblem` |
+| [研究模板](../templates/research/index.md) | `content/research/<目录名>/index.md` | `title`、`description`、`draft` | `date`、`status`、`contribution`、`links`、`tags`、`emblem`、`kind`、`toc`、`references` |
+| [博客模板](../templates/blog/index.md) | `content/blog/<目录名>/index.md` | `title`、`date`、`draft` | `description`、`tags`、`emblem`、`toc`、`references` |
 
 Work 栏目使用 `/work/`，每个项目的网址为 `/work/<目录名>/`。写作目录仍为 `content/research/`。
 
+- `title` 已生成主标题。正文从 `##` 开始。默认在二级标题满 4 个时显示目录，可用 `toc: true` 或 `toc: false` 手动控制。`references` 用来登记[正文引用的文献](markdown.md#脚注和文献)。
 - 日期写作 `"YYYY-MM-DD"`，从新到旧排列，同日按目录名排列。没有日期的研究放在末尾。未来日期也会立即发布。
 - Work 用 `description` 在卡片写一句话说明贡献。`status` 随日期展示，按实际进度填写，未填不显示。`contribution` 只在详情开头说明个人分工。论文题录、方法、证据和局限可用正文小标题组织。`tags` 在详情显示，`kind` 预留分类。
 - 草稿用 `draft: true`，完成后改为 `false`。删除整个条目目录也会让旧网址失效。
@@ -316,6 +319,7 @@ links:
 简介、普通首页小节、研究与博客中的路径都相对当前这份 `index.md`。要另附一份简历 PDF，把文件放入 `content/about/files/cv.pdf`，在简介中写 `[下载简历](./files/cv.pdf)`。这份下载文件与 `/about/` 自动生成的网页履历分开维护。
 
 - **配图**优先用 PNG、JPEG 或 WebP。用 `![说明文字](./figures/文件名.png)` 显示，大小写须和文件一致。本地配图请放进当前条目的 `figures/`，不要用 `../` 跨到其他条目或引用电脑的绝对路径。
+- **图注**在 Blog 和 Work 中可写成 `![替代文字](./figures/plot.png "图 1 · 得分对比")`。图片单独成段，读者可以点击放大。
 - **下载**用 `[文字](./files/文件名.pdf)`。文件直接放在这个条目的 `files/` 下，不嵌套目录。中文名可用。文件名含空格时写 `[下载](<./files/论文 2026.pdf>)` 或将空格写作 `%20`。
 - 支持 PDF、Word、PowerPoint、Excel、CSV、纯文本、RTF、OpenDocument、BibTeX、TeX 和 ZIP。文档以附件形式提供，网站正文仍用 Markdown 编写。网页只生成已发布内容实际引用的附件。公开仓库的可见性与网页是否展示相互独立。
 

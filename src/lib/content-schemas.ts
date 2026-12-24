@@ -59,7 +59,18 @@ const researchEmblem = z.preprocess(value => {
   return value;
 }, z.enum(researchEmblems));
 
+// 文章与项目各自保存目录选择和文献。省略 toc 时按正文章节数决定是否显示。
+const articleFields = {
+  toc: z.boolean({ error: '请填写 toc: true 或 toc: false，省略时自动判断。' }).optional(),
+  references: z.array(z.strictObject({
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, '文献 id 请使用小写字母、数字和单连字符。'),
+    text,
+    url: text.refine(isWebAddress, '文献链接需要完整的 HTTP 或 HTTPS 地址。').optional(),
+  })).optional(),
+};
+
 const research = z.strictObject({
+  ...articleFields,
   title: text,
   description: text,
   kind: text.optional(),
@@ -76,6 +87,7 @@ const research = z.strictObject({
 });
 
 const blog = z.strictObject({
+  ...articleFields,
   title: text, date, description: text.optional(), emblem: z.enum(blogEmblems).optional(), tags, draft,
 });
 

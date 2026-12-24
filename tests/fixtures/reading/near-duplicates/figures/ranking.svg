@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="566" viewBox="0 0 1160 566" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">问题和四条候选片段的词集重合度</title>
+  <desc id="description">按原始得分由高到低，A 为 0.714，C 为 0.500，B 为 0.364，D 为 0.111。只改写 B 后，它的得分升为 0.833。</desc>
+  <rect width="1160" height="566" fill="#faf8f1"/>
+  <g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif" fill="#243b45">
+    <text x="48" y="66" font-size="33" font-weight="600">改写前后的排序</text>
+    <g font-size="23" fill="#485e69">
+      <rect x="714" y="46" width="32" height="17" fill="#5e7c8c"/>
+      <text x="759" y="64">原始得分</text>
+      <circle cx="936" cy="54" r="10" stroke="#b4432f" stroke-width="4" fill="#faf8f1"/>
+      <text x="960" y="64">改写后的 B</text>
+    </g>
+    <g fill="none" stroke="#d9dad4" stroke-width="1.5">
+      <path d="M48 95H1112M460 118V456M658 118V456M856 118V456M1054 118V456"/>
+      <path d="M262 118V456H1054" stroke="#8d9ba0" stroke-width="2"/>
+    </g>
+    <g font-size="26" text-anchor="end">
+      <text x="228" y="165">借书提问</text>
+      <text x="228" y="249">服务台提问</text>
+      <text x="228" y="333" fill="#a53823" font-weight="600">东门还书箱</text>
+      <text x="228" y="417">开放时间</text>
+    </g>
+    <g font-size="26" font-weight="600" fill="#526e7d">
+      <text x="50" y="165">A</text>
+      <text x="50" y="249">C</text>
+      <text x="50" y="333" fill="#a53823">B</text>
+      <text x="50" y="417">D</text>
+    </g>
+    <g fill="#5e7c8c">
+      <rect x="262" y="139" width="565.714" height="34"/>
+      <rect x="262" y="223" width="396" height="34"/>
+      <rect x="262" y="307" width="288" height="34" fill="#b4432f"/>
+      <rect x="262" y="391" width="88" height="34"/>
+    </g>
+    <path d="M657 324H908" fill="none" stroke="#b4432f" stroke-width="3" stroke-dasharray="8 7"/>
+    <circle cx="922" cy="324" r="12" fill="#faf8f1" stroke="#b4432f" stroke-width="5"/>
+    <g font-family="'SFMono-Regular', Consolas, monospace" font-size="26">
+      <text x="844" y="165">0.714</text>
+      <text x="674" y="249">0.500</text>
+      <text x="566" y="333" fill="#a53823">0.364</text>
+      <text x="950" y="333" fill="#a53823">0.833</text>
+      <text x="366" y="417">0.111</text>
+    </g>
+    <g text-anchor="middle" fill="#485e69" font-size="23">
+      <text x="262" y="491">0</text>
+      <text x="460" y="491">0.25</text>
+      <text x="658" y="491">0.50</text>
+      <text x="856" y="491">0.75</text>
+      <text x="1054" y="491">1.00</text>
+      <text x="658" y="535" font-size="25">词集重合度（Jaccard 相似度）</text>
+    </g>
+  </g>
+</svg>

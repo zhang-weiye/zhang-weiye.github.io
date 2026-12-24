@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -140,6 +140,8 @@ async function withServer(cwd, drafts, check) {
 
 test('专用预览显示两种草稿、配图和下载，关闭后普通预览不沿用旧内容', { timeout: 120000 }, async t => {
   const { cwd } = fixture(t);
+  const sample = join(cwd, 'drafts/blog/near-duplicates');
+  cpSync(join(import.meta.dirname, 'fixtures/reading/near-duplicates'), sample, { recursive: true });
   const settings = join(cwd, 'content/settings/sources.md');
   const before = readFileSync(settings, 'utf8');
   await withServer(cwd, true, async (get, list) => {
@@ -158,8 +160,19 @@ test('专用预览显示两种草稿、配图和下载，关闭后普通预览�
     assert.equal(await (await get('downloads/blog/notebook/notes.txt')).text(), 'OnlyLocalAttachment');
     assert.equal(await (await get('downloads/blog/hidden/notes.txt')).text(), 'TrackedDraftAttachment');
     assert.equal((await get('drafts/blog/notebook/index.md')).status, 404);
+    const long = await (await get('blog/near-duplicates/')).text();
+    for (const marker of ['draft-label', 'class="article-toc"', 'class="katex-mathml"', 'class="code-output"', 'class="figure-zoom"']) {
+      assert.ok(long.includes(marker), marker);
+    }
+    assert.ok((await get('assets/tex/katex.css')).ok);
+    const plot = long.match(/<img[^>]+src="([^"]+)"/)?.[1];
+    assert.ok(plot && (await get(plot.replaceAll('&amp;', '&'))).ok);
+    const csv = await get('downloads/blog/near-duplicates/ranking.csv');
+    assert.equal(await csv.text(), readFileSync(join(sample, 'files/ranking.csv'), 'utf8'));
   });
   await withServer(cwd, false, async (get, list) => {
+    assert.equal((await get('blog/near-duplicates/')).status, 404);
+    assert.equal((await get('downloads/blog/near-duplicates/ranking.csv')).status, 404);
     assert.ok(!/OnlyLocal|TrackedDraft|LocalLead|draft-preview/.test(list));
     for (const path of ['blog/notebook/', 'blog/hidden/', 'work/device/', 'about/travel/', 'downloads/blog/notebook/notes.txt', 'downloads/blog/hidden/notes.txt', 'drafts/blog/notebook/figures/OnlyLocal.png']) {
       assert.equal((await get(path)).status, 404, path);
