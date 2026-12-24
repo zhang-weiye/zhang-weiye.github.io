@@ -1,9 +1,9 @@
 /** 只检查将公开的正式条目。所有建议由调用方附上文件名，不回显联系信息或检索词。 */
 import { markdownToHast } from 'satteri';
+import { parseProfileRows } from '../../src/lib/profile.ts';
 import { describeWorkResource } from '../../src/lib/work-resource.ts';
 
-const identity = /\b(?:Rowan Lin|Ternwick|Brindleford|Alderwick Research Works|Fieldglass Research Fellowship)\b/i;
-const account = /^(?:your[-_]account|your_id|rowan-lin-demo|rowanlindemo|demo_only)$|@example\.(?:org|com|net)$/i;
+const account = /^(?:your[-_]account|your_id|demo_only)$|@example\.(?:org|com|net)$/i;
 // 只收录模板独有的短句，避免把「Experience」「Interests」等常用标题当成示例。
 const fieldPlaceholders = new Set([
   '你的姓名', '小节标题', '文章标题', '项目标题', '独立子页', '职务或学习方向 · 所在机构',
@@ -21,6 +21,24 @@ const templateNotes = [
   '每次进站前我都会猜车队', '这里可以写一段完整的观影偏好',
 ];
 const normalize = text => (text ?? '').replace(/\s+/g, ' ').trim();
+
+/** 从已经校验的演示简介和履历提取标识。空模板无需保留任何演示人物或单独的词表。 */
+export function exampleIdentity(examples) {
+  const profile = examples.get('about')?.[0]?.data;
+  const accounts = new Set(Object.values(profile?.contacts ?? {}).map(value => value.toLowerCase()));
+  const names = new Set();
+  if (profile?.title && !/^(?:about(?: me)?|introduction)$/i.test(profile.title)) names.add(profile.title);
+  for (const { data, body, file } of examples.get('aboutSections') ?? []) {
+    if (data.format !== 'records' || data.draft) continue;
+    for (const { title } of parseProfileRows(body, file)) {
+      // 学校可能只在正文里使用简称。其余履历只取完整的多词名称，避免命中普通单词。
+      if (/\s/.test(title)) names.add(title.replace(/\s+(?:University|College)$/i, ''));
+    }
+  }
+  const patterns = [...names].map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = patterns.length ? new RegExp('(?<!\\w)(?:' + patterns.join('|') + ')(?!\\w)', 'i') : null;
+  return { accounts, pattern };
+}
 
 /** 只检查实际展示的文字和链接，跳过 HTML 注释及作为教学示例的代码。 */
 function prose(body) {
@@ -51,27 +69,28 @@ function checkLink(url, field, warnings, resource) {
 
 /**
  * 检查示例残留。只比较同类演示条目，常用栏目名称或相同文件名本身不构成残留。
- * @param {{type:string,data:object,body:string,examples?:Array<{data:object,body:string}>,file?:string}} entry 当前条目及同类示例
+ * @param {{type:string,data:object,body?:string,examples?:Array<{data:object,body:string}>,identity?:ReturnType<typeof exampleIdentity>}} entry 当前条目、同类示例和演示身份
  * @returns {string[]} 可供作者逐项核对的字段和修改建议
  */
-export function exampleWarnings({ type, data, body = '', examples = [] }) {
+export function exampleWarnings({ type, data, body = '', examples = [], identity }) {
   const warnings = new Set();
   if (type === 'about' && data.sample) {
     warnings.add('简介仍为 sample: true。请核对姓名、联系方式与履历，确认可公开后改为 sample: false。');
   }
-  const contacts = Object.entries(data.contacts ?? {}).filter(([, value]) => account.test(value));
+  const contacts = Object.entries(data.contacts ?? {}).filter(([, value]) =>
+    account.test(value) || identity?.accounts.has(value.toLowerCase()));
   if (contacts.length) {
     warnings.add(contacts.map(([key]) => 'contacts.' + key).join('、') + ' 仍是示例联系方式，请替换或删除。');
   }
   const fields = ['title', 'description', 'summary', 'role', 'contribution', 'portraitAlt']
-    .filter(key => fieldPlaceholders.has(data[key]) || identity.test(data[key]));
+    .filter(key => fieldPlaceholders.has(data[key]) || (data[key] && identity?.pattern?.test(data[key])));
   if (fields.length) warnings.add(fields.join('、') + ' 疑似保留了示例资料或模板文字，请替换成自己的内容。');
 
   const { text, links } = prose(body);
   const source = normalize(body);
   if (text && examples.some(item => (source.length >= 32 || item.data.title === data.title) && normalize(item.body) === source)) {
     warnings.add('正文与演示内容相同，请替换正文，或将尚未写好的条目留作草稿。');
-  } else if (identity.test(text) || templatePhrases.some(phrase => text.includes(phrase)) ||
+  } else if (identity?.pattern?.test(text) || templatePhrases.some(phrase => text.includes(phrase)) ||
       /^(?:Example (?:reading note|essay)\.|This (?:is a )?fictional (?:paper draft|proposal|prototype)\b)/i.test(text)) {
     warnings.add('正文中疑似保留了示例资料或模板说明，请核对并改写相应段落。');
   }

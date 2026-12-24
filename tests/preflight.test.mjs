@@ -35,7 +35,7 @@ function fixture(t, root) {
   };
   git('init', '-q');
   write('content/about/index.md', intro);
-  return { root, path, write, git, commit, check: options => review(root, options) };
+  return { root, path, write, git, commit, check: options => review(root, { siteBase: '/', ...options }) };
 }
 
 test('旧站搬入示例库后原网址与素材保持不变，切换一栏才会撤下对应内容', t => {
@@ -190,7 +190,7 @@ test('检查站内旧链接、首页锚点与公开素材，兼容 index.html �
   write('public/assets/valid.png', 'asset');
   write('content/blog/post/index.md', post('Links', [
     '[主页](/#bio)', '[项目](/research/model/)', '[履历](/about)', '![丢失](/assets/gone.png)',
-    '[绝对](https://zhang-weiye.github.io/blog/obsolete/)', '[有效](/blog/post/index.html)',
+    '[绝对](https://example.org/blog/obsolete/)', '[有效](/blog/post/index.html)',
     '![配图](/assets/valid.png)', '[外部](https://example.edu/blog/obsolete/)',
   ].join('\n\n')));
   const report = check();
@@ -198,6 +198,39 @@ test('检查站内旧链接、首页锚点与公开素材，兼容 index.html �
   for (const item of ['#bio', '/research/model/', '/about', '/assets/gone.png', '/blog/obsolete/']) {
     assert.ok(report.errors.some(e => e.includes(item)), item);
   }
+});
+
+test('换域名后按当前分享设置检查本项目，区分同域相邻站点、部署前缀和站内相对路径', t => {
+  const { write, commit, check } = fixture(t);
+  commit();
+  write('content/settings/share.md', '---\norigin: https://Author.example.edu/\ntitle: Author\ndescription: Notes\n---\n');
+  write('public/assets/valid.png', 'asset');
+  write('content/blog/post/index.md', post('Links', [
+    '[旧域名](https://example.org/preview/blog/retired/)', '[其他项目](https://author.example.edu/preview2/blog/other/)',
+    '[站点首页](https://author.example.edu/preview)', '[站内](/preview/blog/post/index.html)',
+    '[相对](../../work/)', '![配图](https://author.example.edu/preview/assets/valid.png)',
+    '[缺少文章](https://author.example.edu/preview/blog/obsolete/)', '[缺少项目](//author.example.edu/preview/work/absent/)',
+    '[错误根路径](/work/)',
+  ].join('\n\n')));
+  const report = check({ siteBase: ' /preview/ ' });
+  assert.equal(report.errors.length, 3, report.errors.join('\n'));
+  for (const item of ['/preview/blog/obsolete/', '/preview/work/absent/', '不在当前部署路径 /preview/ 内']) {
+    assert.ok(report.errors.some(e => e.includes(item)), item);
+  }
+});
+
+test('不同栏目都可以识别演示简介及履历中的标识，移除演示库后不再保留标识', t => {
+  const { write, path, check } = fixture(t);
+  write('examples/about/index.md', '---\ntitle: Sample Author\nsample: true\ncontacts:\n  github: fixture-account\n---\n');
+  write('examples/about/sections/education/index.md', '---\ntitle: Study\nformat: records\ndraft: false\n---\n- 2025 | Testfield University | Student');
+  write('content/about/index.md', intro.replace('sample: false', 'sample: false\ncontacts:\n  github: fixture-account'));
+  write('content/blog/post/index.md', post('Work by Sample Author', 'More details about Testfield.'));
+  const reviewCopy = () => check({ initial: true }).warnings.filter(w => /示例资料|示例联系方式/.test(w));
+  const flagged = reviewCopy();
+  assert.equal(flagged.length, 3, flagged.join('\n'));
+  assert.doesNotMatch(flagged.join('\n'), /fixture-account|Testfield|Sample Author/);
+  rmSync(path('examples/about'), { recursive: true });
+  assert.deepEqual(reviewCopy(), []);
 });
 
 test('图片与附件写法混用时给出行号和可复制的修正语法', t => {

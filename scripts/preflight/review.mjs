@@ -3,7 +3,7 @@ import { statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { collectionRoots } from '../../src/lib/content-sources.ts';
 import { entryDirectory } from '../../src/integrations/attachments.mjs';
-import { exampleWarnings } from './examples.mjs';
+import { exampleIdentity, exampleWarnings } from './examples.mjs';
 import { baseline, workspace } from './snapshot.mjs';
 
 const sections = { home: 'Home', work: 'Work', blog: 'Blog' };
@@ -95,7 +95,8 @@ function inventory(snapshot, report) {
 }
 
 /** 只检查本项目有明确规则的地址，不发网络请求或猜测外部资源状态。 */
-function checkLinks(root, entry, routes, prior, errors) {
+function checkLinks(root, entry, routes, prior, errors, site) {
+  const base = new URL(entry.url.slice(1), site);
   for (const { location, value, path, image } of entry.refs) {
     if (path?.startsWith('figures/') && !image) {
       errors.push(location + ' · 图片缺少 !，请改为 ![说明](./' + path + ')。');
@@ -103,25 +104,31 @@ function checkLinks(root, entry, routes, prior, errors) {
       errors.push(location + ' · 附件请去掉 !，改为 [下载](./' + path + ')。');
     }
     if (path || !entry.url || value.startsWith('#')) continue;
-    const base = 'https://local.invalid' + entry.url;
     if (!URL.canParse(value, base)) {
       errors.push(location + ' · 地址格式有误，请检查链接。');
       continue;
     }
     const url = new URL(value, base);
-    if (!['local.invalid', 'zhang-weiye.github.io'].includes(url.hostname)) continue;
+    if (url.origin !== site.origin) continue;
+    // 绝对网址可指向同域的其他项目。站内相对路径必须仍在本次部署范围内。
+    if (url.pathname === site.pathname.slice(0, -1)) url.pathname += '/';
+    if (!url.pathname.startsWith(site.pathname)) {
+      if (!/^(?:https?:)?\/\//i.test(value)) errors.push(location + ' · 链接不在当前部署路径 ' + site.pathname + ' 内。');
+      continue;
+    }
+    const pathname = url.pathname.slice(site.pathname.length - 1);
     if (image && !value.startsWith('/') && !/^https?:/i.test(value)) {
       errors.push(location + ' · 请把配图放入该条目的 figures/，用 ./figures/文件名 引用。');
       continue;
     }
-    const page = url.pathname.replace(/\/index\.html$/, '/');
+    const page = pathname.replace(/\/index\.html$/, '/');
     const route = page.startsWith('/downloads/') ? page : page.replace(/\/?$/, '/');
     if (route === '/' && prior.has('/' + url.hash) && !routes.has('/' + url.hash)) {
       errors.push(location + ' · 旧的首页入口 ' + url.hash + ' 已移除，请核对小节名称。');
     }
     if (routes.has(route) || page === '/404.html') continue;
     let file;
-    try { file = decodeURIComponent(url.pathname).replaceAll('\\', '/'); } catch { /* 统一报告无效目标 */ }
+    try { file = decodeURIComponent(pathname).replaceAll('\\', '/'); } catch { /* 统一报告无效目标 */ }
     if (file && !file.includes('\0') && !file.split('/').includes('..') &&
         statSync(join(root, 'public', file), { throwIfNoEntry: false })?.isFile()) continue;
     const hint = page.startsWith('/research/') ? '旧项目地址请改为 /work/ 下的有效网址。'
@@ -131,7 +138,7 @@ function checkLinks(root, entry, routes, prior, errors) {
 }
 
 /** 在脚本内保留完整快照，仅输出可供作者据以修改的文件名和提示。 */
-export function review(root, { base = 'origin/main', initial = false, override } = {}) {
+export function review(root, { base = 'origin/main', initial = false, override, siteBase = process.env.SITE_BASE ?? '/' } = {}) {
   const previous = baseline(root, initial ? null : base);
   const report = {
     base: previous ? previous.ref + ' · ' + previous.commit.slice(0, 8) : '首次发布（无基线）',
@@ -151,6 +158,8 @@ export function review(root, { base = 'origin/main', initial = false, override }
     if (mode === 'demo') warnings.push('content/settings/sources.md · ' + label + ' 仍展示演示内容。准备好后将 ' + name + ' 改为 real。');
   }
   const share = current.settings.share;
+  const prefix = siteBase.trim().replace(/^\/+|\/+$/g, '');
+  const site = new URL(prefix ? '/' + prefix + '/' : '/', share.origin);
   const images = new Set([share, share.home, share.work, share.blog].map(s => s?.image).filter(s => s?.startsWith('./figures/')));
   for (const image of images) {
     const path = 'content/settings/' + image.slice(2).normalize();
@@ -173,6 +182,7 @@ export function review(root, { base = 'origin/main', initial = false, override }
     errors.push('回收站已有文件进入 Git 跟踪。请保留本地副本，先检查暂存范围与提交历史。');
   }
   const examples = Map.groupBy(current.entries.filter(e => e.file.startsWith('examples/')), e => e.type);
+  const identity = exampleIdentity(examples);
   for (const [key, entry] of after.entries) {
     const { file, type, media } = entry;
     const old = before.entries.get(key);
@@ -185,7 +195,7 @@ export function review(root, { base = 'origin/main', initial = false, override }
       report.updated.push(row(entry, notes.join(' · ') || '内容有变化'));
     } else report.unchanged++;
     if (file.startsWith('content/')) {
-      for (const message of exampleWarnings({ ...entry, examples: examples.get(type) })) warnings.push(file + ' · ' + message);
+      for (const message of exampleWarnings({ ...entry, examples: examples.get(type), identity })) warnings.push(file + ' · ' + message);
     }
     const used = new Set(media.map(([path]) => path));
     for (const path of entry.assets) {
@@ -196,7 +206,7 @@ export function review(root, { base = 'origin/main', initial = false, override }
         if (!current.tracked.has(path)) warnings.push(path + ' 尚未纳入 Git，提交时请一并选中。');
       }
     }
-    checkLinks(root, entry, after.routes, before.routes, errors);
+    checkLinks(root, entry, after.routes, before.routes, errors, site);
   }
   for (const [key, old] of before.entries) {
     if (after.entries.has(key)) continue;

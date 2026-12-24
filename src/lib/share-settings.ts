@@ -18,7 +18,7 @@ const origin = text.refine(value => {
   const url = new URL(value);
   return !!url.hostname && !url.username && !url.password && !url.port &&
     !/^(?:localhost|.*\.localhost|127\..*|0\.0\.0\.0|\[::1\])$/i.test(url.hostname);
-}, '请只填 HTTPS 域名，例如 https://zhang-weiye.github.io，子路径由 SITE_BASE 指定。')
+}, '请只填 HTTPS 域名，例如 https://example.org，子路径由 SITE_BASE 指定。')
   .transform(value => new URL(value).origin);
 
 export const shareSchema = shareOverride.extend({
