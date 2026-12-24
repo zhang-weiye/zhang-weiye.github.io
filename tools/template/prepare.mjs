@@ -7,7 +7,10 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 const root = resolve(import.meta.dirname, '../..');
-const git = (args, input) => execFileSync('git', args, { cwd: root, input, maxBuffer: 64 * 1024 ** 2 });
+const git = (args, input) => execFileSync('git', args, {
+  cwd: root, input, maxBuffer: 64 * 1024 ** 2,
+  env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '', GIT_TERMINAL_PROMPT: '0' },
+});
 const sha = data => createHash('sha256').update(data).digest('hex');
 const photo = '7ccf8e0d5bf6e626bb1f27d6d38b16396f3e769d27ef6a43aaa3d95d3fab2b2c';
 const tool = 'tools/template/';
@@ -106,7 +109,9 @@ export function inspect(folder, entries) {
       const name = relative(folder, location).split(sep).join('/');
       if (!expected.delete(name)) throw Error('多余路径 ' + name);
       if (file.isDirectory() && !entries.has(name)) visit(location);
-      else if (!file.isFile() || !entries.get(name)?.equals(readFileSync(location))) throw Error('文件不符 ' + name);
+      else if (!file.isFile() || lstatSync(location).nlink !== 1 || !entries.get(name)?.equals(readFileSync(location))) {
+        throw Error('文件不符 ' + name);
+      }
     }
   }
   visit(folder);
