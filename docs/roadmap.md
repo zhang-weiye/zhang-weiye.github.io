@@ -1,6 +1,6 @@
 # Three Worlds, One Universe · 从 6.9 到 7.0 的开发与验收计划
 
-**状态**　6.9、6.11、6.12 已通过，按作者要求跳过 6.10。6.13 已在本机完成验证，等待作者整体验收。6.14 尚未开始。进度见[验收记录](acceptance.md)。当前线上基线为 6.8，对应 [Git 提交 03fc6da](https://github.com/zhang-weiye/zhang-weiye.github.io/commit/03fc6daef0764f9dcdff35d94df28e1ed4110814)。下文定义各步交付标准，不表示已完成。
+**状态**　6.9、6.11、6.12、6.13 已通过，按作者要求跳过 6.10。当前阶段为 6.14，手机端布局、触控、阅读与返回一起验收。进度见[验收记录](acceptance.md)。当前线上基线为 6.8，对应 [Git 提交 03fc6da](https://github.com/zhang-weiye/zhang-weiye.github.io/commit/03fc6daef0764f9dcdff35d94df28e1ed4110814)。下文定义各步交付标准，不表示已完成。
 
 **封版目标**　即使还没准备好一条真实资料，也能完成模板验收。日后只需放入内容文件夹、预览、检查、发布。新增文章、更新项目或撤回经历都不需要改动视觉代码。
 
