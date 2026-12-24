@@ -6,6 +6,10 @@ import { articleMarkdown } from './src/integrations/article-markdown.mjs';
 import { mathAssets } from './src/integrations/math-assets.mjs';
 import { attachments } from './src/integrations/attachments.mjs';
 
+// Astro 首次查新会写入受监听的 .astro/settings.json，可能在预览已就绪后重启服务。
+// 仅为本项目进程设置默认值，保留使用者显式配置。依赖更新与本机试读分开。
+process.env.ASTRO_DISABLE_UPDATE_CHECK ??= 'true';
+
 const projectPath = (process.env.SITE_BASE ?? '/').trim().replace(/^\/+|\/+$/g, '');
 
 // 同名条目可并存。缓存随栏目来源隔离，切换时不复用另一套图片、正文或附件清单。
