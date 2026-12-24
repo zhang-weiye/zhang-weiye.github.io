@@ -34,6 +34,11 @@ async function swipeLeft(page, region) {
   const [left, top] = await region.evaluate(el => [el.scrollLeft, scrollY]);
   const y = box.y + box.height / 2;
   try {
+    // 第一帧位移不代表手势结束。惯性滑动中紧接的轻触可能只会停止滚动。
+    await region.evaluate(el => {
+      el.dataset.swipeEnded = 'no';
+      el.addEventListener('scrollend', () => { el.dataset.swipeEnded = 'yes'; }, { once: true });
+    });
     for (let step = 0; step <= 5; step++) {
       await touch.send('Input.dispatchTouchEvent', {
         type: step ? 'touchMove' : 'touchStart',
@@ -41,7 +46,8 @@ async function swipeLeft(page, region) {
       });
     }
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.waitForFunction(([el, x]) => el.scrollLeft > x, [await region.elementHandle(), left]);
+    await page.waitForFunction(([el, x]) => el.scrollLeft > x && el.dataset.swipeEnded === 'yes',
+      [await region.elementHandle(), left]);
     assert.equal(await page.evaluate(() => scrollY), top);
   } finally { await touch.detach(); }
 }
@@ -178,6 +184,15 @@ export async function reading({ check }) {
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     await summary.tap();
+    await page.locator('.article-toc details[open] ol').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.article-toc summary:focus').waitFor();
+    assert.equal(await page.locator('.article-toc details[open]').count(), 0);
+    // 也覆盖触摸展开后，焦点仍在目录外的浏览器。
+    await summary.tap();
+    await page.locator('.article-toc details[open] ol').waitFor();
+    await summary.evaluate(el => el.blur());
+    assert.equal(await page.locator('.article-toc :focus').count(), 0);
     await page.keyboard.press('Escape');
     await page.locator('.article-toc summary:focus').waitFor();
     assert.equal(await page.locator('.article-toc details[open]').count(), 0);

@@ -164,11 +164,13 @@ function enableContents(toc: HTMLElement) {
   document.addEventListener('click', event => {
     if (mobile.matches && details.open && event.target instanceof Node && !toc.contains(event.target)) details.open = false;
   });
-  toc.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && mobile.matches && details.open) {
-      details.open = false;
-      summary.focus({ preventScroll: true });
-    }
+  // 触屏展开原生 details 时，键盘焦点有时仍留在正文。让打开的目录接收 Esc，
+  // 同时给正在使用的输入法、图片查看器和其他已处理按键的控件让路。
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !details.open || !mobile.matches ||
+        event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
+    details.open = false;
+    summary.focus({ preventScroll: true });
   });
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
