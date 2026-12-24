@@ -1,13 +1,14 @@
 /** 构建前检查原始目录和 YAML。Astro 的 glob 会忽略不匹配的文件，必须先检查。 */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LineCounter, parseDocument } from 'yaml';
 import { markdownToHast } from 'satteri';
 import { entryFolders, isWebAddress, schemas, slugPattern } from '../lib/content-schemas.ts';
 import { readSettings, settingsSchemas } from '../lib/settings.ts';
-import { contentSources } from '../lib/content-sources.ts';
+import { collectionRoots, contentSources } from '../lib/content-sources.ts';
 import { parseProfileRows } from '../lib/profile.ts';
+import { localDraftPreview } from './draft-mode.mjs';
 import { parseAttachment } from './attachments.mjs';
 
 const settings = new Set(Object.keys(settingsSchemas).map(name => name + '.md'));
@@ -75,6 +76,12 @@ function checkReferences(body, firstLine, file, assets) {
       }
       let path;
       try {
+        if (image && !/^(?:https?:|\/\/)/i.test(value)) {
+          const src = decodeURIComponent(value.split(/[?#]/)[0]).replaceAll('\\', '/');
+          if (src.split('/').includes('..') || /^\/(?:drafts|content|examples)\//i.test(src)) {
+            throw new Error('请把配图放到当前条目的 figures/ 下，不能引用其他条目的图片。');
+          }
+        }
         const attachment = parseAttachment(value);
         if (attachment) path = 'files/' + attachment.name;
         if (/^(?:\.\/)?figures\//.test(value)) {
@@ -96,8 +103,13 @@ function checkReferences(body, firstLine, file, assets) {
  * 逐层检查作者目录及条目文件。设置页由单独的文案读取器校验内容。
  * @param {string} root 项目根目录。只读本地文件，不发出网络请求。
  * @param {import('../lib/content-sources.ts').ContentSources} [sources] 与集合共用的来源，独立检查时读取设置文件。
+ * @param {boolean} preview 是否额外读取本机草稿区。默认构建甚至不扫描该目录。
+ * @returns {Record<string, string[]>} 每个物理集合内应在正式构建前排除的相对路径。
  */
-export function validateContent(root, sources) {
+export function validateContent(root, sources, preview = false) {
+  const hidden = Object.create(null);
+  const selected = sources ?? contentSources(readFileSync(join(root, 'content/settings/sources.md'), 'utf8'));
+  const roots = collectionRoots(selected);
   const read = (path) => readdirSync(join(root, path), { withFileTypes: true }).filter(item => !ignored.has(item.name));
   const fail = (path, hint) => { throw new Error(`${path}：${hint}`); };
 
@@ -123,6 +135,14 @@ export function validateContent(root, sources) {
     if (!markdown) fail(folder, '找不到 index.md，请从相应模板复制。');
     const source = readFileSync(join(root, markdown), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
     const { data, body, firstLine } = readHeader(source, markdown, schemas[type]);
+    if (folder.startsWith('drafts/')) {
+      if (!data.draft) fail(markdown, '本地草稿必须保留 draft: true。准备发布时先移入正式内容目录。');
+      const other = roots[type] + '/' + markdown.slice('drafts/'.length);
+      if (existsSync(join(root, other))) fail(markdown, '和 ' + other + ' 使用同一网址，请给本地草稿换一个目录名。');
+    } else if (data.draft) {
+      const cut = folder.lastIndexOf('/');
+      (hidden[folder.slice(0, cut)] ??= []).push(markdown.slice(cut + 1));
+    }
     if (data.portrait && !assets.has(data.portrait.slice(2).normalize())) {
       fail(markdown, 'portrait 找不到 ' + data.portrait + '，请核对文件名和大小写，或删除 portrait 行。');
     }
@@ -143,7 +163,7 @@ export function validateContent(root, sources) {
       } else if (path === 'settings') {
         if (!item.isFile() || !settings.has(item.name)) fail(current, '设置目录只允许 sources.md、site.md、home.md、work.md 和 blog.md。');
         readSettings(item.name.slice(0, -3), readFileSync(join(root, current), 'utf8'));
-      } else if (rel === 'about' && item.isDirectory()) {
+      } else if (rel === 'about' && base !== 'drafts' && item.isDirectory()) {
         entry(current, 'about');
         if (existsSync(join(root, current, 'sections'))) scan(base, 'about/sections');
       } else if (item.isDirectory() && ((base === 'content' && rel === 'settings') || Object.values(entryFolders).some(dir => dir === rel || dir.startsWith(rel + '/')))) {
@@ -160,12 +180,16 @@ export function validateContent(root, sources) {
     const path = 'content/settings/' + name;
     if (!existsSync(join(root, path))) fail(path, '缺少页面设置文件。');
   }
-  const selected = sources ?? contentSources(readFileSync(join(root, 'content/settings/sources.md'), 'utf8'));
+  if (preview && existsSync(join(root, 'drafts'))) {
+    if (!lstatSync(join(root, 'drafts')).isDirectory()) fail('drafts/', '草稿区必须为普通目录。');
+    scan('drafts', '');
+  }
   for (const [section, dir] of [['home', 'about/index.md'], ['work', 'research'], ['blog', 'blog']]) {
     if (selected[section] === 'examples' && !existsSync(join(root, 'examples', dir))) {
       fail('examples/' + dir, '缺少所选演示内容。请恢复该目录或将 sources.md 中的 ' + section + ' 改为 real。');
     }
   }
+  return hidden;
 }
 
 /** 挂在 Astro 本身，保证开发预览、检查与直接执行 astro build 均经过同一关。 */
@@ -173,8 +197,21 @@ export function contentCheck(sources) {
   return {
     name: 'three-worlds-content-check',
     hooks: {
-      'astro:config:setup'({ config }) {
-        validateContent(fileURLToPath(config.root), sources);
+      'astro:config:setup'({ config, command, updateConfig }) {
+        const preview = localDraftPreview(command, config.server.host);
+        const hidden = validateContent(fileURLToPath(config.root), sources, preview);
+        // 普通开发时继续监听发布状态的变化，查询层负责隐藏。构建时须提前排除图片依赖。
+        updateConfig({
+          // 草稿预览可以和普通预览并行运行，不共享内容缓存或覆盖同名条目。
+          ...(preview && {
+            cacheDir: new URL('local-drafts/', config.cacheDir),
+            prerenderConflictBehavior: 'error',
+          }),
+          vite: { define: {
+            __DRAFT_PREVIEW__: JSON.stringify(preview),
+            __HIDDEN_DRAFTS__: JSON.stringify(command === 'build' ? hidden : {}),
+          } },
+        });
       },
     },
   };

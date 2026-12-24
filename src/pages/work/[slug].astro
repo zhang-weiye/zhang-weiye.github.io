@@ -21,6 +21,7 @@ const { Content } = await render(entry);
 ---
 
 <ReadingLayout
+  draft={entry.data.draft}
   title={title}
   description={description}
   world={workPage.world}

@@ -12,3 +12,8 @@ export function contentSources(markdown: string, override?: string) {
 }
 
 export type ContentSources = ReturnType<typeof contentSources>;
+
+/** 列表与附加图文按同一栏目取源，供目录校验与集合读取共用。 */
+export function collectionRoots({ home, work, blog }: ContentSources) {
+  return { aboutSections: home, research: work, workBlocks: work, blog, blogBlocks: blog };
+}

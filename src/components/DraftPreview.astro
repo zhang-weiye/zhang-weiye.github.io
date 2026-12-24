@@ -1,0 +1,55 @@
+---
+/** 仅在专用开发预览渲染。徽记留在导航栏的空白处，不占正文高度，切页时随导航更新。 */
+---
+<aside class="draft-preview" aria-label="Local draft preview">
+  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path d="M3 13.5 14 2.6a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L6.5 17l-4.4.8.9-4.3Zm9-8.8 3.4 3.4M3 13.4 6.6 17M10 17.8h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  Local draft preview
+</aside>
+<style is:inline>
+  .draft-preview, .draft-label {
+    font: 600 .72rem/1.2 system-ui, sans-serif;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #f5d397;
+    white-space: nowrap;
+  }
+  .draft-preview {
+    position: absolute;
+    top: 50%;
+    right: clamp(18px, 4vw, 80px);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .53rem 1rem;
+    pointer-events: none;
+    color: #ffe0a1;
+    background: #463321;
+    clip-path: polygon(0 3%, 95% 0, 100% 95%, 5% 100%);
+  }
+  .draft-label {
+    display: inline-block;
+    padding: .19rem .45rem;
+    vertical-align: .13em;
+    margin-inline-end: .55rem;
+    color: #ffdc99;
+    background: #493520;
+    border-radius: 2px;
+  }
+  .reading-header > .draft-label { margin-bottom: .6rem; }
+  @media (max-width: 700px) {
+    .draft-preview {
+      top: 0;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      font-size: .59rem;
+      line-height: 11px;
+      padding: 1px .85rem;
+      gap: .35rem;
+    }
+    .draft-preview svg { width: 10px; height: 10px; }
+  }
+</style>

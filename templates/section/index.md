@@ -7,4 +7,4 @@ emblem: branch # 可选 branch、bloom、butterfly
 draft: true
 ---
 
-<!-- 在下方写经历、发表或奖项等内容。图片放 figures/，附件放 files/。准备好后将 draft 改为 false。 -->
+<!-- 在下方写经历、发表或奖项等内容。图片放 figures/，附件放 files/。在 drafts/ 中保留 draft: true，移入 content/ 并准备公开后再改为 false。 -->

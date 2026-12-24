@@ -1,4 +1,5 @@
 ---
+import DraftLabel from '../components/DraftLabel.astro';
 import ProfilePortrait from '../components/ProfilePortrait.astro';
 import HeroFrame from '../components/HeroFrame.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -38,7 +39,7 @@ const { Content } = await render(intro);
           <header class="chapter-heading">
             <CardArt emblem={entry.data.emblem} cardId={'section-' + entry.id} />
             <div class="chapter-name">
-              <h2 id={entry.id + '-label'}>{entry.data.title}</h2>
+              <h2 id={entry.id + '-label'}><DraftLabel draft={entry.data.draft} />{entry.data.title}</h2>
               <BotanicalVine />
             </div>
           </header>

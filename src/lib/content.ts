@@ -1,5 +1,6 @@
-/** 页面共用的公开内容查询。列表、详情和附件必须遵循同一份可见性规则。 */
+/** 页面共用的可见内容查询。列表、详情和附件必须遵循同一份可见性规则。 */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { visibleEntry } from './draft-preview';
 import { sitePath } from './paths';
 import { blogPage, site, workPage } from './site';
 
@@ -22,13 +23,13 @@ function newestFirst(a: DatedEntry, b: DatedEntry) {
 type AboutSection = CollectionEntry<'aboutSections'>;
 
 /**
- * 同一批非草稿数据供首页、子页和附件使用。独立页面只在首页出现入口，
+ * 同一批可见数据供首页、子页和附件使用。独立页面只在首页出现入口，
  * 履历仅汇总 card 小节。保持 sections 完整以便枚举各页的附件。
  */
 export async function getAboutPage() {
   const [intro, sections] = await Promise.all([
     getEntry('about', 'index'),
-    getCollection('aboutSections', ({ data }) => !data.draft),
+    getCollection('aboutSections', visibleEntry),
   ]);
   if (!intro) throw new Error('当前 Home 来源缺少 about/index.md，请检查 content/settings/sources.md。');
 
@@ -45,15 +46,15 @@ export async function getAboutPage() {
   };
 }
 
-/** 获取公开研究记录。以后按 kind、tags 分类可在这一层扩展。 */
+/** 获取当前模式可见的研究记录。以后按 kind、tags 分类可在这一层扩展。 */
 export async function listResearch(): Promise<CollectionEntry<'research'>[]> {
-  const entries = await getCollection('research', ({ data }) => !data.draft);
+  const entries = await getCollection('research', visibleEntry);
   return entries.sort(newestFirst);
 }
 
-/** 返回全部公开博客。分页只切分列表，详情页始终使用完整结果。 */
+/** 返回当前模式可见的博客。分页只切分列表，详情页始终使用完整结果。 */
 export async function listBlog(): Promise<CollectionEntry<'blog'>[]> {
-  const entries = await getCollection('blog', ({ data }) => !data.draft);
+  const entries = await getCollection('blog', visibleEntry);
   return entries.sort(newestFirst);
 }
 
@@ -81,7 +82,7 @@ export const listings = { work: workPage, blog: blogPage } as const;
 /** 只有启用的区块才渲染，也只有它们的文档能被下载。 */
 export async function listBlocks(section: Listing) {
   const entries = section === 'work' ? await getCollection('workBlocks') : await getCollection('blogBlocks');
-  return entries.filter(({ data }) => !data.draft && listings[section].blocks.includes(data.placement))
+  return entries.filter(entry => visibleEntry(entry) && listings[section].blocks.includes(entry.data.placement))
     .sort((a, b) => a.data.order - b.data.order || byId(a, b));
 }
 

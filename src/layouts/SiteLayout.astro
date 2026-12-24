@@ -1,4 +1,6 @@
 ---
+import { previewDrafts } from '../lib/draft-preview';
+import DraftPreview from '../components/DraftPreview.astro';
 import WorldMark from '../components/WorldMark.astro';
 import { ClientRouter } from 'astro:transitions';
 import { sitePath } from '../lib/paths';
@@ -27,9 +29,9 @@ const isWorldIndex = Astro.props.collectionPage || navigation.some(({ path }) =>
 <html lang={site.language}>
   <head>
     <meta charset="utf-8" />
-    {Astro.props.noindex && <meta name="robots" content="noindex" />}
+    {(previewDrafts || Astro.props.noindex) && <meta name="robots" content="noindex" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {site.title}</title>
+    <title>{previewDrafts && '[Local] '}{title} · {site.title}</title>
     {description && <meta name="description" content={description} />}
     {isWorldIndex && <ClientRouter fallback="swap" />}
     <style is:inline media="(prefers-reduced-motion: no-preference)">
@@ -57,7 +59,7 @@ const isWorldIndex = Astro.props.collectionPage || navigation.some(({ path }) =>
           </a>
         ))}
         <span class="site-nav-backing" aria-hidden="true"></span>
-      </nav>
+      </nav>{previewDrafts && <DraftPreview />}
     </header>
     <slot />
   </body>

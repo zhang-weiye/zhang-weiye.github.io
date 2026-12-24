@@ -1,4 +1,5 @@
 ---
+import DraftLabel from './DraftLabel.astro';
 import CardArt from './CardArt.astro';
 import '../styles/research-card.css';
 import CardInlay from './CardInlay.astro';
@@ -25,8 +26,8 @@ const emblem = data.emblem ?? defaultEmblem(id, researchEmblems);
   <article>
     <header class="research-heading">
       <EntryTitle section="work" id={id} title={data.title} />
-      {(data.status || data.date) && (
-        <p class="entry-meta">
+      {(data.draft || data.status || data.date) && (
+        <p class="entry-meta"><DraftLabel draft={data.draft} />
           {data.status && <span class="research-status">{data.status}</span>}
           {data.date && <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>}
         </p>

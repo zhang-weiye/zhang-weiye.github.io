@@ -1,4 +1,4 @@
-/** 静态附件端点。只使用已发布条目的文件清单，不将请求路径拼接为磁盘路径。 */
+/** 附件端点只使用当前模式可见条目的文件清单，不将请求路径拼接为磁盘路径。 */
 import { root } from 'astro:config/server';
 import type { APIRoute } from 'astro';
 import { entryDirectory, openAttachment } from '../../integrations/attachments.mjs';

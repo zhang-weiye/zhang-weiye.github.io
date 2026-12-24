@@ -67,7 +67,20 @@ npm run dev
 
 打开终端显示的本地地址。若想临时预览全部正式内容，在 macOS 或 Linux 上用 `SITE_CONTENT=real npm run dev` 代替 `npm run dev`。用 `SITE_CONTENT=demo npm run dev` 可临时查看全部示例。两条命令都不改文件，结束后重新运行 `npm run dev` 即按各栏设置预览。
 
-另开一个终端，可以按需选择下列任意一条命令，在 `content/` 生成包含正文、图片目录和附件目录的草稿。
+### 先在本机写一篇草稿
+
+```sh
+npm run draft -- blog first-note --title "第一篇笔记"
+npm run dev:drafts
+```
+
+编辑 `drafts/blog/first-note/index.md`，保留 `draft: true`。访问终端给出的本机地址，页面顶部会显示 **Local draft preview**，草稿旁有 **Draft**。图片、附件与正文放在同一个条目文件夹中。`drafts/` 默认由 Git 忽略，普通预览和正式构建都跳过它。请自行保留本地备份。
+
+想写项目，把第一条命令中的 `blog` 换成 `work`。想查看已写在 `content/` 中的草稿，确保对应栏目选用 `real`，或在 macOS 和 Linux 上临时运行 `SITE_CONTENT=real npm run dev:drafts`。[写作、试读和转入正式目录](docs/writing.md#在本机试读草稿)
+
+### 直接在正式目录新建
+
+以下命令均在 `content/` 中创建条目，默认保留 `draft: true`。**提交到公开仓库后，源文件和素材仍然可见。**
 
 ```sh
 npm run new -- blog my-first-post --title "第一篇文章"
@@ -79,7 +92,7 @@ npm run new -- page travel --title "旅行"
 
 [更多类型与命令](docs/writing.md#用命令生成目录) · [区块和分页](docs/writing.md#页面文字和区块)
 
-本地预览也遵守草稿开关。要查看初稿，先在本地改为 `draft: false`，预览结束后按需改回，尚未公开的材料不要推送。
+`npm run dev` 只显示已启用的公开条目。`npm run dev:drafts` 额外显示所选来源中的草稿和本机草稿。两种预览都不会更改文件里的发布状态。
 
 ## 维护项目
 

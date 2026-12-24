@@ -7,4 +7,4 @@ draft: true
 # tags: [notes]
 ---
 
-<!-- 在下方写正文，图片放 figures/，附件放 files/。检查标题、日期和正文后将 draft 改为 false。 -->
+<!-- 在下方写正文，图片放 figures/，附件放 files/。用 npm run dev:drafts 试读。在 drafts/ 中保留 draft: true，移入 content/ 并准备公开后再改为 false。 -->

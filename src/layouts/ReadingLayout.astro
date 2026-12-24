@@ -1,6 +1,7 @@
 ---
 import type { World } from '../lib/site';
 import SiteLayout from './SiteLayout.astro';
+import DraftLabel from '../components/DraftLabel.astro';
 
 /** 三个主题的详情共用返回与阅读栏。只有提供日期、类型等信息的条目才显示 meta。 */
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
   description?: string;
   world: World;
   noindex?: boolean;
+  draft?: boolean;
   backHref: string;
   backLabel: string;
 }
@@ -27,7 +29,7 @@ const meta = (await Astro.slots.render('meta'))?.trim();
         {backLabel}
       </a>
       <header class="reading-header">
-        <h1 class="reading-title">{title}</h1>
+        <DraftLabel draft={Astro.props.draft} /><h1 class="reading-title">{title}</h1>
         {meta && (
           <div class="reading-byline">
             <div class="reading-meta" set:html={meta} />

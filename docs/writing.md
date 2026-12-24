@@ -25,6 +25,32 @@ SITE_CONTENT=demo npm run dev
 
 临时切换仍遵守 `draft`。线上发布使用提交到 `main` 的设置。两套目录都在公开仓库里，构建时也会检查两套内容的格式与素材引用。
 
+## 在本机试读草稿
+
+第一次使用前，按[本地检查](deployment.md#本地检查)安装依赖。进入仓库根目录，运行下面两行。
+
+```sh
+npm run draft -- blog first-note --title "第一篇笔记"
+npm run dev:drafts
+```
+
+1. **写作。** 打开 `drafts/blog/first-note/index.md`，保留文件头里的 `draft: true`，把示例文字换成正文。把图片放入同级 `figures/`，下载文件放入 `files/`。例如写 `![插图](./figures/diagram.png)` 和 `[下载笔记](./files/notes.pdf)`，两个文件要先放好。
+2. **试读。** 访问终端打印的本机地址，默认是 [127.0.0.1:4322](http://127.0.0.1:4322/blog/)。顶部有 **Local draft preview**，草稿条目标有 **Draft**。可点开详情、查看原图与下载附件。保存后刷新即可复查。按 `Ctrl+C` 停止。需要指定端口时用 `npm run dev:drafts -- --port 4323`。
+3. **准备公开。** 停止预览，确认 `content/blog/first-note/` 尚不存在，把整个 `first-note/` 文件夹从 `drafts/blog/` 移到 `content/blog/`。先保留草稿状态。确认图片、附件和正文都适合公开后，再将 `draft` 改为 `false`，在[来源设置](../content/settings/sources.md)中选 `blog: real`。运行 `npm run verify` 和 `npm run preview` 核对公开效果。最后按[发布指南](deployment.md#发布)提交选定的文件。
+
+| 用途 | 读取哪些内容 |
+| --- | --- |
+| `npm run dev` | 当前各栏所选来源中允许公开的内容 |
+| `npm run dev:drafts` | 同样的来源，加上其中的草稿和本机 `drafts/` 里的条目 |
+| `SITE_CONTENT=real npm run dev:drafts` | 临时使用三栏正式内容，包含正式目录里尚未发布的条目和本机草稿。适用于 macOS 和 Linux |
+| `npm run build` 后运行 `npm run preview` | 只显示构建出的静态网站。草稿页、配图和附件均不生成 |
+
+**其他栏目也用同样的方法。** 下方[新建命令](#用命令生成目录)里的 `new` 都可以换成 `draft`。Work 项目在 `drafts/research/`，Home 小节在 `drafts/about/sections/`，列表图文在 `drafts/blocks/work/` 或 `drafts/blocks/blog/`。转入正式目录时只把最外层的 `drafts/` 换成 `content/`。唯一的首页简介和全站设置直接编辑原文件，不能单独标为草稿。
+
+**遇到同名提示时**，给本机草稿换一个英文短名，保留已发布条目的网址。若同名的是演示条目，切到正式来源试读也可以。预览中的分页、排序和区块开关仍遵守各栏设置。
+
+**保管文件。** 本机草稿默认不进 Git，也不会由 Git 备份。请单独备份，不要强制提交、放进 `public/` 或对外分享开发服务。`content/` 与 `examples/` 中的文件一旦推送到公开仓库，源码和历史就可能被访问，包括标记为草稿的内容。撤下网页无法清除历史副本。
+
 ## 先选模板
 
 | 想做什么 | 复制哪个文件夹 | 副本放到哪里 |
@@ -287,13 +313,13 @@ links:
 
 简介、普通首页小节、研究与博客中的路径都相对当前这份 `index.md`。要另附一份简历 PDF，把文件放入 `content/about/files/cv.pdf`，在简介中写 `[下载简历](./files/cv.pdf)`。这份下载文件与 `/about/` 自动生成的网页履历分开维护。
 
-- **配图**优先用 PNG、JPEG 或 WebP。用 `![说明文字](./figures/文件名.png)` 显示，大小写须和文件一致。不要写电脑的绝对路径。
+- **配图**优先用 PNG、JPEG 或 WebP。用 `![说明文字](./figures/文件名.png)` 显示，大小写须和文件一致。本地配图请放进当前条目的 `figures/`，不要用 `../` 跨到其他条目或引用电脑的绝对路径。
 - **下载**用 `[文字](./files/文件名.pdf)`。文件直接放在这个条目的 `files/` 下，不嵌套目录。中文名可用。文件名含空格时写 `[下载](<./files/论文 2026.pdf>)` 或将空格写作 `%20`。
 - 支持 PDF、Word、PowerPoint、Excel、CSV、纯文本、RTF、OpenDocument、BibTeX、TeX 和 ZIP。文档以附件形式提供，网站正文仍用 Markdown 编写。网页只生成已发布内容实际引用的附件。公开仓库的可见性与网页是否展示相互独立。
 
 ## 用命令生成目录
 
-在仓库根目录运行 `npm run new` 可查看帮助。下面的命令在 `content/` 下自动创建 `index.md`、`figures/` 和 `files/`，遇到同名目录会安全退出，不会改变栏目来源。
+在仓库根目录运行 `npm run new` 或 `npm run draft` 可查看帮助。前者写入 `content/`，后者写入仅本机使用的 `drafts/`。两种命令都创建 `index.md`、`figures/` 和 `files/`，默认 `draft: true`。目标目录已存在时退出，不覆盖文件，不改变栏目来源。
 
 ```sh
 npm run new -- blog first-note --title "第一篇笔记" --date 2026-12-21

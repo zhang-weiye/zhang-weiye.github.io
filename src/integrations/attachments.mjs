@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path';
 import { openAsBlob } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { localDraftPreview } from './draft-mode.mjs';
 
 const extensions = /\.(pdf|docx?|pptx?|xlsx?|csv|txt|rtf|odt|ods|odp|bib|tex|zip)$/i;
 
@@ -28,7 +29,7 @@ export function parseAttachment(href) {
 
 /** 从已选条目的实际路径分离内容来源与公开目录。磁盘读取始终保留来源，不能跨库回退。 */
 function entryLocation(entryPath) {
-  const match = /^(content|examples)\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)\/index\.md$/.exec(entryPath.split(sep).join('/'));
+  const match = /^(content|examples|drafts)\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)\/index\.md$/.exec(entryPath.split(sep).join('/'));
   if (!match) throw new Error(`附件目录无效：${entryPath}`);
   return { source: match[1], folder: match[2] };
 }
@@ -44,12 +45,15 @@ export function entryDirectory(entryPath) {
  * @returns {import('astro').AstroIntegration}
  */
 export function attachments() {
+  let localPreview = false;
+  let siteBase = '';
   return {
     name: 'three-worlds-attachments',
     hooks: {
-      'astro:config:setup'({ config }) {
+      'astro:config:setup'({ config, command }) {
+        localPreview = localDraftPreview(command, config.server.host);
+        siteBase = config.base.replace(/\/$/, '');
         const root = fileURLToPath(config.root);
-        const base = config.base.replace(/\/$/, '');
         const { processor } = config.markdown;
         if (processor.name !== 'satteri') throw new Error('附件插件需要 Astro 默认的 Sätteri 处理器。');
         processor.options.hastPlugins.push(({ fileURL, data }) => {
@@ -64,7 +68,7 @@ export function attachments() {
                 if (!link) return;
                 const folder = entryDirectory(relative(root, fileURLToPath(fileURL)));
                 if (!files.includes(link.name)) files.push(link.name);
-                ctx.setProperty(node, 'href', `${base}/downloads/${folder}/${encodeURIComponent(link.name)}${link.suffix}`);
+                ctx.setProperty(node, 'href', `${siteBase}/downloads/${folder}/${encodeURIComponent(link.name)}${link.suffix}`);
               },
             },
           };
@@ -81,7 +85,11 @@ export function attachments() {
             res.statusCode = 400;
             return res.end();
           }
-          if (/\/(?:content|examples)\/.+\/files(?:\/|$)/i.test(path)) {
+          // 草稿源文件不提供直连。仅专用预览可解析草稿插图，附件仍走已登记的下载地址。
+          const localPath = siteBase && path.startsWith(siteBase + '/') ? path.slice(siteBase.length) : path;
+          const localFile = /^\/(?:@fs\/.*\/)?drafts(?:\/|$)/i.test(localPath);
+          if ((localFile && (!localPreview || !/\/figures\/[^/]+$/i.test(localPath))) ||
+              /\/(?:content|examples|drafts)\/.+\/files(?:\/|$)/i.test(path)) {
             res.statusCode = 404;
             return res.end();
           }

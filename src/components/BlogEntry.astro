@@ -1,4 +1,5 @@
 ---
+import DraftLabel from './DraftLabel.astro';
 import CardArt from './CardArt.astro';
 import CardInlay from './CardInlay.astro';
 import EntryTitle from './EntryTitle.astro';
@@ -19,7 +20,7 @@ const emblem = data.emblem ?? defaultEmblem(id, blogEmblems);
   <CardInlay world="magic" />
   <CardArt emblem={emblem} cardId={id} />
   <article>
-    <time class="entry-meta" datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+    <time class="entry-meta" datetime={data.date.toISOString()}><DraftLabel draft={data.draft} />{formatDate(data.date)}</time>
     <EntryTitle section="blog" id={id} title={data.title} />
     {data.description && <p class="entry-copy">{data.description}</p>}
   </article>

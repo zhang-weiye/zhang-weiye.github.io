@@ -12,6 +12,7 @@
 | `content/blocks/` | 列表的可选图文 | work、blog 下分别放首尾介绍、公告或资料，草稿及隐藏组不生成下载 |
 | `content/research/`、`content/blog/` | 研究与文章 | 每个 `<slug>/index.md` 同时驱动列表和详情 |
 | 条目下的 `figures/`、`files/` | 图片与下载材料 | 路径以各自的 Markdown 为起点。空目录中的 `.gitkeep` 用于保留入口 |
+| `drafts/` | 本机草稿区，首次新建时生成 | 路径与 `content/` 中的条目相同，不含设置和唯一简介。Git 默认忽略，专用预览按需读取 |
 | `templates/` | 九份作者模板 | 唯一简介只作填写参考，其他模板由网页复制与创建命令共用，默认草稿 |
 | `src/content.config.ts` | 文件发现与字段校验 | 目录名生成条目标识，字段规则复用 `lib/content-schemas.ts` |
 | `src/lib/` | 公共配置、查询与地址 | `settings.ts` 校验五份设置，`content-sources.ts` 把三栏来源映射为固定根目录，`site.ts` 组合文案、网址和主题，`work-resource.ts` 按域名识别资源，`content.ts` 处理公开范围、排序、日期，`paths.ts` 统一部署前缀，`world-art.ts` 生成网页用图和地址表，`emblems.ts` 定义卡片插图选项和默认选择 |
@@ -25,7 +26,7 @@
 | `src/assets/artwork/` | 绘画原件 | 三张 WebP 主画和三张 PNG 纹理，构建时由 Astro 导出用于网页的版本 |
 | `src/assets/nav/`、`panels/`、`marks/` | 轻量 SVG | 导航笔触和卡片底板由 CSS 引用。条目插图和首页枝叶作为局部 SVG 嵌入 |
 | `public/assets/` | 静态装饰和光影 | SVG 左饰与分隔线、光影和分隔线样式。这里的文件会原样公开 |
-| `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建草稿，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
+| `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建条目，`preview-drafts.mjs` 在本机预览草稿，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
 | `tests/` | 自动化回归 | 创建命令、模板与手册、附件、预热、子路径与回退。project.mjs 隔离集成测试，fixtures/settings 固定文案基线 |
 | `docs/` | 作者和维护手册 | 内容格式、架构、视觉约定、部署和回退 |
 | `.github/workflows/` | GitHub Actions | 检查改动，主分支产物通过 Pages 发布 |
@@ -45,6 +46,14 @@
 | Blog | `examples/blog/`、`examples/blocks/blog/` | `content/blog/`、`content/blocks/blog/` | `/blog/` |
 
 两套同名条目可以有不同正文和附件。下载 URL 省略物理根目录，磁盘读取保留构建选中条目的真实路径。正式版没有个人资料时，保留标题和可编辑的空白提示，不加载示例照片，不显示正文侧边藤蔓，也不生成空履历。没有条目的列表仍有入口。下文中的写作路径均以 real 为例。
+
+## 草稿如何进出预览
+
+1. `npm run draft` 和 `npm run new` 共用模板与目录规则，分别在 `drafts/`、`content/` 下写入带 `draft: true` 的条目。只有前者默认脱离 Git。两种命令都不改来源或已有文件。
+2. `preview-drafts.mjs` 在自身进程中启用草稿模式并启动本机开发服务。`src/integrations/draft-mode.mjs` 核对开发命令、开关和回环地址。普通构建强制关闭该模式。预览独立使用内容缓存。
+3. `content-check.mjs` 在专用预览时才检查本机草稿区，拒绝发布状态错误、符号链接和与当前来源同名的条目。`src/content.config.ts` 按栏目加载原有来源和本机条目。文件夹名仍决定网址，不能通过同名草稿覆盖原条目。
+4. `src/lib/draft-preview.ts` 提供 `visibleEntry`，供小节、列表、附加区块、详情和下载路由共用。`SiteLayout` 加入本机提示、标题前缀和 `noindex`。`DraftLabel` 只标记当前是草稿的条目。两类提示均不产生公开脚本或样式。
+5. 正式构建时，预检查按物理目录记录草稿入口。集合加载器先排除这些路径，再解析 Markdown 及其图片，避免正文未展示却打包了配图原件。`tests/draft-preview.test.mjs` 用临时站点检查首次构建、发布、撤回和预览模式切换。
 
 ## 一篇文章怎样成为网页
 

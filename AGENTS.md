@@ -13,6 +13,7 @@
 | 任务 | 优先阅读 |
 | --- | --- |
 | 切换或修改演示、正式内容来源 | [来源设置](content/settings/sources.md) → `src/lib/content-sources.ts`、`astro.config.mjs` → `src/content.config.ts`、`src/integrations/content-check.mjs`、`src/integrations/attachments.mjs` → `tests/content-sources.test.mjs` |
+| 新建、试读与隔离本机草稿 | [草稿指南](docs/writing.md#在本机试读草稿) → `scripts/new-entry.mjs`、`scripts/preview-drafts.mjs` → `src/integrations/draft-mode.mjs`、`content-check.mjs` → `src/content.config.ts`、`src/lib/draft-preview.ts`、`src/lib/content.ts` → `DraftPreview`、`DraftLabel` → `tests/draft-preview.test.mjs` |
 | 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
 | Home 简介与履历 | [写作手册](docs/writing.md) → `src/content.config.ts` → `src/lib/content.ts`、`src/lib/profile.ts` → `src/pages/index.astro`、`src/pages/about/` → `ProfileBiography`、`ProfileContacts`、`ProfilePortrait`、`profile-portrait.ts`、`ProfileSection`、`ExperienceTimeline` → `tests/publishing.test.mjs` |
 | 栏目名、按钮、区块排序 | `content/settings/*.md` → `src/lib/settings.ts` → `src/lib/site.ts` → `src/layouts/CollectionLayout.astro` → `tests/authoring.test.mjs` |
@@ -28,7 +29,8 @@
 ## 修改边界
 
 - 正式资料只写 `content/`，演示资料只写 `examples/`。先看 `content/settings/sources.md`，三个栏目分别选用 demo 或 real，列表附加图文与栏目同源。不要复制或合并两套记录。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
-- 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。列表、详情和下载都使用同一组已发布条目。作者已选择公开 Work 和 Blog 各三篇示例，按已发布条目维护。临时测试数据另放。正文配图使用 `figures/`，下载使用 `files/`。
+- 本机 `drafts/` 不纳入版本管理。不要在常规检查、提交、打包或测试中读入作者的本机草稿。用独立临时副本生成测试数据。只允许回环地址上的专用开发服务显示草稿。保留 `draft: true` 和原来的栏目来源，不能靠改成公开状态来预览。
+- 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。正式构建还要在集合加载前排除草稿，避免 Astro 收集草稿图片。列表、详情和下载都使用同一组可见条目。作者已选择公开 Work 和 Blog 各三篇示例，按已发布条目维护。正文配图使用 `figures/`，下载使用 `files/`。
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
 - Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。当前明确公开的 Rowan Lin 及履历均为虚构示例，保留标注和个人页的 noindex，直到作者提供真实资料。
 - 记录类型由 `display: list | timeline` 决定，不能新增按目录名判断的特例。普通小节使用 Markdown，`format: records` 按行解析。`placement: section` 只进入首页正文，`card` 同时进入首页、CV 和独立详情，`page` 只在简介末尾保留入口，内容仅在独立子页显示。详情地址沿用原目录名。示例和正式资料都不要写死在组件中。
@@ -46,6 +48,8 @@
 修改来源时，在同一工作区从演示切到空白、在临时副本仅新增一个正式 Work 项目，再切回演示。检查无示例照片、旧详情、同名附件串用或其他两栏变动。运行 `node --test tests/content-sources.test.mjs`。当桌面测试需要示例而当前来源已改为正式时，可用 `SITE_CONTENT=demo npm run dev` 临时覆盖，不能为测试修改作者设置。
 
 使用 `.node-version` 指定的 Node 版本。首次或锁文件变化后执行 `npm ci`，然后执行 `npm run verify`。构建使用临时测试内容验证有条目时的行为，正式站点允许空列表。修改正文后确认新内容确实在预期页面出现，且没有误发草稿。
+
+涉及草稿、素材和路由时，运行 `node --test tests/new-entry.test.mjs tests/draft-preview.test.mjs`。覆盖草稿预览切回普通预览、重新构建后撤回条目、同名冲突、附件与配图。检查正式产物中的文件名、原图、页面摘要及静态下载，不能只看列表。核对 `git check-ignore drafts/blog/probe/index.md`，不必创建该文件。
 
 改动视觉或交互时，再打开 `npm run preview` 显示的地址。至少检查 1440 × 900 和 390 × 844、三个入口的六个切换方向、连续改选、键盘焦点和减少动效。详情页要能直接进入和刷新。涉及路径时用 `SITE_BASE=/preview npm run build` 复测，并恢复普通构建。具体故障定位见 [部署指南](docs/deployment.md)。
 

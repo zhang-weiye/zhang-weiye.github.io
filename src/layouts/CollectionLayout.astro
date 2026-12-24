@@ -1,4 +1,5 @@
 ---
+import DraftLabel from '../components/DraftLabel.astro';
 import { render } from 'astro:content';
 import HeroFrame from '../components/HeroFrame.astro';
 import SiteLayout from './SiteLayout.astro';
@@ -30,7 +31,7 @@ const title = config.label + (page > 1 ? ' · ' + page : '');
       const { Content } = await render(item);
       return (
         <section class="list-note reading-prose">
-          <h2>{item.data.title}</h2>
+          <h2><DraftLabel draft={item.data.draft} />{item.data.title}</h2>
           <Content />
         </section>
       );

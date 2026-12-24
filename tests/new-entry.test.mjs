@@ -101,3 +101,60 @@ test('Work 别名、首页记录、独立页和列表区块从对应的模板创
   assert.equal(run('research', 'my-work').status, 1);
   assert.equal(run('introduction', 'new').status, 1);
 });
+
+test('本地入口的帮助与创建示例只指向 drafts，所有模板保留草稿字段', t => {
+  const { root, run } = fixture(t);
+  const help = run('--local');
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /npm run draft -- blog/);
+  assert.match(help.stdout, /npm run dev:drafts/);
+  assert.doesNotMatch(help.stdout, /npm run new/);
+  assert.ok(!existsSync(join(root, 'drafts')));
+  for (const [type, parent] of [
+    ['blog', 'blog'], ['work', 'research'], ['research', 'research'],
+    ['work-block', 'blocks/work'], ['blog-block', 'blocks/blog'],
+    ...['experience', 'section', 'page', 'interests', 'records'].map(type => [type, 'about/sections']),
+  ]) {
+    const result = run('--local', type, 'my-' + type, '--title', '本地稿');
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /npm run dev:drafts/);
+    const item = join(root, 'drafts', parent, 'my-' + type);
+    const source = readFileSync(join(item, 'index.md'), 'utf8');
+    assert.match(source, /^draft: true$/m);
+    assert.match(source, /^title: "本地稿"$/m);
+    for (const dir of ['figures', 'files']) assert.ok(existsSync(join(item, dir)));
+  }
+  assert.ok(!existsSync(join(root, 'content')));
+  assert.ok(!existsSync(join(root, 'examples')));
+});
+
+test('本地同名草稿拒绝覆盖，跨来源同名会提示且原文件完好', t => {
+  const { root, run } = fixture(t);
+  assert.equal(run('work', 'journal').status, 0);
+  const original = join(root, 'content/research/journal/index.md');
+  const before = readFileSync(original);
+  const demo = join(root, 'examples/research/journal');
+  mkdirSync(demo, { recursive: true });
+  writeFileSync(join(demo, 'index.md'), '示例');
+  const local = run('--local', 'work', 'journal', '--title', '草稿');
+  assert.equal(local.status, 0);
+  assert.match(local.stderr, /content\/research\/journal/);
+  assert.match(local.stderr, /examples\/research\/journal/);
+  assert.equal(run('--local', 'research', 'journal', '--title', '覆盖').status, 1);
+  assert.match(readFileSync(join(root, 'drafts/research/journal/index.md'), 'utf8'), /^title: "草稿"$/m);
+  assert.deepEqual(readFileSync(original), before);
+  assert.equal(readFileSync(join(demo, 'index.md'), 'utf8'), '示例');
+});
+
+test('不能通过草稿区链接写入其他位置，也不能用发布模板创建本地稿', t => {
+  const { root, run } = fixture(t);
+  const template = join(root, 'templates/blog/index.md');
+  writeFileSync(template, readFileSync(template, 'utf8').replace('draft: true', 'draft: false'));
+  assert.equal(run('--local', 'blog', 'unsafe').status, 1);
+  assert.ok(!existsSync(join(root, 'drafts')));
+  const outside = join(root, 'outside');
+  mkdirSync(outside);
+  symlinkSync(outside, join(root, 'drafts'), 'junction');
+  assert.equal(run('--local', 'section', 'escape').status, 1);
+  assert.ok(!existsSync(join(outside, 'about')));
+});

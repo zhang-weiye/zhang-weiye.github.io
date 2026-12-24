@@ -1,0 +1,6 @@
+---
+/** 逐项标记草稿，避免在混合列表、履历或详情中误认成已发布的正文。 */
+import { previewDrafts } from '../lib/draft-preview';
+interface Props { draft?: boolean }
+---
+{previewDrafts && Astro.props.draft && <span class="draft-label">Draft</span>}

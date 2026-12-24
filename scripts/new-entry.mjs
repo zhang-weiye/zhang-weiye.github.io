@@ -2,25 +2,25 @@
  * 从可直接复制的 Markdown 模板新建一份草稿。所有路径相对本仓库解析，
  * 无需安装依赖，不会改动已有条目或自动提交文件。
  */
-import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const root = resolve(import.meta.dirname, '..');
 const folders = new Map([
-  ['blog', 'content/blog'],
-  ['work', 'content/research'],
-  ['research', 'content/research'],
-  ['work-block', 'content/blocks/work'],
-  ['blog-block', 'content/blocks/blog'],
-  ['records', 'content/about/sections'],
-  ['experience', 'content/about/sections'],
-  ['page', 'content/about/sections'],
-  ['interests', 'content/about/sections'],
-  ['section', 'content/about/sections'],
+  ['blog', 'blog'],
+  ['work', 'research'],
+  ['research', 'research'],
+  ['work-block', 'blocks/work'],
+  ['blog-block', 'blocks/blog'],
+  ['records', 'about/sections'],
+  ['experience', 'about/sections'],
+  ['page', 'about/sections'],
+  ['interests', 'about/sections'],
+  ['section', 'about/sections'],
 ]);
 
-const help = `用法
+const examples = `用法
   npm run new -- blog my-first-post --title "第一篇文章" --date 2026-12-21
   npm run new -- work my-paper --title "论文标题"
   npm run new -- records awards --title "获奖经历"
@@ -34,6 +34,13 @@ const help = `用法
 目录名用小写英文字母、数字和单个连字符。标题可省略，默认使用目录名。
 work 与 research 共用项目目录。文章和项目默认使用本地今天的日期。其他类型按 order 排序。
 每个新目录包含 index.md、figures/ 和 files/，默认不在站点展示。`;
+
+/** 两种入口共享模板类型，只切换创建位置和后续提示。 */
+function usage(local) {
+  return local
+    ? examples.replaceAll('npm run new', 'npm run draft') + '\n草稿保存在 drafts/，用 npm run dev:drafts 在本机预览。'
+    : examples + '\n写入 content/。仅需本地草稿时，使用 npm run draft 代替 npm run new。';
+}
 
 /** 生成作者所在时区的日历日期，避免午夜前后相差一天。 */
 function today() {
@@ -66,7 +73,7 @@ function renderDraft(type, title, date) {
 
 /**
  * 逐层拒绝符号链接。末级目录独占创建，即使另一条命令同时运行也不会覆盖文件。
- * @param {string} folder 由 folders 白名单选出的父目录
+ * @param {string} folder 固定根目录与 folders 白名单共同确定的父目录
  * @param {string} slug 已检查的单段目录名
  * @param {string} markdown 草稿全文
  */
@@ -100,15 +107,18 @@ function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      local: { type: 'boolean', default: false },
       title: { type: 'string' },
       date: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
-  if (values.help || process.argv.length === 2) return console.log(help);
+  const help = usage(values.local);
+  if (values.help || (!positionals.length && values.title === undefined && values.date === undefined)) return console.log(help);
   const [type, slug] = positionals;
-  const folder = folders.get(type);
-  if (!folder || positionals.length !== 2) throw new Error(help);
+  const parent = folders.get(type);
+  if (!parent || positionals.length !== 2) throw new Error(help);
+  const folder = (values.local ? 'drafts/' : 'content/') + parent;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     throw new Error('目录名请使用小写英文字母、数字和单个连字符，例如 my-first-post。');
   }
@@ -126,6 +136,17 @@ function main() {
   }
 
   createDraft(folder, slug, renderDraft(template, title, date));
+  if (values.local) {
+    const destination = `content/${parent}/${slug}`;
+    console.log(`已创建本地草稿 ${folder}/${slug}/index.md。保留 draft: true，运行 npm run dev:drafts 预览。\n准备公开时，将整个条目移至 ${destination}/，核对内容和栏目来源后再改为 draft: false。`);
+    for (const base of ['content', 'examples']) {
+      const other = `${base}/${parent}/${slug}`;
+      if (existsSync(join(root, other))) {
+        console.warn(`${other}/ 已有同名目录。请给草稿换一个目录名，避免预览冲突或覆盖原件。`);
+      }
+    }
+    return;
+  }
   console.log(`已创建 ${folder}/${slug}/index.md。编辑完成后将 draft 改为 false。\n公开仓库中的草稿源码和文件仍可被访问，请勿提交私密材料。`);
 }
 

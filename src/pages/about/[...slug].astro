@@ -6,6 +6,7 @@ import { getAboutPage } from '../../lib/content';
 import { homePage } from '../../lib/site';
 import { sitePath } from '../../lib/paths';
 import '../../styles/profile.css';
+import DraftLabel from '../../components/DraftLabel.astro';
 
 /** 履历汇总与独立页面分开生成，避免把个人兴趣写进 CV。 */
 export async function getStaticPaths() {
@@ -25,7 +26,7 @@ const standalone = !full && parts[0].data.placement === 'page';
 const meta = standalone ? parts[0].data.summary
   : intro.data.sample ? homePage.sampleCV : full ? homePage.cv : intro.data.title;
 ---
-<ReadingLayout title={title} world="nature" noindex={intro.data.sample} backHref={sitePath()} backLabel={homePage.back}>
+<ReadingLayout draft={!full && parts[0].data.draft} title={title} world="nature" noindex={intro.data.sample} backHref={sitePath()} backLabel={homePage.back}>
   <Fragment slot="meta">{meta}</Fragment>
   {full && (intro.data.role || intro.data.contacts?.email) && (
     <div class="cv-identity">
@@ -34,7 +35,7 @@ const meta = standalone ? parts[0].data.summary
     </div>
   )}
   {parts.map(entry => <section class="cv-section">
-    {full && <h2>{entry.data.title}</h2>}
+    {full && <h2><DraftLabel draft={entry.data.draft} />{entry.data.title}</h2>}
     <ProfileSection entry={entry} full />
   </section>)}
 </ReadingLayout>
