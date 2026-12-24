@@ -1,6 +1,6 @@
 # 网站维护手册
 
-第一次使用请先读[一页上手指南](quickstart.md)。在仓库根目录安装依赖后，运行 `npm run site -- help` 查看帮助。下文的 `first-note` 是条目文件夹名，换成自己的短名。可用小写英文字母和数字，单词之间用单个连字符。
+第一次使用请先读[一页上手指南](quickstart.md)。在仓库根目录安装依赖后，运行 `npm run site -- help` 查看帮助。仅写稿、预览和生成[首次清单](deployment.md#发布前清单)时无需 Git。下文的 `first-note` 是条目文件夹名，换成自己的短名。可用小写英文字母和数字，单词之间用单个连字符。
 
 | 我想做什么 | 从哪里开始 | 会改变什么 |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 ```sh
 npm run site -- new blog first-note --title "第一篇笔记" --date 2026-12-24
 npm run site -- edit blog first-note
-npm run site -- preview --drafts
+npm run site -- preview --real --drafts
 ```
 
 编辑 `drafts/blog/first-note/index.md`，图片放同级 `figures/`，下载材料放 `files/`。按 [Markdown 速查](markdown.md)写正文。在终端给出的本机地址查看，结束时按 `Ctrl+C`。标题可以随时改，保留文件夹名就能保留网址。
@@ -37,9 +37,9 @@ npm run site -- preview --drafts
 
 想对照修改前后的转场速度时，先运行 `npm run build`，再运行 `node tests/browser/measure.mjs`。使用根路径构建，输出 12 组本机数据。只想检查功能可用 `npm run site -- test performance`。阅读和操作路径分别用 `npm run site -- test reading` 与 `npm run site -- test interaction`。计时不作为发布门槛。见[读懂转场数据](performance.md#615-复测方法)。
 
-- `npm run site -- preview` 按[栏目来源](../content/settings/sources.md)显示可公开条目。`--demo` 和 `--real` 二选一，临时查看三栏演示或正式内容。都不改设置。
+- `npm run site -- preview` 按[栏目来源](../content/settings/sources.md)显示可公开条目。`--real` 临时查看三栏正式内容，带 `examples/` 的版本还可用 `--demo` 看演示。都不改设置。
 - `npm run site -- preview --real --drafts --port 4322` 同时试读正式目录中的草稿和本机稿件。`--drafts` 和 `--port` 都可单独使用。预览仅监听 `127.0.0.1`，普通预览默认端口 4321，草稿预览默认 4322。以终端输出的地址为准。
-- `npm run preview` 查看最近一次成功构建的静态网站。它不会随编辑自动更新。
+- `npm run preview` 查看最近一次成功构建的静态网站。它不会随编辑自动更新。若以后台模式启动，运行 `npx --no-install astro preview stop` 关闭。
 
 运行 `npm run site -- test` 做完整检查，等同于 `npm run site -- test all` 和 `npm run verify`。只排查一项时，用表中命令一次选一组。`npm test` 只跑 Node 测试。
 
@@ -55,7 +55,7 @@ npm run site -- preview --drafts
 
 ## 管理条目
 
-以下各行是独立操作，任选需要的一行。**转正只改本地文件。** 不会自动切换来源、保存到 Git 或上传。 新栏目第一次上线还要在[来源设置](../content/settings/sources.md)中把对应栏改成 `real`。
+以下各行是独立操作，任选需要的一行。**转正只改本地文件。** 不会自动切换来源、保存到 Git 或上传。新栏目第一次上线还要在[来源设置](../content/settings/sources.md)中把对应栏改成 `real`。
 
 | 操作 | 命令 | 结果 |
 | --- | --- | --- |
@@ -69,9 +69,9 @@ npm run site -- preview --drafts
 
 ## 保存与发布
 
-在带 Git 历史的仓库中操作。若下载的是 ZIP，先按[部署指南](deployment.md#网页编辑与其他工作副本)取得工作副本。以下示例中的 `--` 用来分隔说明和路径，不能省略。
+在带 Git 历史的仓库中操作。全新 ZIP 先按[首次保存指南](deployment.md#从空模板开始)初始化。已有远端仓库时先[取得工作副本](deployment.md#网页编辑与其他工作副本)。以下示例中的 `--` 用来分隔说明和路径，不能省略。
 
-1. `npm run site -- status` 查看变更和公开范围。需要逐条核对内容与旧网址时，用 `npm run preflight -- --html` 打开[发布前清单](deployment.md#发布前清单)。
+1. `npm run site -- status` 查看变更和公开范围。需要逐条核对内容与旧网址时，用 `npm run preflight -- --html` 生成并打开[发布前清单](deployment.md#发布前清单)。
 2. `npm run site -- save "新增第一篇笔记" -- content/blog/first-note content/settings/sources.md` 只将指定路径保存为本地 Git 提交。若未改来源设置，省略最后一个路径。检查提交中包含了文章引用的图片和附件。改过全站分享卡片时，把 `content/settings/share.md` 和对应的 `content/settings/figures/` 里的新图也列入保存路径。改名时同时列出旧目录和新目录。
 3. 先模拟并查看差异和完整检查结果。模拟允许有未保存的改动，也可在开发分支预演正式发布。实际上传时按当前分支选对应命令。
 
@@ -80,7 +80,7 @@ npm run site -- preview --drafts
 | 开发分支 | `npm run site -- push --dry-run` | `npm run site -- push` 将当前分支推到 `origin` 的同名分支，不部署主页 |
 | 本地 `main` | `npm run site -- publish --dry-run` | `npm run site -- publish` 推到 `origin/main`，并核对 GitHub Actions 部署 |
 
-模拟离线对照本机的 `origin/main`。没有该基线时会列出首次公开范围。模拟无需登录 GitHub，不上传文件。实际上传要求工作区干净，并会重新验证待上传的版本。检查后若改动文件，先保存新版本再重测。
+模拟离线对照本机的 `origin/main`。没有该基线时会列出首次公开范围。模拟无需登录 GitHub，不上传文件。实际上传要求工作区干净，并会重新验证待上传的版本。检查后若改动文件，先保存新版本再重测。未建立 `origin/main` 时，单独生成清单请用 `npm run preflight -- --initial --html`。
 
 正式发布前请安装 GitHub CLI 并用 `gh auth status` 确认已登录。若已推送但部署结果暂时未知，运行 `npm run site -- review-deploy <提交号>` 复查该次部署，无需重复推送。开发分支的成果要进入主站，需先合入 `main`。[发布、网页编辑和故障处理](deployment.md#发布)
 

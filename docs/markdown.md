@@ -4,7 +4,7 @@ Blog 和 Work 都只需一份 `index.md`，配图放同级 `figures/`，附件�
 
 **对照完整样例**　[检索实验原文](../tests/fixtures/reading/near-duplicates/index.md) · [配图](../tests/fixtures/reading/near-duplicates/figures/ranking.svg) · [数据附件](../tests/fixtures/reading/near-duplicates/files/ranking.csv)
 
-直接试写时，把上面的 [`near-duplicates/` 文件夹](../tests/fixtures/reading/near-duplicates/)整个复制到 `drafts/blog/` 或 `drafts/research/`。如已有同名文件夹，先给副本换个名字。运行 `npm run dev:drafts` 后打开对应栏目。样文已设为 `draft: true`，可以只改正文和素材，不必先配置栏目来源。
+直接试写时，把上面的 [`near-duplicates/` 文件夹](../tests/fixtures/reading/near-duplicates/)整个复制到 `drafts/blog/` 或 `drafts/research/`。如已有同名文件夹，先给副本换个名字。运行 `npm run site -- preview --real --drafts` 后打开对应栏目。样文已设为 `draft: true`，可以只改正文和素材，不必先配置栏目来源。
 
 ## 选模板，写标题
 
@@ -12,8 +12,10 @@ Blog 和 Work 都只需一份 `index.md`，配图放同级 `figures/`，附件�
 
 | 栏目 | 创建命令 | 必填字段 | 可选的 `emblem` |
 | --- | --- | --- | --- |
-| [Blog](../templates/blog/index.md) | `npm run draft -- blog first-note` | `title`、`date`、`draft` | `quill`、`hourglass`、`book` |
-| [Work](../templates/research/index.md) | `npm run draft -- work first-study` | `title`、`description`、`draft` | `laptop`、`chip`、`arm` |
+| [Blog](../templates/blog/index.md) | `npm run site -- new blog first-note` | `title`、`date`、`draft` | `quill`、`hourglass`、`book` |
+| [Work](../templates/research/index.md) | `npm run site -- new work first-study` | `title`、`description`、`draft` | `laptop`、`chip`、`arm` |
+
+Work 卡片需要代码或数据集按钮时，在文件头使用 [`links` 列表](writing.md#研究资源)。普通链接只显示在正文。
 
 日期写成 `date: "2026-12-24"`。保留 `draft: true` 试读。省略 `emblem` 可自动选图，手动填写时只用本栏的值。
 
@@ -87,4 +89,4 @@ references:
 
 手机试读时，展开顶部目录跳到某节，检查标题是否完整露出。代码、宽表格和长公式可在各自区域左右滑动。点插图进入大图，再点局部放大，拖动查看细节。关闭后会回到原图。以上功能使用同一份 Markdown，无需另写手机版。
 
-运行 `npm run dev:drafts`，检查目录跳转、复制内容、公式与引用、图片和下载。准备公开时按[写作手册](writing.md#在本机试读草稿)移动整个文件夹，再核对来源与 `draft`。运行[发布前检查](deployment.md#发布前清单)后再决定是否推送。以上命令都不会上传文件。
+运行 `npm run site -- preview --real --drafts`，检查目录跳转、复制内容、公式与引用、图片和下载。以 Blog 为例，停止预览后运行 `npm run site -- promote blog first-note --confirm first-note`，把整份草稿转入正式目录。Work 用 `work` 和对应目录名。核对[来源与草稿状态](writing.md#在本机试读草稿)。运行[发布前检查](deployment.md#发布前清单)后再决定是否推送。以上命令都不会上传文件。

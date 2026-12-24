@@ -1,6 +1,6 @@
 # 写作与文件上传
 
-第一次操作可先读[一页上手指南](quickstart.md)。需要导入旧稿、改名、撤下、删除或恢复时，按[维护手册](maintenance.md)操作。写完后运行 `npm run preflight -- --html`，通过[发布前清单](deployment.md#发布前清单)核对可见内容和有变化的旧链接。
+第一次操作可先读[一页上手指南](quickstart.md)。需要导入旧稿、改名、撤下、删除或恢复时，按[维护手册](maintenance.md)操作。首次使用或没有历史时运行 `npm run preflight -- --initial --html`，有 `origin/main` 后省略 `--initial`。通过[发布前清单](deployment.md#发布前清单)核对可见内容和有变化的旧链接。
 
 在 `content/` 里编辑个人简介、首页小节、Work 项目和博客文章。模板保存在 [templates](../templates/) 中，复制到自己的条目后再改。直接修改模板只会影响以后创建的草稿。
 
@@ -8,7 +8,7 @@ Blog 和 Work 都只用 Markdown 写正文。目录、代码复制与静态结�
 
 ## 选择各栏的内容来源
 
-**第一次发布某一栏时，先写内容，再切换来源。** 打开 [content/settings/sources.md](../content/settings/sources.md)。默认三栏都是 `demo`，读取 `examples/`。把准备好的栏目改为 `real`，它就会读取 `content/`。例如只发布自己的 Work，保留首页和博客演示，可写成下面这样。
+**先打开 [content/settings/sources.md](../content/settings/sources.md) 确认来源。** 空模板只带正式目录 `content/`，请保持三栏 `real`。含有 `examples/` 的版本可逐栏替换演示内容。例如只想换成自己的 Work，保留首页和博客演示，可以这样写。
 
 ```yaml
 ---
@@ -18,16 +18,16 @@ blog: demo
 ---
 ```
 
-每栏独立选择，空白处不会混入另一套内容。首页照片、小节、兴趣页和履历跟随 `home`，列表前后的图文跟随 `work` 或 `blog`。页面文案和布局始终使用 `content/settings/`。切回 `demo` 即可恢复该栏演示，无需移动或删除文件。
+每栏独立选择，空白处不会混入另一套内容。首页照片、小节、兴趣页和履历跟随 `home`，列表前后的图文跟随 `work` 或 `blog`。页面文案和布局始终使用 `content/settings/`。有演示材料时切回 `demo` 就能恢复该栏演示，无需移动文件。
 
-**本地预览**　手动改完来源后，请停止并重新运行 `npm run site -- preview`。也可以用以下任一命令临时覆盖三栏，只对这次预览有效，不会改写设置。
+**本地预览**　手动改完来源后，请停止并重新运行 `npm run site -- preview`。以下命令只临时切换本次预览，第二条需要 `examples/`。
 
 ```sh
 npm run site -- preview --real
 npm run site -- preview --demo
 ```
 
-临时切换仍遵守 `draft`。线上发布使用提交到 `main` 的设置。两套目录都在公开仓库里，构建时也会检查两套内容的格式与素材引用。
+临时切换仍遵守 `draft`。线上发布使用提交到 `main` 的设置。如同时保留两套内容，构建时都会检查格式与素材引用。
 
 ## 在本机试读草稿
 
@@ -35,7 +35,7 @@ npm run site -- preview --demo
 
 ```sh
 npm run site -- new blog first-note --title "第一篇笔记"
-npm run site -- preview --drafts
+npm run site -- preview --real --drafts
 ```
 
 1. **写作。** 打开 `drafts/blog/first-note/index.md`，保留文件头里的 `draft: true`，把示例文字换成正文。把图片放入同级 `figures/`，下载文件放入 `files/`。例如写 `![插图](./figures/diagram.png)` 和 `[下载笔记](./files/notes.pdf)`，两个文件要先放好。
@@ -51,7 +51,7 @@ npm run site -- preview --drafts
 
 **其他栏目也用同样的方法。** [新建命令](#用命令生成目录)里的类型也适用于 `npm run site -- new`。Work 项目在 `drafts/research/`，Home 小节在 `drafts/about/sections/`，列表图文在 `drafts/blocks/work/` 或 `drafts/blocks/blog/`。转入正式目录时只把最外层的 `drafts/` 换成 `content/`。唯一的首页简介和全站设置直接编辑原文件，不能单独标为草稿。
 
-**遇到同名提示时**，给本机草稿换一个英文短名，保留已发布条目的网址。新建和导入时，也要避开同目录中的演示和回收站条目名。预览中的分页、排序和区块开关仍遵守各栏设置。
+**遇到同名提示时**，给本机草稿换一个英文短名，保留已发布条目的网址。新建和导入也要避开回收站里的同名条目。与演示同名时，用 `--real --drafts` 查看个人稿。预览中的分页、排序和区块开关仍遵守各栏设置。
 
 **保管文件。** 本机草稿默认不进 Git，也不会由 Git 备份。请单独备份，不要强制提交、放进 `public/` 或对外分享开发服务。`content/` 与 `examples/` 中的文件一旦推送到公开仓库，源码和历史就可能被访问，包括标记为草稿的内容。撤下网页无法清除历史副本。
 
@@ -152,11 +152,11 @@ draft: false
 [下载完整笔记（PDF）](./files/notes.pdf)
 ```
 
-最后确认 `draft: false` 和 [`blog: real`](../content/settings/sources.md)，提交到 `main`。查看 [发布记录](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)，等检查和发布都通过后打开 [Blog](https://zhang-weiye.github.io/blog/)。新文章地址是 `/blog/first-note/`。
+最后确认 `draft: false` 和 [`blog: real`](../content/settings/sources.md)。合入 `main` 后，在仓库的 **Actions** 查看 [Pages 工作流](../.github/workflows/pages.yml) 的检查与部署结果。发布后打开站点的 `/blog/first-note/`。
 
 ## 首页和履历
 
-正式[首页简介](../content/about/index.md)初始只有 `title: About me` 和 `sample: false` 两个有效字段，正文留空。把标题改为姓名，按需添加身份、简介、照片、联系方式和小节。启用 [`home: real`](../content/settings/sources.md) 后，若尚无正文、身份、照片、联系方式或已发布小节，首页显示空白提示，不生成 CV。虚构的 Rowan Lin 资料和示例生活照保存在 `examples/about/`。
+正式[首页简介](../content/about/index.md)初始只有 `title: About me` 和 `sample: false` 两个有效字段，正文留空。把标题改为姓名，按需添加身份、简介、照片、联系方式和小节。启用 [`home: real`](../content/settings/sources.md) 后，若尚无正文、身份、照片、联系方式或已发布小节，首页显示空白提示，不生成 CV。
 
 ### 简介与联系方式
 
@@ -166,10 +166,10 @@ draft: false
 
 ```yaml
 contacts:
-  email: rowan.lin@example.org
-  github: rowan-lin-demo
-  kaggle: rowanlindemo
-  scholar: DEMO_ONLY
+  email: name@example.org
+  github: your-username
+  kaggle: yourusername
+  scholar: YOUR_SCHOLAR_ID
 ```
 
 - `sample: true` 或省略该字段时，联系按钮只显示示例值。再次点击或按 Esc 收起。示例模式会给首页、CV 和履历详情加上 `noindex`，请求搜索引擎跳过这些页面。**这些值仍会公开**，CV 也会列出填写的邮箱。
@@ -178,16 +178,16 @@ contacts:
 
 ### 首页个人照与正文配图
 
-Home 的分享卡片默认用当前来源的生活照另裁一张横图。只调整分享图时，改 [`share.md` 的 `home` 设置](sharing.md#改全站或一个栏目)，无需换掉首页照片。
+想让 Home 的分享卡片跟随个人照，可在分享设置中选 `image: portrait`。只调整分享图时，改 [`share.md` 的 `home` 设置](sharing.md#改全站或一个栏目)，无需换掉首页照片。
 
 如需个人照，把一张照片放在 `content/about/figures/`。在 [首页简介](../content/about/index.md) 开头两行 `---` 之间填写文件名，并按需添加图片说明。
 
 ```yaml
 portrait: ./figures/portrait.jpg
-portraitAlt: "在窗边捧着生日蛋糕"
+portraitAlt: "在湖畔步道上的近照"
 ```
 
-首页支持 JPG、JPEG、PNG 和 WebP。`portraitAlt` 是供屏幕阅读器使用的照片说明，省略时使用姓名。若想沿用示例中的生活照，把 `examples/about/figures/portrait.png` 复制到 `content/about/figures/`，并写 `portrait: ./figures/portrait.png`。只切换内容来源不会复制照片。
+首页支持 JPG、JPEG、PNG 和 WebP。`portraitAlt` 是供屏幕阅读器使用的照片说明，省略时使用姓名。切换栏目来源不会复制照片。暂时不放照片时，省略 `portrait`、`portraitAlt` 和 `portraitFrame`。
 
 竖幅生活照推荐 4∶5，人物和主体放在画面内侧，四角稍留背景。高度超过宽度 1.08 倍时自动使用竖幅布局，其他竖幅比例的缩略图会有少量裁切。方形近照保留方形笔触。悬停或键盘聚焦会点亮边缘、藤蔓与姓名旁的新芽，减少动效时保持静止。点击照片或按 Enter 打开完整原图，按 Esc、点关闭按钮或点图外空白返回。发布后原文件也能被下载，请先移除不希望公开的定位等信息。
 
@@ -210,13 +210,13 @@ portraitFrame: { width: 67, background: "#cecbbe" }
 正文每项占一行，按 **年份或时段、名称、简述、可选的完整说明** 排列。分隔符是两边有空格的 ` | `。前三列均需填写，不写长说明时也删掉最后一个分隔符。
 
 ```markdown
-- **2026** | Desk Hours | Library question dataset | Released paired questions and evidence annotations
-- **2023–present** | Ternwick University | PhD student, Language and Reading Lab
+- **2026** | 检索实验 | 开源数据集 | 整理了问题和证据片段，公开了标注规则
+- **2023–至今** | 读书小组 | 每月主持一次论文讨论
 ```
 
 Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮当前行，鼠标在行间移动不会改选。花朵和蝴蝶随当前小节展开。用 `display: timeline` 为每行生成一个时间轴叶节，用 `display: list` 生成紧凑简表。两种展示只适用于 `format: records`。旧的 `experience` 目录省略 display 时仍会生成时间线。履历使用第四列的长说明，缺省时沿用第三列。
 
-**打印履历**　有个人资料或已发布小节后，直接访问 [`/about/`](https://zhang-weiye.github.io/about/) 即可打印或另存为 PDF。本地预览时，在本地站点地址后加 `/about/`。首页没有 CV 按钮，知道地址的人仍可访问此页。
+**打印履历**　有个人资料或已发布小节后，在站点根网址后加 `/about/` 即可打印或另存为 PDF。首页没有 CV 按钮，知道地址的人仍可访问此页。
 
 ### 编辑个人兴趣
 
@@ -266,7 +266,7 @@ Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮
 
 - Home 默认 `blocks: [intro, sections]`。调换顺序可先列小节。移除 `intro` 也会隐藏联系方式和独立页入口。每个小节用 `order` 控制顺序，用 `draft` 控制发布。
 - Work 和 Blog 默认 `blocks: [before, entries, after]`。三组依次是前置图文、卡片列表、后置图文。可以重排或省略，至少保留一组，每组最多一次。只想暂时隐藏前置图文，就写 `blocks: [entries, after]`。
-- 将 [block 模板](../templates/block/) 复制到 `content/blocks/work/` 或 `content/blocks/blog/`，把副本命名为 `overview` 等短名。填写 `title` 和正文，设 `draft: false`。用 `placement: before` 或 `after` 分组，组内按 `order` 升序，同序按文件夹名排列。附加图文只出现在第一页，可放图片、链接和下载。示例草稿保留在 `examples/blocks/`。
+- 将 [block 模板](../templates/block/) 复制到 `content/blocks/work/` 或 `content/blocks/blog/`，把副本命名为 `overview` 等短名。填写 `title` 和正文，设 `draft: false`。用 `placement: before` 或 `after` 分组，组内按 `order` 升序，同序按文件夹名排列。附加图文只出现在第一页，可放图片、链接和下载。
 - 默认 `pageSize: 12`，可填 1 到 100 的整数。超过容量才显示翻页。第 2 页的地址是 `/work/page/2/` 或 `/blog/page/2/`。详情页的返回链接指向该条目所在的分页。
 - **隐藏展示区不等同于撤回发布。** 删除 `entries` 或 `sections` 只影响列表，已发布的详情、履历或附件仍可访问。撤下内容应在该条目的文件头写 `draft: true`。首页和设置始终生效。全新的交互类型需先由开发者增加组件。
 
@@ -348,6 +348,6 @@ npm run site -- new blog-block topics --title "写在前面"
 ## 页面没有更新时
 
 1. 仍看到演示内容时，检查 [sources.md](../content/settings/sources.md) 里对应的栏目是否为 `real`。本地预览先停掉临时覆盖命令，重新运行 `npm run site -- preview`。
-2. 确认提交已到 `main`，查看 [Actions](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)。若失败，先查报错指向的文件和行号。上一版通常仍可访问。
+2. 确认提交已到 `main`，查看仓库 **Actions** 中对应的 [Pages 工作流](../.github/workflows/pages.yml)。若失败，先查报错指向的文件和行号。上一版通常仍可访问。
 3. 检查条目是否叫 `index.md`、目录层次是否正确、草稿是否已设 `draft: false`。若首页记录报错，逐行核对列数和竖线两边的空格。若联系方式只显示样例值，检查 `sample`。
 4. 图片或附件不显示时，核对目录位置、扩展名、大小写、空格写法和文件是否一同提交。构建通过后强制刷新一次浏览器。

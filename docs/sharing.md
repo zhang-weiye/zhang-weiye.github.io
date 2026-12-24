@@ -2,6 +2,8 @@
 
 在[分享设置](../content/settings/share.md)中改全站和各栏的默认值。只想给一个项目或一篇文章换封面时，直接改那一篇的 `index.md`。
 
+**首次上线前**，请把顶层 `origin` 换成自己的正式域名，更新全站与各栏的标题和简介。空模板使用 `https://example.org` 和 `index: false`。希望搜索引擎收录并让博客进入 RSS 时，再把顶层 `index` 改为 `true`。下面的预览可以检查最终值。
+
 ## 先看一张卡片
 
 1. 在仓库根目录运行 `npm run site -- preview`。打开终端中“分享预览”给出的 `/share-preview/` 链接。默认地址是 [127.0.0.1:4321/share-preview/](http://127.0.0.1:4321/share-preview/)。
@@ -33,7 +35,7 @@ share:
 
 | 字段 | 怎样填写 |
 | --- | --- |
-| `origin` | 只在顶层填写正式 HTTPS 域名，如 `https://zhang-weiye.github.io`。不要加栏目、部署子路径、查询参数或本机端口 |
+| `origin` | 只在顶层填写正式 HTTPS 域名，如 `https://example.org`。不要加栏目、部署子路径、查询参数或本机端口 |
 | `title`、`description` | 顶层必填。栏目可分别改标题与介绍，单篇可覆盖自己的分享文案 |
 | `image` | `default` 用[三幅主画](../public/share/universe.jpg)，`portrait` 跟随首页照片，`./figures/cover.jpg` 用另选的图片 |
 | `imageAlt` | 描述图中最重要的内容。另选图片时在同一层一起填，不能沿用另一张图的说明 |
@@ -43,16 +45,16 @@ share:
 
 **图片跟着声明它的 Markdown 放。** 在 `share.md` 里给全站或任一栏目选图，都放进 `content/settings/figures/`。写在单篇里则放那一篇的 `figures/`。只用同级目录下的 JPG、JPEG、PNG 或 WebP 文件，不填外链或跨目录路径。保存版本时带上图片和对应的 Markdown。只改焦点可沿用上层选图。另选一张图时，不会继承上一张的焦点或替代文字。
 
-**让首页跟随生活照**　默认设置在 `share.md` 里。下方的 `focusY: 25` 让竖照裁成横图时多保留上方。
+**让首页跟随生活照**　在 `share.md` 里修改已有的 `home`，没有该字段时再添加。下方的 `focusY: 25` 让竖照裁成横图时多保留上方。
 
 ```yaml
 home:
   image: portrait
   focusY: 25
-  imageAlt: Portrait by a restaurant window.
+  imageAlt: 在湖畔步道上的近照
 ```
 
-没有另填 `imageAlt` 时，生活照会使用简介里的 `portraitAlt`。只想换分享图，改 `home` 下的 `image` 和 `imageAlt` 即可。若想保留原图中央，将焦点调回 50。裁切只影响分享副本。Work 和 Blog 默认使用三幅主画。
+没有另填 `imageAlt` 时，生活照会使用简介里的 `portraitAlt`。只想换分享图，改 `home` 下的 `image` 和 `imageAlt` 即可。若想保留原图中央，将焦点调回 50。裁切只影响分享副本。Work 和 Blog 也可使用 `image: default` 选择三幅主画。
 
 没有设置生活照、独立分享图缺失或无法读取时，分享图回退到三幅主画。正式页面不会借用演示照片。遇到回退，先核对预览中的图片来源，再查所在目录、文件名大小写及当前所选来源。如果首页的 `portrait` 或正文引用了不存在的文件，仍须修复原引用。
 
