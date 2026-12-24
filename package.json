@@ -7,6 +7,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "site": "node scripts/site.mjs",
     "dev": "astro dev --host 127.0.0.1",
     "dev:drafts": "node scripts/preview-drafts.mjs",
     "draft": "node scripts/new-entry.mjs --local",
@@ -16,7 +17,7 @@
     "preview": "astro preview --host 127.0.0.1",
     "new": "node scripts/new-entry.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "npm run check && npm test && npm run build"
+    "verify": "node scripts/site.mjs test all"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "playwright-core": "1.66.1",
     "typescript": "^6.0.0"
   }
 }

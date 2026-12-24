@@ -42,6 +42,7 @@ ${key}Body
   write('drafts/research/device/index.md', '---\ntitle: DraftDevice\ndescription: WorkNotes\ndraft: true\n---\n');
   write('drafts/about/sections/travel/index.md', '---\ntitle: LocalTravel\nplacement: page\ndraft: true\n---\n');
   write('drafts/blocks/blog/lead/index.md', '---\ntitle: LocalLead\ndraft: true\n---\n');
+  write('.site-trash.local/drafts/blog/removed/figures/removed.png', photo);
   return { cwd, write, post };
 }
 
@@ -116,7 +117,7 @@ test('冷构建和已发布文章撤下后，正文、摘要、详情、附件�
 /** 让 Astro 选择空闲端口。测试退出时先关闭子进程，随后才清理临时站点。 */
 async function withServer(cwd, drafts, check) {
   const args = drafts ? ['scripts/preview-drafts.mjs', '--port', '4873']
-    : ['--input-type=module', '-e', "import { dev } from 'astro'; await dev({ server: { host: '127.0.0.1', port: 4873 } });"];
+    : ['scripts/site.mjs', 'preview', '--real', '--port', '4873'];
   const child = spawn(process.execPath, args, { cwd, env: { ...env, NO_COLOR: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
   const exited = once(child, 'exit');
   let logs = '';
@@ -160,6 +161,7 @@ test('专用预览显示两种草稿、配图和下载，关闭后普通预览�
     assert.equal(await (await get('downloads/blog/notebook/notes.txt')).text(), 'OnlyLocalAttachment');
     assert.equal(await (await get('downloads/blog/hidden/notes.txt')).text(), 'TrackedDraftAttachment');
     assert.equal((await get('drafts/blog/notebook/index.md')).status, 404);
+    assert.equal((await get('.site-trash.local/drafts/blog/removed/figures/removed.png')).status, 404);
     const long = await (await get('blog/near-duplicates/')).text();
     for (const marker of ['draft-label', 'class="article-toc"', 'class="katex-mathml"', 'class="code-output"', 'class="figure-zoom"']) {
       assert.ok(long.includes(marker), marker);
@@ -171,6 +173,7 @@ test('专用预览显示两种草稿、配图和下载，关闭后普通预览�
     assert.equal(await csv.text(), readFileSync(join(sample, 'files/ranking.csv'), 'utf8'));
   });
   await withServer(cwd, false, async (get, list) => {
+    assert.equal((await get('.site-trash.local/drafts/blog/removed/figures/removed.png')).status, 404);
     assert.equal((await get('blog/near-duplicates/')).status, 404);
     assert.equal((await get('downloads/blog/near-duplicates/ranking.csv')).status, 404);
     assert.ok(!/OnlyLocal|TrackedDraft|LocalLead|draft-preview/.test(list));

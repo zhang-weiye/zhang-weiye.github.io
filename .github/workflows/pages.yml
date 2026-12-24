@@ -26,6 +26,8 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - name: Install the Chromium test browser
+        run: npx --no-install playwright-core install chromium --only-shell --with-deps
       - run: npm run verify
       - name: Upload the generated website
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
