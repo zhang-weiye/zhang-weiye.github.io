@@ -1,11 +1,11 @@
 # 接手指南
 
-本文件适用于整个仓库。网站由 Astro 静态生成，公开主页为 [zhang-weiye.github.io](https://zhang-weiye.github.io/)。日常写作、页面结构、美术与发布分层维护。推送到 `main` 会触发公开部署。
+本文件适用于整个仓库。网站由 Astro 静态生成，正式域名由 [分享设置](content/settings/share.md) 指定。日常写作、页面结构、美术与发布分层维护。启用随附的 Pages 工作流后，推送到 `main` 会触发公开部署。
 
 ## 阅读顺序
 
-1. 先读本文件和 [README.md](README.md)，了解目前面向作者的操作和公开范围。检查 `git status --short`，保留作者已有的改动。
-2. 先查[当前验收记录](docs/acceptance.md)与[开发计划](docs/roadmap.md)。6.12、6.13、6.14、6.15 和 7.0 各自作为一个整体开发和验收。小项按依赖推进，复用测试，完成整个阶段再请作者验收。新增、删除和修复保留本地 Git 记录。作者确认并要求继续后再进入下一阶段，公开发布单独授权。
+1. 先读本文件和 [README.md](README.md)，了解目前面向作者的操作和公开范围。检查所在目录是否为独立 Git 仓库，再用 `git status --short` 确认作者改动。新模板不附历史，未初始化时不要在上层仓库执行保存或发布。
+2. 先查[当前验收记录](docs/acceptance.md)与[开发计划](docs/roadmap.md)。每个阶段作为一个整体开发和验收。小项按依赖推进，复用测试，完成整个阶段再请作者验收。新增、删除和修复保留本地 Git 记录。作者确认并要求继续后再进入下一阶段，公开发布单独授权。
 3. 读 [docs/architecture.md](docs/architecture.md) 的目录与依赖表，确定要改的最小层。根据下表选读相关指南和源码，按从左到右的顺序。
 4. 查看同类组件、模板或测试，再修改。若变更作者操作或目录约定，同步更新文档、模板与相应检查。
 5. 按下方验收方法核对。交接时写清已改内容、实测结果、尚未验证的环境以及有没有发布。
@@ -13,7 +13,7 @@
 | 任务 | 优先阅读 |
 | --- | --- |
 | 日常维护命令、版本与上传 | [维护手册](docs/maintenance.md) → [命令分层](docs/architecture.md#维护命令与测试) → `scripts/site.mjs` → `scripts/site/` 的 `entries`、`preview` 或 `release` → `tests/site-*.test.mjs` |
-| 运行与扩展测试 | [测试分组](docs/maintenance.md#预览与测试) → `scripts/site/checks.mjs` → `tests/browser/fixture.mjs`、`run.mjs` → `interaction.mjs`、`reading.mjs`、`performance.mjs` |
+| 运行与扩展测试 | [测试指南](docs/testing.md) → [测试分组](docs/maintenance.md#预览与测试) → `scripts/site/checks.mjs` → `tests/browser/fixture.mjs`、`run.mjs` → `interaction.mjs`、`reading.mjs`、`performance.mjs` |
 | 发布前清单与一页上手指南 | [快速开始](docs/quickstart.md) → [清单说明](docs/deployment.md#发布前清单) → `scripts/preflight.mjs` → `scripts/preflight/{snapshot,review,examples,html}.mjs` → `src/integrations/content-check.mjs` → `tests/preflight*.test.mjs` |
 | 切换或修改演示、正式内容来源 | [来源设置](content/settings/sources.md) → `src/lib/content-sources.ts`、`astro.config.mjs` → `src/content.config.ts`、`src/integrations/content-check.mjs`、`src/integrations/attachments.mjs` → `tests/content-sources.test.mjs` |
 | 新建、试读与隔离本机草稿 | [草稿指南](docs/writing.md#在本机试读草稿) → `scripts/new-entry.mjs`、`scripts/preview-drafts.mjs` → `src/integrations/draft-mode.mjs`、`content-check.mjs` → `src/content.config.ts`、`src/lib/draft-preview.ts`、`src/lib/content.ts` → `DraftPreview`、`DraftLabel` → `tests/draft-preview.test.mjs` |
@@ -37,9 +37,9 @@
 - Work 和 Blog 的正文只接受各条目内的 `index.md`。配图、附件各归同级 `figures/`、`files/`。不增加 HTML 或 Notebook 导入，不执行作者代码。保持扩展语法仅在这两类详情生效，阅读文案从 `content/settings/site.md` 的 `reading` 读取。
 - 正式资料只写 `content/`，演示资料只写 `examples/`。先看 `content/settings/sources.md`，三个栏目分别选用 demo 或 real，列表附加图文与栏目同源。不要复制或合并两套记录。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
 - 本机 `drafts/` 和 `.site-trash.local/` 不纳入版本管理。不要在常规检查、提交、打包或测试中读入作者的本机草稿。用独立临时副本生成测试数据。只允许回环地址上的专用开发服务显示草稿。保留 `draft: true` 和原来的栏目来源，不能靠改成公开状态来预览。
-- 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。正式构建还要在集合加载前排除草稿，避免 Astro 收集草稿图片。列表、详情和下载都使用同一组可见条目。作者已选择公开 Work 和 Blog 各三篇示例，按已发布条目维护。正文配图使用 `figures/`，下载使用 `files/`。
+- 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。正式构建还要在集合加载前排除草稿，避免 Astro 收集草稿图片。列表、详情和下载都使用同一组可见条目。完整演示版随附 Work 和 Blog 各三篇示例。空白版没有 `examples/`，禁止为通过测试而引入演示人物。正文配图使用 `figures/`，下载使用 `files/`。
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
-- Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。当前明确公开的 Rowan Lin 及履历均为虚构示例，保留标注和个人页的 noindex，直到作者提供真实资料。
+- Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。演示简介及履历均为虚构示例，保留标注和个人页的 noindex，真实资料由作者提供。
 - 记录类型由 `display: list | timeline` 决定，不能新增按目录名判断的特例。普通小节使用 Markdown，`format: records` 按行解析。`placement: section` 只进入首页正文，`card` 同时进入首页、CV 和独立详情，`page` 只在简介末尾保留入口，内容仅在独立子页显示。详情地址沿用原目录名。示例和正式资料都不要写死在组件中。
 - 调整预热或分页前先读 [性能对照](docs/performance.md)。根路径构建后可运行 `node tests/browser/measure.mjs` 单独采样。在相同网络和内容规模下比较首开、反向、改选以及每次最长帧间隔。内存压力、切换标签与真机唤醒分开记录。发布前的 `test performance` 只判断功能和资源约束，不按本机毫秒数放行。
 - 修改底纹编码先看 `src/lib/world-art.ts` 和 `src/integrations/world-images.mjs`，核对原尺寸、遮罩和主画悬停，其他图片必须走默认编码。首页缩略图地址由 `src/lib/portrait.ts` 统一生成，`HeroFrame.astro` 只向另两处场景提供被选中的 Home 来源的缩略图提示。核对无图、隐藏简介、正式或演示来源、子路径、原图按需加载。首次访客路径和返回焦点见 `tests/browser/visitors.mjs`。

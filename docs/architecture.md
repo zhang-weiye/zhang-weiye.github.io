@@ -6,7 +6,7 @@
 
 | 目录或文件 | 职责 | 约定 |
 | --- | --- | --- |
-| `examples/` | 独立的演示内容 | 与正式资料目录同构，不放第二套设置，生活照和虚构履历仅在这里维护 |
+| `examples/` | 独立的演示内容 | 仅演示版随附。与正式资料目录同构，不放第二套设置。空白版三栏均用 real |
 | `content/about/` | 简介、联系方式和首页小节 | `placement` 控制是否纳入履历，`format` 区分普通 Markdown 和按行填写的记录 |
 | `content/settings/` | 全站与各页的文字和布局设置 | sources 决定内容来源，site、home、work、blog 决定文字与布局。share 控制卡片与收录，figures 放共享封面。显示名与 URL、主题标识分开 |
 | `content/blocks/` | 列表的可选图文 | work、blog 下分别放首尾介绍、公告或资料，草稿及隐藏组不生成下载 |
@@ -31,8 +31,8 @@
 | `public/assets/` | 静态装饰和光影 | SVG 左饰与分隔线、光影和分隔线样式。这里的文件会原样公开 |
 | `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建条目，`preview-drafts.mjs` 在本机预览草稿，`preflight.mjs` 核对发布范围，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
 | `scripts/site.mjs`、`scripts/site/` | [统一维护入口](maintenance.md) | 分发内容操作、预览、测试、本地保存、远端上传和发布复查 |
-| `scripts/preflight/` | 仅供本机的清单模块 | `snapshot.mjs` 读取内容与 Git 快照，`review.mjs` 计算变化及失效地址，`examples.mjs` 识别示例，`html.mjs` 输出可打印的离线报告 |
-| `tests/` | 自动化回归 | 创建命令、模板与手册、附件、预热、子路径与回退。project.mjs 隔离集成测试，fixtures/settings 固定文案基线 |
+| `scripts/preflight/` | 仅供本机的清单模块 | `snapshot.mjs` 读取内容与 Git 快照，`review.mjs` 计算变化及失效地址，`examples.mjs` 按模板和随附的演示资料识别示例，`html.mjs` 输出可打印的离线报告 |
+| `tests/` | 自动化回归 | [测试指南](testing.md)涵盖创建命令、模板与手册、附件、预热、子路径与回退。project.mjs 隔离集成测试，fixtures/settings 固定文案基线 |
 | `tests/browser/` | 浏览器回归 | `fixture.mjs` 生成隔离站，`run.mjs` 启动浏览器。交互、阅读、性能各有独立用例 |
 | `docs/` | 作者和维护手册 | 内容格式、架构、视觉约定、部署和回退 |
 | `.github/workflows/` | GitHub Actions | 检查改动，主分支产物通过 Pages 发布 |
