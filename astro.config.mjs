@@ -18,6 +18,7 @@ export default defineConfig({
   vite: { define: { __CONTENT_SOURCES__: JSON.stringify(sources) } },
   base: projectPath ? `/${projectPath}` : '/',
   output: 'static',
+  image: { service: { entrypoint: './src/integrations/world-images.mjs' } },
   integrations: [contentCheck(sources), attachments(), mathAssets(), {
     name: 'share-routes',
     hooks: {

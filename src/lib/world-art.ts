@@ -43,7 +43,7 @@ export async function getWorldArt() {
     const [art, compact, pigment] = await Promise.all([
       getImage({ src: painting, format: 'webp', quality: 93 }),
       getImage({ src: painting, width: 960, format: 'webp', quality: 93 }),
-      getImage({ src: texture, format: 'webp', quality: 84 }),
+      getImage({ src: texture, format: 'webp', quality: 84, textureAlpha: 70 }),
     ]);
     const ornament = sitePath(`assets/${world}-left-ornament.svg`);
     return { world, layers: [art.src, pigment.src, ornament] as const, small: compact.src };
