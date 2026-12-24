@@ -21,7 +21,7 @@ const { html, headings, math, hasImages } = await prepareArticle(
     <div class="article-rail">
       <nav class="article-toc" aria-label={labels.contents}>
         <details>
-          <summary>{labels.contents}</summary>
+          <summary><span class="toc-label">{labels.contents}</span></summary>
           <ol>
             {headings.map(({ id, label, level }) => (
               <li data-level={level}><a href={'#' + id}>{label}</a></li>

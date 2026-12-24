@@ -31,6 +31,7 @@
 .article-toc details { border-block: 1px solid var(--rule); padding: .7em 0; }
 .article-toc summary { cursor: pointer; color: var(--reading-heading); font-size: 1.03em; }
 .article-toc summary::marker { font-size: .7em; color: var(--accent); }
+.toc-current { display: none; }
 .article-reader .article-toc ol { padding: 0; margin: .85em 0 0; list-style: none; border-left: 1px solid var(--rule); }
 .article-reader .article-toc a {
   display: block;
@@ -150,25 +151,143 @@
 .article-figure img { display: block; }
 .article-reader figure figcaption { margin-top: .65em; text-align: center; line-height: 1.6; }
 html:has(.image-viewer[open]) { overflow: hidden; }
-.image-viewer { padding: 0; border: 0; color: var(--ink); background: transparent; overflow: visible; max-width: 96vw; }
+.image-viewer {
+  --canvas-limit: 74dvh;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  overflow: visible;
+  max-width: 96vw;
+}
 .image-viewer::backdrop { background: #090a0e; }
 .image-viewer figure { margin: 0; }
-.viewer-canvas { width: 92vw; max-height: 74dvh; overflow: auto; overscroll-behavior: contain; }
+.viewer-canvas { width: 92vw; max-height: var(--canvas-limit); overflow: auto; overscroll-behavior: contain; }
 .image-viewer .viewer-canvas img {
+  /* 点击坐标始终相对于画面本身。转向后按可见区域重新计算适配尺寸和放大倍率。 */
+  --fit-width: min(100%, calc(var(--canvas-limit) * var(--image-ratio, 100)));
   display: block;
-  width: 92vw;
+  width: var(--fit-width);
   margin-inline: auto;
   height: auto;
   max-width: none;
-  max-height: 74dvh;
+  max-height: var(--canvas-limit);
   object-fit: contain;
   cursor: zoom-in;
 }
-.image-viewer:has([aria-pressed="true"]) img { cursor: zoom-out; }
+.image-viewer:has([aria-pressed="true"]) .viewer-canvas img {
+  width: calc(var(--fit-width) * 2.5);
+  max-height: none;
+  cursor: zoom-out;
+}
 .image-viewer figcaption { max-height: 10vh; overflow: auto; max-width: min(90vw, 60rem); margin-inline: auto; color: #ece5dc; }
 .image-viewer figcaption:empty { display: none; }
 .viewer-tools { position: fixed; z-index: 1; inset: .35rem .7rem auto auto; display: flex; background: #090a0e; }
 .viewer-tools button { width: 44px; height: 44px; font: 1.8rem/1 system-ui; }
+
+@media (max-width: 700px), (max-width: 960px) and (max-height: 500px) {
+  .article-body { font-size: 1.09rem; line-height: 1.76; }
+  .article-reader .article-body :is(h2,h3) { margin-block: 1.45em .58em; }
+  .article-reader .article-body h2 { font-size: 1.36em; }
+  .article-rail { margin-bottom: 1rem; }
+  .article-toc details { padding: 0; }
+  .article-toc summary, .article-reader .article-toc a {
+    box-sizing: border-box;
+    padding-block: .65rem;
+    min-height: 44px;
+    -webkit-tap-highlight-color: var(--wash);
+  }
+  .article-reader .article-toc a { display: flex; align-items: center; }
+  /* 仅脚本增强后的目录吸顶。未启用脚本时，原生 details 在正文内展开。 */
+  .article-rail:has(.toc-current) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--base);
+  }
+  .article-toc summary:has(.toc-current) { display: flex; align-items: center; gap: .6em; }
+  .article-toc summary:has(.toc-current)::-webkit-details-marker { display: none; }
+  .article-toc summary:has(.toc-current)::before {
+    content: "";
+    width: .43em;
+    height: .43em;
+    flex: none;
+    border: solid var(--accent);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translate(.1em, -.1em) rotate(45deg);
+  }
+  .article-toc details[open] summary:has(.toc-current)::before { transform: translate(.1em, .12em) rotate(225deg); }
+  .toc-label, .toc-current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .toc-label { flex: 0 1 auto; }
+  .toc-current {
+    display: block;
+    flex: 1 1 0;
+    text-align: end;
+    color: var(--ink-secondary);
+    font-size: .86em;
+  }
+  .article-toc:has(.toc-current) ol {
+    position: absolute;
+    inset: 100% 0 auto;
+    margin: 0;
+    background: color-mix(in srgb, var(--base) 95%, var(--accent));
+    box-shadow: 0 12px 20px -8px #0009;
+    max-height: min(60dvh, 26rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom: 1px solid var(--rule);
+  }
+  .article-reader:has(.article-toc) .article-body :is([id], [tabindex], a, button) { scroll-margin-top: 4rem; }
+  .article-reader .article-body :is(pre, .output-label) { padding-inline: .85rem; }
+  .article-reader .code-toolbar { padding: 0 .15rem 0 .85rem; }
+  .code-copy { min-width: 44px; min-height: 44px; padding: .35em .75rem; }
+  .article-reader .article-body :is(th,td) { padding-inline: .75em; }
+  .article-reader .article-body :is(.citation-backref,[data-footnote-backref]) {
+    text-align: center;
+    min-width: 2rem;
+    line-height: 2.55rem;
+  }
+  .equation { gap: .4em; }
+  .equation-number { padding-block: .6em; }
+  .article-body :not(.katex-display) > .katex {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+    overscroll-behavior-inline: contain;
+  }
+
+  /* 工具、图像和图注各自占用一段高度，旋转屏幕后不会相互遮挡。 */
+  .image-viewer[open] {
+    --tools-top: max(4px, env(safe-area-inset-top));
+    --tools-size: calc(52px + var(--tools-top));
+    --space-end: max(12px, env(safe-area-inset-bottom));
+    --caption-height: clamp(2.1rem, 11dvh, 6rem);
+    --caption-space: calc(var(--caption-height) + .75rem);
+    --canvas-limit: calc(100dvh - var(--tools-size) - var(--space-end) - var(--caption-space));
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    box-sizing: border-box;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: var(--tools-size) max(4vw, env(safe-area-inset-right)) var(--space-end) max(4vw, env(safe-area-inset-left));
+    margin: 0;
+  }
+  .image-viewer:has(figcaption:empty) { --caption-space: 0px; }
+  .image-viewer figure { width: 100%; min-width: 0; }
+  .image-viewer .viewer-canvas { width: 100%; }
+  .image-viewer figcaption { max-height: var(--caption-height); overscroll-behavior: contain; }
+  .viewer-tools { top: var(--tools-top); right: max(.5rem, env(safe-area-inset-right)); gap: 8px; }
+}
 @media print {
   .article-rail, .code-copy, .image-viewer { display: none; }
   .article-body { font-size: inherit; }

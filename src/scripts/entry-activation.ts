@@ -1,4 +1,7 @@
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+import { rememberEntry, watchEntryReturns } from './entry-return';
+
+watchEntryReturns();
 
 /**
  * 详情用浏览器原生加载。仅当用户选中卡片主链接时，借用本次路由的准备阶段
@@ -10,6 +13,7 @@ export function prepareEntry(route: TransitionBeforePreparationEvent, reduced: M
     ? link.closest<HTMLElement>('.home-card, .research-card, .blog-entry')
     : null;
   if (!card || reduced.matches || document.hidden || route.signal.aborted) {
+    if (!route.signal.aborted) rememberEntry(link);
     route.preventDefault();
     return;
   }
@@ -31,6 +35,7 @@ export function prepareEntry(route: TransitionBeforePreparationEvent, reduced: M
     };
     function finish() {
       cleanup();
+      if (!route.signal.aborted) rememberEntry(link);
       resolve();
     }
 

@@ -30,10 +30,11 @@ function enableViewer(viewer: HTMLDialogElement) {
   const caption = viewer.querySelector('figcaption')!;
   const scale = viewer.querySelector<HTMLButtonElement>('.viewer-scale')!;
   let trigger: HTMLAnchorElement | undefined;
+  let openingWidth = 0;
   // 窄屏上全宽图与正文几乎一样大。再点一次可放大局部，用触控或方向键平移。
   function zoom(event: MouseEvent) {
     const image = canvas.querySelector('img');
-    if (!image) return;
+    if (!image?.naturalWidth) return;
     const enlarged = scale.getAttribute('aria-pressed') !== 'true';
     const rect = image.getBoundingClientRect();
     const x = event.target === image ? (event.clientX - rect.left) / rect.width : .5;
@@ -41,14 +42,9 @@ function enableViewer(viewer: HTMLDialogElement) {
     scale.setAttribute('aria-pressed', String(enlarged));
     scale.textContent = enlarged ? '−' : '+';
     if (enlarged) {
-      const fitted = Math.min(rect.width, rect.height * image.naturalWidth / (image.naturalHeight || 1));
-      image.style.width = fitted * 2.5 + 'px';
-      image.style.maxHeight = 'none';
       canvas.scrollLeft = x * image.offsetWidth - canvas.clientWidth / 2;
       canvas.scrollTop = y * image.offsetHeight - canvas.clientHeight / 2;
       canvas.focus({ preventScroll: true });
-    } else {
-      image.removeAttribute('style');
     }
   }
   scale.addEventListener('click', zoom);
@@ -59,8 +55,15 @@ function enableViewer(viewer: HTMLDialogElement) {
       if (!source) return;
       event.preventDefault();
       trigger = link;
+      openingWidth = innerWidth;
       const image = new Image();
       image.alt = source.alt;
+      scale.disabled = true;
+      image.addEventListener('load', () => {
+        if (image.parentNode !== canvas) return;
+        image.style.setProperty('--image-ratio', String(image.naturalWidth / image.naturalHeight));
+        scale.disabled = false;
+      }, { once: true });
       image.src = link.href;
       image.addEventListener('click', zoom);
       canvas.replaceChildren(image);
@@ -77,6 +80,8 @@ function enableViewer(viewer: HTMLDialogElement) {
     scale.setAttribute('aria-pressed', 'false');
     scale.textContent = '+';
     trigger?.focus({ preventScroll: true });
+    // 横竖屏切换会让上方的段落重新换行。原来的像素位置不再对应这张图。
+    if (innerWidth !== openingWidth) trigger?.scrollIntoView({ block: 'center', behavior: 'instant' });
     trigger = undefined;
   });
 }
@@ -84,19 +89,35 @@ function enableViewer(viewer: HTMLDialogElement) {
 /** 只跟踪目录中的标题。每帧至多测量一次，并仅在章节变化时更新标记。 */
 function enableContents(toc: HTMLElement) {
   const details = toc.querySelector('details')!;
+  const summary = details.querySelector('summary')!;
+  const list = details.querySelector('ol')!;
   const wide = matchMedia('(min-width: 78rem)');
+  const mobile = matchMedia('(max-width: 700px), (max-width: 960px) and (max-height: 500px)');
   const sections = Array.from(toc.querySelectorAll('a')).flatMap(link => {
     const heading = document.getElementById(link.getAttribute('href')!.slice(1));
     return heading ? [{ link, heading }] : [];
   });
   if (!sections.length) return;
+  const label = document.createElement('span');
+  label.className = 'toc-current';
+  label.setAttribute('aria-hidden', 'true');
+  summary.append(label);
   const byHash = new Map(sections.map(section => [section.link.hash, section]));
   let current: HTMLAnchorElement | undefined;
   let pending = false;
+  /** 只移动目录自身的滚动条，读者正在看的正文保持不动。 */
+  function revealActive() {
+    if (!current || !details.open) return;
+    const box = mobile.matches ? list : toc;
+    const rect = current.getBoundingClientRect();
+    const rail = box.getBoundingClientRect();
+    if (rect.bottom > rail.bottom) box.scrollTop += rect.bottom - rail.bottom;
+    else if (rect.top < rail.top) box.scrollTop -= rail.top - rect.top;
+  }
   function update() {
     pending = false;
-    if (!wide.matches || !details.open) return;
-    const threshold = Math.min(innerHeight * .24, 160);
+    if (!mobile.matches && (!wide.matches || !details.open)) return;
+    const threshold = Math.max(72, Math.min(innerHeight * .24, 160));
     const atBottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
     let index = atBottom ? sections.length - 1 : 0;
     let last = sections.length - 1;
@@ -108,31 +129,46 @@ function enableContents(toc: HTMLElement) {
     // 靠近页底时多个标题可能同时可见，优先标记刚刚点击的目标。
     const target = byHash.get(location.hash);
     const top = target?.heading.getBoundingClientRect().top;
-    const active = target && top != null && top >= 0 && (top <= threshold || atBottom) ? target.link : sections[index].link;
+    const beforeStart = mobile.matches && !atBottom && index === 0 && sections[0].heading.getBoundingClientRect().top > threshold;
+    const active = beforeStart ? undefined :
+      target && top != null && top >= 0 && (top <= threshold || atBottom) ? target.link : sections[index].link;
     if (active === current) return;
     current?.removeAttribute('aria-current');
-    active.setAttribute('aria-current', 'location');
+    active?.setAttribute('aria-current', 'location');
     current = active;
-    const rect = active.getBoundingClientRect();
-    const rail = toc.getBoundingClientRect();
-    if (rect.bottom > rail.bottom) toc.scrollTop += rect.bottom - rail.bottom;
-    else if (rect.top < rail.top) toc.scrollTop -= rail.top - rect.top;
+    label.textContent = mobile.matches ? active?.textContent ?? '' : '';
+    revealActive();
   }
   function schedule() {
     if (!pending) { pending = true; requestAnimationFrame(update); }
   }
   function adjust() {
     details.open = wide.matches;
-    if (!wide.matches) {
-      current?.removeAttribute('aria-current');
-      current = undefined;
-    }
+    current?.removeAttribute('aria-current');
+    current = undefined;
+    label.textContent = '';
     schedule();
   }
   wide.addEventListener('change', adjust);
-  details.addEventListener('toggle', schedule);
+  mobile.addEventListener('change', adjust);
+  details.addEventListener('toggle', () => {
+    if (details.open && mobile.matches) {
+      if (list.getBoundingClientRect().bottom > innerHeight) toc.scrollIntoView({ block: 'start' });
+      revealActive();
+    }
+    schedule();
+  });
   toc.addEventListener('click', event => {
     if (!wide.matches && event.target instanceof Element && event.target.closest('a')) details.open = false;
+  });
+  document.addEventListener('click', event => {
+    if (mobile.matches && details.open && event.target instanceof Node && !toc.contains(event.target)) details.open = false;
+  });
+  toc.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobile.matches && details.open) {
+      details.open = false;
+      summary.focus({ preventScroll: true });
+    }
   });
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
