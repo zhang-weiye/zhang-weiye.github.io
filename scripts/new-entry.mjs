@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const root = resolve(import.meta.dirname, '..');
-const folders = new Map([
+export const folders = new Map([
   ['blog', 'blog'],
   ['work', 'research'],
   ['research', 'research'],
@@ -51,12 +51,19 @@ function today() {
 
 /**
  * 仅更新模板的元数据。使用 JSON 双引号字符串，让 YAML 正确读取引号和冒号。
+ * @param {string} base 项目根目录
  * @param {string} type 模板目录名
  * @param {string} title 用户提供的标题
  * @param {string | undefined} date 日期，首页小节不使用
  */
-function renderDraft(type, title, date) {
-  const template = readFileSync(join(root, 'templates', type, 'index.md'), 'utf8');
+function renderDraft(base, type, title, date) {
+  const templates = join(base, 'templates');
+  const source = join(templates, type, 'index.md');
+  if (!lstatSync(templates).isDirectory() || !lstatSync(join(templates, type)).isDirectory() ||
+      !lstatSync(source).isFile() || lstatSync(source).nlink !== 1) {
+    throw new Error('模板必须是仓库内的普通目录和文件，不能使用链接。');
+  }
+  const template = readFileSync(source, 'utf8');
   const parts = template.match(/^(---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$)[\s\S]*)$/);
   if (!parts || !/^draft: true$/m.test(parts[2])) {
     throw new Error('模板缺少有效的元数据或 draft: true，请检查 templates 目录。');
@@ -73,12 +80,13 @@ function renderDraft(type, title, date) {
 
 /**
  * 逐层拒绝符号链接。末级目录独占创建，即使另一条命令同时运行也不会覆盖文件。
+ * @param {string} base 项目根目录
  * @param {string} folder 固定根目录与 folders 白名单共同确定的父目录
  * @param {string} slug 已检查的单段目录名
  * @param {string} markdown 草稿全文
  */
-function createDraft(folder, slug, markdown) {
-  let parent = root;
+export function createDraft(base, folder, slug, markdown) {
+  let parent = base;
   for (const segment of folder.split('/')) {
     parent = join(parent, segment);
     try {
@@ -102,6 +110,28 @@ function createDraft(folder, slug, markdown) {
   writeFileSync(join(target, 'index.md'), markdown, { flag: 'wx' });
 }
 
+/** 两种命令共享模板渲染与字段校验。只返回 Markdown，不创建文件。 */
+export function draftText(base, type, slug, values = {}) {
+  if (!folders.has(type)) throw new Error('未知内容类型。');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error('目录名请使用小写英文字母、数字和单个连字符，例如 my-first-post。');
+  }
+  const title = (values.title ?? slug).trim();
+  if (!title || /[\r\n]/.test(title)) throw new Error('标题须为一行非空文字。');
+  const template = type === 'work' ? 'research' : type.endsWith('-block') ? 'block' : type;
+  const dated = template === 'blog' || template === 'research';
+  if (!dated && values.date !== undefined) {
+    throw new Error('这类内容使用 order 排序，请省略 --date。');
+  }
+  const date = dated ? (values.date ?? today()) : undefined;
+  if (date !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date)) {
+    throw new Error('请填写有效日期，例如 --date 2026-12-21。');
+  }
+
+  return renderDraft(base, template, title, date);
+}
+
 /** 校验全部参数后才允许创建目录。 */
 function main() {
   const { values, positionals } = parseArgs({
@@ -119,23 +149,7 @@ function main() {
   const parent = folders.get(type);
   if (!parent || positionals.length !== 2) throw new Error(help);
   const folder = (values.local ? 'drafts/' : 'content/') + parent;
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-    throw new Error('目录名请使用小写英文字母、数字和单个连字符，例如 my-first-post。');
-  }
-  const title = (values.title ?? slug).trim();
-  if (!title || /[\r\n]/.test(title)) throw new Error('标题须为一行非空文字。');
-  const template = type === 'work' ? 'research' : type.endsWith('-block') ? 'block' : type;
-  const dated = template === 'blog' || template === 'research';
-  if (!dated && values.date !== undefined) {
-    throw new Error('这类内容使用 order 排序，请省略 --date。');
-  }
-  const date = dated ? (values.date ?? today()) : undefined;
-  if (date !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date)) {
-    throw new Error('请填写有效日期，例如 --date 2026-12-21。');
-  }
-
-  createDraft(folder, slug, renderDraft(template, title, date));
+  createDraft(root, folder, slug, draftText(root, type, slug, values));
   if (values.local) {
     const destination = `content/${parent}/${slug}`;
     console.log(`已创建本地草稿 ${folder}/${slug}/index.md。保留 draft: true，运行 npm run dev:drafts 预览。\n准备公开时，将整个条目移至 ${destination}/，核对内容和栏目来源后再改为 draft: false。`);
@@ -150,9 +164,11 @@ function main() {
   console.log(`已创建 ${folder}/${slug}/index.md。编辑完成后将 draft 改为 false。\n公开仓库中的草稿源码和文件仍可被访问，请勿提交私密材料。`);
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+if (import.meta.main) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

@@ -86,7 +86,7 @@ export function baseline(root, ref) {
 /** 即使按首次发布核对，也要检查被强制加入索引的本机草稿。不读取文件内容。 */
 function trackedFiles(root) {
   if (!existsSync(join(root, '.git'))) return null;
-  return new Set(git(root, ['ls-files', '-z', '--', 'content', 'examples', 'drafts']).toString().split('\0').filter(Boolean).map(s => s.normalize()));
+  return new Set(git(root, ['ls-files', '-z', '--', 'content', 'examples', 'drafts', '.site-trash.local']).toString().split('\0').filter(Boolean).map(s => s.normalize()));
 }
 
 /** 不读取本机 drafts/。工作区只为实际引用的素材计算 Git 对象标识，文件替换也能列为更新。 */

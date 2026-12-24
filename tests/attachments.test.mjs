@@ -50,7 +50,8 @@ test('开发预览拦截两个来源的附件直连，仅放行下载路由', ()
   let handle;
   const middlewares = { use(fn) { handle = fn; } };
   attachments().hooks['astro:server:setup']({ server: { middlewares } });
-  for (const url of ['/content/about/files/cv.pdf', '/preview/examples/blog/post/files/report.pdf', '/%65xamples/about/files/cv.pdf']) {
+  for (const url of ['/content/about/files/cv.pdf', '/preview/examples/blog/post/files/report.pdf', '/%65xamples/about/files/cv.pdf',
+    '/.site-trash.local/content/blog/hidden/index.md', '/preview/%2esite-trash.local/drafts/blog/a/figures/private.png']) {
     const res = { statusCode: 200, end() {} };
     handle({ url }, res, () => assert.fail('不应直接访问源附件'));
     assert.equal(res.statusCode, 404);

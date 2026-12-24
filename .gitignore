@@ -14,3 +14,4 @@ coverage/
 *.key
 # 个人草稿只在本机开发预览时读取
 /drafts/
+/.site-trash.local/

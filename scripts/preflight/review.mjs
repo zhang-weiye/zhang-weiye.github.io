@@ -154,6 +154,9 @@ export function review(root, { base = 'origin/main', initial = false, override }
   if (current.tracked && [...current.tracked].some(path => path.startsWith('drafts/'))) {
     errors.push('drafts/ 已有文件进入 Git 跟踪。请保留本地副本，将草稿移出暂存与跟踪范围，再核对提交历史。');
   }
+  if (current.tracked && [...current.tracked].some(path => path.startsWith('.site-trash.local/'))) {
+    errors.push('回收站已有文件进入 Git 跟踪。请保留本地副本，先检查暂存范围与提交历史。');
+  }
   const examples = Map.groupBy(current.entries.filter(e => e.file.startsWith('examples/')), e => e.type);
   for (const [key, entry] of after.entries) {
     const { file, type, media } = entry;

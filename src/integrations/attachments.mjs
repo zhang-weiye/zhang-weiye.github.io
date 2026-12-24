@@ -88,7 +88,8 @@ export function attachments() {
           // 草稿源文件不提供直连。仅专用预览可解析草稿插图，附件仍走已登记的下载地址。
           const localPath = siteBase && path.startsWith(siteBase + '/') ? path.slice(siteBase.length) : path;
           const localFile = /^\/(?:@fs\/.*\/)?drafts(?:\/|$)/i.test(localPath);
-          if ((localFile && (!localPreview || !/\/figures\/[^/]+$/i.test(localPath))) ||
+          if (/(?:^|\/)\.site-trash\.local(?:\/|$)/i.test(path) ||
+              (localFile && (!localPreview || !/\/figures\/[^/]+$/i.test(localPath))) ||
               /\/(?:content|examples|drafts)\/.+\/files(?:\/|$)/i.test(path)) {
             res.statusCode = 404;
             return res.end();

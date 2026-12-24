@@ -156,9 +156,11 @@ test('离线命令不猜测丢失的基线，明确首次发布时可用，错�
 test('首次发布也拦截被跟踪的本机草稿，不回显文件名或内容，独立目录不依赖 Git', t => {
   const { write, git, path, check } = fixture(t);
   write('drafts/blog/never-list-this/index.md', 'secret-text');
-  git('add', '-f', 'drafts/blog');
+  write('.site-trash.local/content/blog/never-list-this/index.md', 'secret-text');
+  git('add', '-f', 'drafts/blog', '.site-trash.local');
   const report = check({ initial: true });
   assert.match(report.errors.join(''), /drafts.*Git/);
+  assert.match(report.errors.join(''), /回收站.*Git/);
   assert.doesNotMatch(JSON.stringify(report), /never-list-this|secret-text/);
   renameSync(path('.git'), path('temporary-history'));
   const offline = check({ initial: true });
