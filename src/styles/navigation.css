@@ -33,10 +33,8 @@
   outline-offset: 4px;
 }
 
-/* 键盘或辅助功能定位到正文时，给固定在顶端的导航留出空间。 */
-@media (max-width: 960px) {
-  .stage-hero :is(a,button,summary) { scroll-margin-top: calc(var(--header-height) + .65rem); }
-}
+/* 正向和反向键盘定位都要给固定导航留出空间，包括桌面短窗口。 */
+.stage-hero :is(a,button,summary) { scroll-margin-top: calc(var(--header-height) + .65rem); }
 
 /* 导航滑块和详情页返回按钮共用一笔主题底色。 */
 body[data-world="nature"] { --world-brush: url('../assets/nav/canopy.svg'); }

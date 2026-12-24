@@ -2,7 +2,7 @@
 const selector = '.entry-title > a, a.bio-page';
 const key = 'three-worlds:list-return';
 const fallbackNeeded = () => typeof window.navigation?.entries !== 'function';
-type Position = { list: string; detail: string; y: number; expanded: boolean; returning?: boolean };
+type Position = { list: string; detail: string; y: number; expanded: boolean; keyboard: boolean; returning?: boolean };
 
 function readFallback(): Position | undefined {
   try {
@@ -26,9 +26,10 @@ function from(path: string) {
 /** 仅记录已选中的站内入口。保存路径而非元素引用，避免往返缓存回收后找不到原卡片。 */
 export function rememberEntry(link: Element | undefined) {
   if (!(link instanceof HTMLAnchorElement) || !link.matches(selector) || link.origin !== location.origin) return;
-  history.replaceState({ ...history.state, openedDetail: link.pathname }, '');
+  const keyboard = link.matches(':focus-visible');
+  history.replaceState({ ...history.state, openedDetail: link.pathname, entryKeyboard: keyboard }, '');
   if (fallbackNeeded()) {
-    writeFallback({ list: location.pathname, detail: link.pathname, y: scrollY,
+    writeFallback({ list: location.pathname, detail: link.pathname, keyboard, y: scrollY,
       expanded: !!document.querySelector('#profile-bio[open]') });
   }
 }
@@ -51,7 +52,7 @@ export function watchEntryReturns() {
     const state = history.state;
     if (!state?.openedDetail && !point) return;
     if (state?.openedDetail) {
-      const { openedDetail, ...rest } = state;
+      const { openedDetail, entryKeyboard, ...rest } = state;
       history.replaceState(rest, '');
     }
     const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
@@ -66,7 +67,9 @@ export function watchEntryReturns() {
     }
     // 浏览器可能在 pageshow 之后才恢复滚动。正常情况下保持用户原先的精确像素位置。
     requestAnimationFrame(() => {
-      if (!link.isConnected) return;
+      if (!link.isConnected || (document.activeElement !== document.body && document.activeElement !== link)) return;
+      // 整页重载时焦点可能退回 body。让键盘读者下次 Tab 从原卡片继续，不抢占已移动的焦点。
+      if ((point?.keyboard ?? state?.entryKeyboard) && document.activeElement !== link) link.focus({ preventScroll: true });
       const box = link.getBoundingClientRect();
       const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
       if (box.bottom <= header || box.top >= innerHeight) link.scrollIntoView({ block: 'center', behavior: 'instant' });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mobileScene } from './mobile-scene.mjs';
 import { mobileCards } from './mobile-cards.mjs';
 import { returnPosition } from './return-position.mjs';
+import { visitors } from './visitors.mjs';
 
 const narrow = { viewport: { width: 390, height: 844 } };
 const worlds = { '/': 'nature', '/work/': 'technology', '/blog/': 'magic' };
@@ -156,4 +157,5 @@ export async function interaction({ check }) {
   await mobileScene({ check, settled });
   await mobileCards({ check });
   await returnPosition({ check });
+  await visitors({ check });
 }
