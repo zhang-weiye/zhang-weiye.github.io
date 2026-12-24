@@ -6,6 +6,7 @@ import type { Painting } from './world-motion';
 const board = document.querySelector<HTMLElement>('.hero-artboard')!;
 const cache = new Map<World, HTMLImageElement[]>();
 const decoding = new Map<World, Promise<Painting | undefined>>();
+const speculative = new WeakMap<HTMLImageElement[], number>();
 const sources = selectWorldArt(board, () => {
   cache.clear();
   decoding.clear();
@@ -25,11 +26,30 @@ function imagesFor(world: World, priority: 'high' | 'low') {
       return image;
     });
     cache.set(world, images);
+    if (priority === 'low') speculative.set(images, performance.now());
   }
   if (priority === 'high') {
+    speculative.delete(images);
     for (const image of images) if (image.fetchPriority !== 'high') image.fetchPriority = 'high';
   }
   return images;
+}
+
+/**
+ * 首屏刚开始预热时若读者实际选择另一栏，把带宽让给这次点击。
+ * 仅放弃起步的低优先级请求。已完成、曾被明确指向或可能已接收较多数据的图片继续复用。
+ */
+export function prepareDestination(world: World) {
+  const now = performance.now();
+  for (const [key, images] of cache) {
+    if (key === world || key === document.body.dataset.world || !decoding.has(key)) continue;
+    const started = speculative.get(images);
+    if (started === undefined || now - started > 100 || images.every(image => image.complete)) continue;
+    cache.delete(key);
+    decoding.delete(key);
+    for (const image of images) if (!image.complete) image.removeAttribute('src');
+  }
+  return preparePaint(world);
 }
 
 /** 页面闲置后浏览器可能释放已解码的像素。出发前重新确认，不依赖上次的成功状态。 */

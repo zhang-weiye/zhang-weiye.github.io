@@ -38,10 +38,46 @@ async function setup(t) {
     Object.defineProperty(globalThis, name, { value, configurable: true });
     t.after(() => old ? Object.defineProperty(globalThis, name, old) : Reflect.deleteProperty(globalThis, name));
   }
-  const { warmWorlds, preparePaint } = await import('../src/scripts/world-paint.ts?' + encodeURIComponent(t.name));
+  const { warmWorlds, preparePaint, prepareDestination } = await import('../src/scripts/world-paint.ts?' + encodeURIComponent(t.name));
   warmWorlds(reduced);
-  return { images, idle, handlers, reduced, connection, preparePaint, portal };
+  return { images, idle, handlers, reduced, connection, preparePaint, prepareDestination, portal };
 }
+
+test('首击反向只中止刚启动的空闲请求，迟到的解码不得影响重新选中的目标', async t => {
+  const { images, idle, prepareDestination } = await setup(t);
+  let resume;
+  const held = new Promise(resolve => { resume = resolve; });
+  const cancelled = [];
+  t.mock.method(performance, 'now', () => 55);
+  t.mock.method(Image.prototype, 'decode', function () {
+    if (images.indexOf(this) < 3) return held;
+    return Promise.resolve();
+  });
+  const warm = idle.shift()();
+  for (const image of images) image.removeAttribute = key => { cancelled.push(image.src); assert.equal(key, 'src'); };
+  images[2].complete = true;
+  const reverse = prepareDestination('magic');
+  assert.deepEqual(cancelled, ['technology/art', 'technology/texture']);
+  const retry = prepareDestination('technology');
+  resume();
+  await warm;
+  assert.equal((await reverse).image, images[3]);
+  assert.equal((await retry).image, images[6]);
+  assert.equal((await prepareDestination('technology')).image, images[6]);
+});
+
+test('起步期过后或已表达访问意图的图组继续复用，不因改选而重新下载', async t => {
+  const { images, idle, preparePaint, prepareDestination } = await setup(t);
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const warm = idle.shift()();
+  now = 150;
+  const reverse = prepareDestination('magic');
+  const forward = preparePaint('technology');
+  await Promise.all([warm, reverse, forward]);
+  assert.equal(images.length, 6);
+  assert.equal((await prepareDestination('technology')).image, images[0]);
+});
 
 test('先准备主环目标，下一次空闲立即补反向', async t => {
   const { idle, images } = await setup(t);

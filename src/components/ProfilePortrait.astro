@@ -4,6 +4,7 @@ import PortraitLight from './PortraitLight.astro';
 import type { ImageMetadata } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { homePage } from '../lib/site';
+import { thumbnailOptions } from '../lib/portrait';
 
 interface Props {
   photo: ImageMetadata;
@@ -15,8 +16,6 @@ interface Props {
 }
 const { photo, name, frame, alt = name } = Astro.props;
 const upright = !frame && photo.height > photo.width * 1.08;
-// 小图不放大。只为列表首屏准备缩略图，原件留给主动点开的读者。
-const widths = [...new Set([240, 432, 576].map(w => Math.min(w, photo.width)))];
 const inset = frame && frame.width < 100;
 const label = homePage.openPortrait.replaceAll('{name}', () => name);
 ---
@@ -33,9 +32,7 @@ const label = homePage.openPortrait.replaceAll('{name}', () => name);
    aria-haspopup="dialog" aria-controls="portrait-viewer" aria-label={label}>
   <span class="portrait-window" data-inset={inset ? '' : undefined}
     style={frame && { '--portrait-width': frame.width + '%', '--portrait-background': frame.background }}>
-    <Image src={photo} alt={alt} width={Math.min(432, photo.width)} widths={widths}
-      sizes="(max-width: 700px) 138px, (max-width: 1200px) 156px, 196px"
-      format="webp" quality={89} loading="eager" />
+    <Image {...thumbnailOptions(photo)} alt={alt} loading="eager" />
   </span>
   {!frame && <PortraitLight />}
 </a>

@@ -1,6 +1,7 @@
 ---
 import CardArt from './CardArt.astro';
 import { compactMedia, getWorldArt } from '../lib/world-art';
+import { portraitHint } from '../lib/portrait';
 import { homePage, type World } from '../lib/site';
 import WorldPortal from './WorldPortal.astro';
 // 三个入口共用上层场景的样式。阅读页不下载主环与卡片动效。
@@ -48,7 +49,7 @@ const [paintingPath, texturePath, ornamentPath] = worldArt[world];
       </picture>
     </div>
   </div>
-  <div class="hero-scene">
+  <div class="hero-scene" data-home-thumbnail={world === 'nature' ? undefined : JSON.stringify(await portraitHint())}>
     <div class="hero-sky" aria-hidden="true"></div>
     <div class="hero-backdrop" aria-hidden="true" style={{ '--tw-texture-mask': `url("${texturePath}")` }}>
       <img

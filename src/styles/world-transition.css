@@ -30,6 +30,13 @@ body[data-crossing="release"] .hero-sky {
   clip-path: circle(0 at right center);
 }
 
+/* 刚换入 Work 时场景全透明。先排标题和正文，主画到中心换图时再排设备与边线，
+   到归位展开仍有半段转动。卡片文字、链接与常驻主画始终保留。 */
+body[data-crossing="release"] .hero-artboard:not([data-paint="technology"]) + .hero-scene
+  .research-card :is(.entry-emblem, .card-inlay) > svg {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-nav-backing {
     view-transition-name: none;

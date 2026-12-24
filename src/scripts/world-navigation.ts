@@ -3,11 +3,11 @@ import { swapFunctions, type TransitionBeforePreparationEvent, type TransitionBe
 import type { World } from '../lib/site';
 import { moveWorld, type Direction, type Painting } from './world-motion';
 import type { WorldTempo } from './world-timing';
-import { preparePaint, warmWorlds } from './world-paint';
+import { prepareDestination, warmWorlds } from './world-paint';
 // 自定义场景切换只替换 hero-scene。三个入口均需预先注册首页交互。
 import './profile-state';
 import './profile-contacts';
-import { preparePortrait } from './profile-portrait';
+import { preparePortrait, startPortrait } from './profile-portrait';
 import './profile-touch';
 import './profile-records';
 import { prepareEntry } from './entry-activation';
@@ -58,10 +58,18 @@ function undoGather() {
 // Astro 已提交的页面在下一帧才交换 DOM。此时不能再中断交换，否则旧请求会
 // 走默认整页替换。只记录最后一次普通点击，交换结束后由新导航处理。
 document.addEventListener('click', event => {
-  if (!committing || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+  if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
       event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
   const link = event.target.closest<HTMLAnchorElement>('.site-nav a[data-nav-world], .world-portal');
   if (!link || link.target || link.hasAttribute('download')) return;
+  if (!committing) {
+    // 静止时重选当前网址只回页首，保留已展开的简介和常驻主画。分页、撤销和改选仍走路由。
+    if (!opening && !closing && !pending && link.hasAttribute('aria-current') && link.href === location.href) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    return;
+  }
   event.preventDefault();
   queuedWorld = link.dataset.navWorld ?? link.dataset.portalWorld;
 }, true);
@@ -110,7 +118,9 @@ document.addEventListener('astro:before-preparation', event => {
   signal.addEventListener('abort', () => queueMicrotask(restoreIfCurrent), { once: true });
 
   route.loader = async () => {
-    const ready = preparePaint(links[target].dataset.navWorld as World);
+    const world = links[target].dataset.navWorld as World;
+    const ready = prepareDestination(world);
+    const portrait = world === 'nature' ? startPortrait() : undefined;
     const currentReady = art.decode().catch(() => {});
     try {
       await loader();
@@ -120,7 +130,7 @@ document.addEventListener('astro:before-preparation', event => {
         return;
       }
       // 并行等待页面和图像。慢网络只推迟收拢，不让黑幕替代加载，也不因超过固定秒数跳过转动。
-      const [paint] = await Promise.all([ready, currentReady, feedback, preparePortrait(route.newDocument)]);
+      const [paint] = await Promise.all([ready, currentReady, feedback, preparePortrait(route.newDocument, portrait)]);
       if (opening) await opening.finished;
       if (!ownsTrip()) return;
       if (!paint || !art.naturalWidth) {
