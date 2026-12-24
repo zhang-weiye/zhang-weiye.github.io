@@ -12,6 +12,8 @@
 
 | 任务 | 优先阅读 |
 | --- | --- |
+| 日常维护命令、版本与上传 | [维护手册](docs/maintenance.md) → [命令分层](docs/architecture.md#维护命令与测试) → `scripts/site.mjs` → `scripts/site/` 的 `entries`、`preview` 或 `release` → `tests/site-*.test.mjs` |
+| 运行与扩展测试 | [测试分组](docs/maintenance.md#预览与测试) → `scripts/site/checks.mjs` → `tests/browser/fixture.mjs`、`run.mjs` → `interaction.mjs`、`reading.mjs`、`performance.mjs` |
 | 发布前清单与一页上手指南 | [快速开始](docs/quickstart.md) → [清单说明](docs/deployment.md#发布前清单) → `scripts/preflight.mjs` → `scripts/preflight/{snapshot,review,examples,html}.mjs` → `src/integrations/content-check.mjs` → `tests/preflight*.test.mjs` |
 | 切换或修改演示、正式内容来源 | [来源设置](content/settings/sources.md) → `src/lib/content-sources.ts`、`astro.config.mjs` → `src/content.config.ts`、`src/integrations/content-check.mjs`、`src/integrations/attachments.mjs` → `tests/content-sources.test.mjs` |
 | 新建、试读与隔离本机草稿 | [草稿指南](docs/writing.md#在本机试读草稿) → `scripts/new-entry.mjs`、`scripts/preview-drafts.mjs` → `src/integrations/draft-mode.mjs`、`content-check.mjs` → `src/content.config.ts`、`src/lib/draft-preview.ts`、`src/lib/content.ts` → `DraftPreview`、`DraftLabel` → `tests/draft-preview.test.mjs` |
@@ -32,7 +34,7 @@
 
 - Work 和 Blog 的正文只接受各条目内的 `index.md`。配图、附件各归同级 `figures/`、`files/`。不增加 HTML 或 Notebook 导入，不执行作者代码。保持扩展语法仅在这两类详情生效，阅读文案从 `content/settings/site.md` 的 `reading` 读取。
 - 正式资料只写 `content/`，演示资料只写 `examples/`。先看 `content/settings/sources.md`，三个栏目分别选用 demo 或 real，列表附加图文与栏目同源。不要复制或合并两套记录。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
-- 本机 `drafts/` 不纳入版本管理。不要在常规检查、提交、打包或测试中读入作者的本机草稿。用独立临时副本生成测试数据。只允许回环地址上的专用开发服务显示草稿。保留 `draft: true` 和原来的栏目来源，不能靠改成公开状态来预览。
+- 本机 `drafts/` 和 `.site-trash.local/` 不纳入版本管理。不要在常规检查、提交、打包或测试中读入作者的本机草稿。用独立临时副本生成测试数据。只允许回环地址上的专用开发服务显示草稿。保留 `draft: true` 和原来的栏目来源，不能靠改成公开状态来预览。
 - 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。正式构建还要在集合加载前排除草稿，避免 Astro 收集草稿图片。列表、详情和下载都使用同一组可见条目。作者已选择公开 Work 和 Blog 各三篇示例，按已发布条目维护。正文配图使用 `figures/`，下载使用 `files/`。
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
 - Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。当前明确公开的 Rowan Lin 及履历均为虚构示例，保留标注和个人页的 noindex，直到作者提供真实资料。
@@ -44,9 +46,11 @@
 - 卡片和详情共用 `work-resource.ts`。在 `content/blocks/{work,blog}/` 添加图文无需改组件。分页后的详情回链来自完整列表中的索引。分页样本至少验证末页不足一页、跨页返回、隐藏区块及其下载、站点前缀。
 - `npm run build` 在临时目录完成构建和检查后替换 `dist/`。不能把未完成的临时产物传给 Pages。用一次无效草稿和一个缺失站内目标测试两类失败时的回退。
 - `dist/`、`.astro/`、`node_modules/` 是生成物。不要手改或纳入版本库。依赖变更同步更新锁文件。不要上传私钥、访问令牌、私密草稿、缓存、截图或测试数据。
-- 发布需要作者明确授权。已有的发布授权只针对当次任务。不要强制推送或覆盖他人的新提交。
+- 本地保存用 `npm run site -- save "说明" -- <路径...>`。上传分支与公开发布各需本次任务的明确授权。模拟可用 `push --dry-run` 或 `publish --dry-run`，不会授权或跳过真实上传前检查。实际上传要在干净工作区执行，核对分支、提交号及公开范围。改动后须重新验证，不能强制推送或覆盖他人提交。部署结果不明确时先用 `npm run site -- review-deploy <提交号>` 复查。
 
 ## 验收
+
+维护命令、回收站、Git 操作和发布失败路径使用临时仓库与测试远端验证。不要移动作者的文件或为测试触发真实部署。新增 `tests/*.test.mjs` 须在 `scripts/site/checks.mjs` 的 `groups` 中登记一次。浏览器组使用隔离站和固定样文，新增用例通过共享 `check` 创建独立上下文。等待页面状态或可见元素，避免固定延时。
 
 修改 Markdown 阅读时，用临时副本分别验证短文和[长文样例](tests/fixtures/reading/near-duplicates/index.md)，覆盖 Blog 与 Work。检查目录开关与定位、代码复制与静态结果、宽表格、图注与放大后焦点、附件、公式编号、脚注和文献往返。验证错误引用有明确提示，无公式的页面不请求 KaTeX 资源。样文和测试附件留在 `tests/fixtures/`，不加入正式或演示内容。
 
@@ -54,7 +58,7 @@
 
 修改来源时，在同一工作区从演示切到空白、在临时副本仅新增一个正式 Work 项目，再切回演示。检查无示例照片、旧详情、同名附件串用或其他两栏变动。运行 `node --test tests/content-sources.test.mjs`。当桌面测试需要示例而当前来源已改为正式时，可用 `SITE_CONTENT=demo npm run dev` 临时覆盖，不能为测试修改作者设置。
 
-使用 `.node-version` 指定的 Node 版本。首次或锁文件变化后执行 `npm ci`，然后执行 `npm run verify`。构建使用临时测试内容验证有条目时的行为，正式站点允许空列表。修改正文后确认新内容确实在预期页面出现，且没有误发草稿。
+使用 `.node-version` 指定的 Node 版本。首次或锁文件变化后执行 `npm ci`。按[维护手册](docs/maintenance.md#预览与测试)配置 Chrome 或 Chromium。开发中用 `npm run site -- test <分组>` 做针对性验证。阶段交付前执行 `npm run verify`，与 `npm run site -- test all` 等价，`npm test` 只跑 Node 测试。构建使用临时测试内容验证有条目时的行为，正式站点允许空列表。修改正文后确认新内容确实在预期页面出现，且没有误发草稿。
 
 涉及草稿、素材和路由时，运行 `node --test tests/new-entry.test.mjs tests/draft-preview.test.mjs`。覆盖草稿预览切回普通预览、重新构建后撤回条目、同名冲突、附件与配图。检查正式产物中的文件名、原图、页面摘要及静态下载，不能只看列表。核对 `git check-ignore drafts/blog/probe/index.md`，不必创建该文件。
 

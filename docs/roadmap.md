@@ -53,20 +53,21 @@
 
 ### 建议的日常命令
 
-以下是拟议接口，6.12 验收后以仓库帮助为准。给不使用命令行的作者保留复制文件夹、编辑 Markdown 和 GitHub 网页操作说明。
+运行 `npm run site -- help` 查看帮助。示例、确认参数和影响范围见[网站维护手册](maintenance.md)。仍可直接编辑 Markdown、复制文件夹或使用 GitHub 网页。
 
-| 意图 | 拟议写法 |
+| 意图 | 写法 |
 |---|---|
-| 查看帮助或内容 | `npm run site -- help` · `npm run site -- list blog` |
-| 新建项目或文章 | `npm run site -- new work my-project` · `npm run site -- new blog my-note` |
-| 放入 Markdown 条目 | `npm run site -- import blog ./study/index.md` |
-| 修改、撤下、恢复 | `npm run site -- edit blog my-note` · `unpublish` · `restore` |
-| 查看演示、正式内容、草稿 | `npm run site -- preview --demo` · `preview --real` · `preview --drafts` |
-| 分组测试或完整测试 | `npm run site -- test reading` · `npm run site -- test all` |
-| 查看即将发布的变化 | `npm run site -- publish --dry-run` |
-| 经作者明确授权后发布 | `npm run site -- publish` |
+| 查找条目或创建本机稿 | `npm run site -- list blog` · `npm run site -- new work my-project` |
+| 导入和编辑 | `npm run site -- import blog ./study/index.md` · `npm run site -- edit blog study` |
+| 转正、改名、撤下、恢复和删除 | [管理条目](maintenance.md#管理条目) |
+| 预览 | `npm run site -- preview --demo` · `npm run site -- preview --real --drafts` |
+| 分组或完整测试 | `npm run site -- test reading` · `npm run site -- test all` |
+| 核对和保存 | `npm run site -- status` · `npm run site -- save "更新文章" -- content/blog/study` |
+| 模拟上传和正式发布 | `npm run site -- push --dry-run` · `npm run site -- publish --dry-run` |
+| 经授权后上传 | `npm run site -- push` 仅推送非主分支，`npm run site -- publish` 从主分支发布并核对部署 |
+| 复查或本地回退 | `npm run site -- review-deploy <提交号>` · `npm run site -- rollback <提交号>` |
 
-本地发布命令在推送前检查。直接在 GitHub 网页编辑时，改动已上传远端，建议先走分支检查再合入 main。未经检查的本地直推和网页编辑有不同的控制边界，文档须分别说明。
+网页编辑或直接使用 Git 推送不经过本地维护命令。网页操作建议先开分支、提交合并请求并查看检查结果，再合入 `main`。
 
 ## 6.13 · 分享预览与搜索
 

@@ -13,6 +13,7 @@
 | `content/research/`、`content/blog/` | 研究与文章 | 每个 `<slug>/index.md` 同时驱动列表和详情 |
 | 条目下的 `figures/`、`files/` | 图片与下载材料 | 路径以各自的 Markdown 为起点。空目录中的 `.gitkeep` 用于保留入口 |
 | `drafts/` | 本机草稿区，首次新建时生成 | 路径与 `content/` 中的条目相同，不含设置和唯一简介。Git 默认忽略，专用预览按需读取 |
+| `.site-trash.local/` | 本机回收站 | 保存删除的本地条目，不作为网站来源，也不进入 Git 或部署产物 |
 | `templates/` | 九份作者模板 | 唯一简介只作填写参考，其他模板由网页复制与创建命令共用，默认草稿 |
 | `src/content.config.ts` | 文件发现与字段校验 | 目录名生成条目标识，字段规则复用 `lib/content-schemas.ts` |
 | `src/lib/` | 公共配置、查询与地址 | `settings.ts` 校验五份设置，`content-sources.ts` 把三栏来源映射为固定根目录，`site.ts` 组合文案、网址和主题，`work-resource.ts` 按域名识别资源，`content.ts` 处理公开范围、排序、日期，`paths.ts` 统一部署前缀，`world-art.ts` 生成网页用图和地址表，`emblems.ts` 定义卡片插图选项和默认选择 |
@@ -27,12 +28,23 @@
 | `src/assets/nav/`、`panels/`、`marks/` | 轻量 SVG | 导航笔触和卡片底板由 CSS 引用。条目插图和首页枝叶作为局部 SVG 嵌入 |
 | `public/assets/` | 静态装饰和光影 | SVG 左饰与分隔线、光影和分隔线样式。这里的文件会原样公开 |
 | `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建条目，`preview-drafts.mjs` 在本机预览草稿，`preflight.mjs` 核对发布范围，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
+| `scripts/site.mjs`、`scripts/site/` | [统一维护入口](maintenance.md) | 分发内容操作、预览、测试、本地保存、远端上传和发布复查 |
 | `scripts/preflight/` | 仅供本机的清单模块 | `snapshot.mjs` 读取内容与 Git 快照，`review.mjs` 计算变化及失效地址，`examples.mjs` 识别示例，`html.mjs` 输出可打印的离线报告 |
 | `tests/` | 自动化回归 | 创建命令、模板与手册、附件、预热、子路径与回退。project.mjs 隔离集成测试，fixtures/settings 固定文案基线 |
+| `tests/browser/` | 浏览器回归 | `fixture.mjs` 生成隔离站，`run.mjs` 启动浏览器。交互、阅读、性能各有独立用例 |
 | `docs/` | 作者和维护手册 | 内容格式、架构、视觉约定、部署和回退 |
 | `.github/workflows/` | GitHub Actions | 检查改动，主分支产物通过 Pages 发布 |
 | 根目录配置 | 工具与版本 | `.node-version`、`package.json` 和锁文件固定环境，`astro.config.mjs` 配置构建，`tsconfig.json` 开启严格检查，`.editorconfig` 约定格式 |
 | 生成目录 | 本地缓存与产物 | `node_modules/` 安装依赖，`.astro/` 保存构建类型，`dist/` 为可部署网站，均忽略提交 |
+
+## 维护命令与测试
+
+`npm run site -- …` 进入 `scripts/site.mjs`。作者操作见[维护手册](maintenance.md)。增加参数时同步修改帮助和对应的 `tests/site-*.test.mjs`。
+
+- `scripts/site/entries.mjs` 处理本机草稿、正式条目和本机回收站。新建复用模板和 `new-entry.mjs` 的目录规则。`entries-files.mjs` 核对文件边界、复制素材、改写草稿字段并移动整个条目。演示、唯一简介和全站设置不由条目命令改写。
+- `scripts/site/preview.mjs` 组合来源、草稿和端口选项，只在回环地址启动。静态产物仍由 `npm run preview` 查看。
+- `scripts/site/checks.mjs` 编排内容、构建、交互、阅读、性能五组。每份 `tests/*.test.mjs` 都须在 `groups` 中登记且只登记一次。`npm run verify` 与 `npm run site -- test all` 共用完整检查。`tests/browser/fixture.mjs` 在临时副本中放入固定设置、合成生活照、长短样文及附件。`run.mjs` 为各用例分别创建浏览器上下文。`interaction.mjs` 测三入口和返回，`reading.mjs` 测正文，`performance.mjs` 检查资源请求。
+- `scripts/site/release.mjs` 负责本地保存、状态、回退、推送和部署核对。模拟对照本机 `origin/main` 并复用检查流程，真实推送须重新检查，禁止用旧的通过记录放行新改动。上传开发分支不发布。`publish` 限本地 `main` 到 `origin/main`。复查按同一提交的 Pages 工作流和部署作业判断结果。
 
 ## 一栏只读取一个来源
 
@@ -50,8 +62,8 @@
 
 ## 草稿如何进出预览
 
-1. `npm run draft` 和 `npm run new` 共用模板与目录规则，分别在 `drafts/`、`content/` 下写入带 `draft: true` 的条目。只有前者默认脱离 Git。两种命令都不改来源或已有文件。
-2. `preview-drafts.mjs` 在自身进程中启用草稿模式并启动本机开发服务。`src/integrations/draft-mode.mjs` 核对开发命令、开关和回环地址。普通构建强制关闭该模式。预览独立使用内容缓存。
+1. `npm run site -- new` 与旧入口 `npm run draft` 在 `drafts/` 下创建本机草稿，旧入口 `npm run new` 在 `content/` 下创建正式目录内的草稿。两类都写入 `draft: true`，不改来源或已有文件。
+2. `scripts/site/preview.mjs` 的 `--drafts` 选项和旧入口 `preview-drafts.mjs` 都只在本次进程中启用草稿模式并启动本机开发服务。`src/integrations/draft-mode.mjs` 核对开发命令、开关和回环地址。普通构建强制关闭该模式。预览独立使用内容缓存。
 3. `content-check.mjs` 在专用预览时才检查本机草稿区，拒绝发布状态错误、符号链接和与当前来源同名的条目。`src/content.config.ts` 按栏目加载原有来源和本机条目。文件夹名仍决定网址，不能通过同名草稿覆盖原条目。
 4. `src/lib/draft-preview.ts` 提供 `visibleEntry`，供小节、列表、附加区块、详情和下载路由共用。`SiteLayout` 加入本机提示、标题前缀和 `noindex`。`DraftLabel` 只标记当前是草稿的条目。两类提示均不产生公开脚本或样式。
 5. 正式构建时，预检查按物理目录记录草稿入口。集合加载器先排除这些路径，再解析 Markdown 及其图片，避免正文未展示却打包了配图原件。`tests/draft-preview.test.mjs` 用临时站点检查首次构建、发布、撤回和预览模式切换。

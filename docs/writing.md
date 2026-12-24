@@ -1,6 +1,6 @@
 # 写作与文件上传
 
-第一次操作可先读[一页上手指南](quickstart.md)。写完后运行 `npm run preflight -- --html`，通过[发布前清单](deployment.md#发布前清单)核对可见内容和有变化的旧链接。
+第一次操作可先读[一页上手指南](quickstart.md)。需要导入旧稿、改名、撤下、删除或恢复时，按[维护手册](maintenance.md)操作。写完后运行 `npm run preflight -- --html`，通过[发布前清单](deployment.md#发布前清单)核对可见内容和有变化的旧链接。
 
 在 `content/` 里编辑个人简介、首页小节、Work 项目和博客文章。模板保存在 [templates](../templates/) 中，复制到自己的条目后再改。直接修改模板只会影响以后创建的草稿。
 
@@ -20,11 +20,11 @@ blog: demo
 
 每栏独立选择，空白处不会混入另一套内容。首页照片、小节、兴趣页和履历跟随 `home`，列表前后的图文跟随 `work` 或 `blog`。页面文案和布局始终使用 `content/settings/`。切回 `demo` 即可恢复该栏演示，无需移动或删除文件。
 
-**本地预览**　手动改完来源后，请停止并重新运行 `npm run dev`。在 macOS 或 Linux 上，也可以任选下面一条命令临时覆盖三栏，仅对这次预览有效，不会改写设置。下次直接运行 `npm run dev` 即恢复文件里的选择。
+**本地预览**　手动改完来源后，请停止并重新运行 `npm run site -- preview`。也可以用以下任一命令临时覆盖三栏，只对这次预览有效，不会改写设置。
 
 ```sh
-SITE_CONTENT=real npm run dev
-SITE_CONTENT=demo npm run dev
+npm run site -- preview --real
+npm run site -- preview --demo
 ```
 
 临时切换仍遵守 `draft`。线上发布使用提交到 `main` 的设置。两套目录都在公开仓库里，构建时也会检查两套内容的格式与素材引用。
@@ -34,24 +34,24 @@ SITE_CONTENT=demo npm run dev
 第一次使用前，按[本地检查](deployment.md#本地检查)安装依赖。进入仓库根目录，运行下面两行。
 
 ```sh
-npm run draft -- blog first-note --title "第一篇笔记"
-npm run dev:drafts
+npm run site -- new blog first-note --title "第一篇笔记"
+npm run site -- preview --drafts
 ```
 
 1. **写作。** 打开 `drafts/blog/first-note/index.md`，保留文件头里的 `draft: true`，把示例文字换成正文。把图片放入同级 `figures/`，下载文件放入 `files/`。例如写 `![插图](./figures/diagram.png)` 和 `[下载笔记](./files/notes.pdf)`，两个文件要先放好。
-2. **试读。** 访问终端打印的本机地址，默认是 [127.0.0.1:4322](http://127.0.0.1:4322/blog/)。顶部有 **Local draft preview**，草稿条目标有 **Draft**。可点开详情、查看原图与下载附件。保存后刷新即可复查。按 `Ctrl+C` 停止。需要指定端口时用 `npm run dev:drafts -- --port 4323`。
-3. **准备公开。** 停止预览，确认 `content/blog/first-note/` 尚不存在，把整个 `first-note/` 文件夹从 `drafts/blog/` 移到 `content/blog/`。先保留草稿状态。确认图片、附件和正文都适合公开后，再将 `draft` 改为 `false`，在[来源设置](../content/settings/sources.md)中选 `blog: real`。运行 `npm run verify` 和 `npm run preview` 核对公开效果。最后按[发布指南](deployment.md#发布)提交选定的文件。
+2. **试读。** 访问终端打印的本机地址，默认是 [127.0.0.1:4322](http://127.0.0.1:4322/blog/)。顶部有 **Local draft preview**，草稿条目标有 **Draft**。可点开详情、查看原图与下载附件。保存后刷新即可复查。按 `Ctrl+C` 停止。需要指定端口时用 `npm run site -- preview --drafts --port 4323`。
+3. **准备公开。** 停止预览，检查整个目录的内容都适合公开。用 `npm run site -- promote blog first-note` 查看影响，确认后加 `--confirm first-note` 重跑。也可手动将整个 `first-note/` 从 `drafts/blog/` 移至 `content/blog/` 并改为 `draft: false`。两种方式都需要在[来源设置](../content/settings/sources.md)中选 `blog: real`。运行 `npm run verify` 和 `npm run preview` 核对公开效果。最后按[发布指南](deployment.md#发布)提交选定的文件。
 
 | 用途 | 读取哪些内容 |
 | --- | --- |
-| `npm run dev` | 当前各栏所选来源中允许公开的内容 |
-| `npm run dev:drafts` | 同样的来源，加上其中的草稿和本机 `drafts/` 里的条目 |
-| `SITE_CONTENT=real npm run dev:drafts` | 临时使用三栏正式内容，包含正式目录里尚未发布的条目和本机草稿。适用于 macOS 和 Linux |
+| `npm run site -- preview` | 当前各栏所选来源中允许公开的内容 |
+| `npm run site -- preview --drafts` | 同样的来源，加上其中的草稿和本机 `drafts/` 里的条目 |
+| `npm run site -- preview --real --drafts` | 临时使用三栏正式内容，包含正式目录里尚未发布的条目和本机草稿 |
 | `npm run build` 后运行 `npm run preview` | 只显示构建出的静态网站。草稿页、配图和附件均不生成 |
 
-**其他栏目也用同样的方法。** 下方[新建命令](#用命令生成目录)里的 `new` 都可以换成 `draft`。Work 项目在 `drafts/research/`，Home 小节在 `drafts/about/sections/`，列表图文在 `drafts/blocks/work/` 或 `drafts/blocks/blog/`。转入正式目录时只把最外层的 `drafts/` 换成 `content/`。唯一的首页简介和全站设置直接编辑原文件，不能单独标为草稿。
+**其他栏目也用同样的方法。** [新建命令](#用命令生成目录)里的类型也适用于 `npm run site -- new`。Work 项目在 `drafts/research/`，Home 小节在 `drafts/about/sections/`，列表图文在 `drafts/blocks/work/` 或 `drafts/blocks/blog/`。转入正式目录时只把最外层的 `drafts/` 换成 `content/`。唯一的首页简介和全站设置直接编辑原文件，不能单独标为草稿。
 
-**遇到同名提示时**，给本机草稿换一个英文短名，保留已发布条目的网址。若同名的是演示条目，切到正式来源试读也可以。预览中的分页、排序和区块开关仍遵守各栏设置。
+**遇到同名提示时**，给本机草稿换一个英文短名，保留已发布条目的网址。新建和导入时，也要避开同目录中的演示和回收站条目名。预览中的分页、排序和区块开关仍遵守各栏设置。
 
 **保管文件。** 本机草稿默认不进 Git，也不会由 Git 备份。请单独备份，不要强制提交、放进 `public/` 或对外分享开发服务。`content/` 与 `examples/` 中的文件一旦推送到公开仓库，源码和历史就可能被访问，包括标记为草稿的内容。撤下网页无法清除历史副本。
 
@@ -75,7 +75,7 @@ npm run dev:drafts
 
 ### 修改现有内容
 
-打开 [首页简介](../content/about/index.md) 或需要修改的 `index.md`，点击铅笔图标。保留文件顶部两行 `---` 之间的字段定义，在第二条横线下编辑正文。选 **Commit changes** 并提交到 `main`。若改动走分支，在合并到 `main` 后才会上线。
+打开 [首页简介](../content/about/index.md) 或需要修改的 `index.md`，点击铅笔图标。保留文件顶部两行 `---` 之间的字段定义，在第二条横线下编辑正文。选 **Commit changes** 时可新建分支，发起合并请求，等检查通过再合入 `main`。网页提交会直接上传文件，无法执行本机模拟和上传前检查。详情见[发布说明](deployment.md#发布)。
 
 ### 新增 Work 项目
 
@@ -325,25 +325,25 @@ links:
 
 ## 用命令生成目录
 
-在仓库根目录运行 `npm run new` 或 `npm run draft` 可查看帮助。前者写入 `content/`，后者写入仅本机使用的 `drafts/`。两种命令都创建 `index.md`、`figures/` 和 `files/`，默认 `draft: true`。目标目录已存在时退出，不覆盖文件，不改变栏目来源。
+优先使用 `npm run site -- new` 在 `drafts/` 创建本机稿。创建结果包含 `index.md`、`figures/` 和 `files/`，默认 `draft: true`。目标目录已存在时退出，不覆盖文件，不改变栏目来源。已有文稿可[直接导入](maintenance.md#新建与编辑)。旧命令 `npm run draft -- …` 同样新建本机稿，`npm run new -- …` 直接写入 `content/`。
 
 ```sh
-npm run new -- blog first-note --title "第一篇笔记" --date 2026-12-21
-npm run new -- work my-paper --title "论文题目"
-npm run new -- records honors --title "奖项"
-npm run new -- experience teaching --title "教学经历"
-npm run new -- section talks --title "报告"
-npm run new -- page travel --title "旅行"
-npm run new -- interests hobbies --title "兴趣"
-npm run new -- work-block directions --title "研究方向"
-npm run new -- blog-block topics --title "写在前面"
+npm run site -- new blog first-note --title "第一篇笔记" --date 2026-12-21
+npm run site -- new work my-paper --title "论文题目"
+npm run site -- new records honors --title "奖项"
+npm run site -- new experience teaching --title "教学经历"
+npm run site -- new section talks --title "报告"
+npm run site -- new page travel --title "旅行"
+npm run site -- new interests hobbies --title "兴趣"
+npm run site -- new work-block directions --title "研究方向"
+npm run site -- new blog-block topics --title "写在前面"
 ```
 
 `research` 仍可作为 `work` 的别名。主页简介只有一个，请直接编辑现有文件。不传标题时使用目录名。研究和博客不传日期时使用电脑的本地日期。Git 不跟踪空目录，添加第一份图片或附件后目录才随文件提交。
 
 ## 页面没有更新时
 
-1. 仍看到演示内容时，检查 [sources.md](../content/settings/sources.md) 里对应的栏目是否为 `real`。本地预览先停掉临时覆盖命令，重新运行 `npm run dev`。
+1. 仍看到演示内容时，检查 [sources.md](../content/settings/sources.md) 里对应的栏目是否为 `real`。本地预览先停掉临时覆盖命令，重新运行 `npm run site -- preview`。
 2. 确认提交已到 `main`，查看 [Actions](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)。若失败，先查报错指向的文件和行号。上一版通常仍可访问。
 3. 检查条目是否叫 `index.md`、目录层次是否正确、草稿是否已设 `draft: false`。若首页记录报错，逐行核对列数和竖线两边的空格。若联系方式只显示样例值，检查 `sample`。
 4. 图片或附件不显示时，核对目录位置、扩展名、大小写、空格写法和文件是否一同提交。构建通过后强制刷新一次浏览器。

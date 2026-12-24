@@ -2,11 +2,13 @@
 
 [Home](https://zhang-weiye.github.io/) · [Work](https://zhang-weiye.github.io/work/) · [Blog](https://zhang-weiye.github.io/blog/)
 
-在 [content/](content/) 里用 Markdown 写个人资料、项目和文章。提交到 `main` 后，GitHub Actions 自动检查、构建并部署到 GitHub Pages。[查看最近一次发布](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)
+在 [content/](content/) 里用 Markdown 写个人资料、项目和文章。推送到 `main` 后，GitHub Actions 自动检查、构建并部署到 GitHub Pages。[查看最近一次发布](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)
 
 ## 第一次使用
 
 **[一页上手指南](docs/quickstart.md)**　从试写第一篇博客到核对公开范围，也可以从 Home 或 Work 单独开始。
+
+**[网站维护手册](docs/maintenance.md)**　运行 `npm run site -- help`。从导入 Markdown、撤下与恢复，到分组测试、保存版本和更新主页，都从这里开始。
 
 **[Markdown 写作速查](docs/markdown.md)**　Blog 和 Work 都用 `index.md` 写正文。参照[完整样文](tests/fixtures/reading/near-duplicates/index.md)添加目录、代码和结果、公式、图表、脚注和文献。样文只用于测试，不会出现在公开列表。
 
@@ -66,25 +68,25 @@
 
 ```sh
 npm ci
-npm run dev
+npm run site -- preview
 ```
 
-打开终端显示的本地地址。若想临时预览全部正式内容，在 macOS 或 Linux 上用 `SITE_CONTENT=real npm run dev` 代替 `npm run dev`。用 `SITE_CONTENT=demo npm run dev` 可临时查看全部示例。两条命令都不改文件，结束后重新运行 `npm run dev` 即按各栏设置预览。
+打开终端显示的本机地址。附加 `--real` 可临时查看全部正式内容，`--demo` 查看全部演示。按 `Ctrl+C` 停止，重新运行 `npm run site -- preview` 即按各栏设置预览。
 
 ### 先在本机写一篇草稿
 
 ```sh
-npm run draft -- blog first-note --title "第一篇笔记"
-npm run dev:drafts
+npm run site -- new blog first-note --title "第一篇笔记"
+npm run site -- preview --drafts
 ```
 
 编辑 `drafts/blog/first-note/index.md`，保留 `draft: true`。访问终端给出的本机地址，页面顶部会显示 **Local draft preview**，草稿旁有 **Draft**。图片、附件与正文放在同一个条目文件夹中。`drafts/` 默认由 Git 忽略，普通预览和正式构建都跳过它。请自行保留本地备份。
 
-想写项目，把第一条命令中的 `blog` 换成 `work`。想查看已写在 `content/` 中的草稿，确保对应栏目选用 `real`，或在 macOS 和 Linux 上临时运行 `SITE_CONTENT=real npm run dev:drafts`。[写作、试读和转入正式目录](docs/writing.md#在本机试读草稿)
+想写项目，把第一条命令中的 `blog` 换成 `work`。想查看已写在 `content/` 中的草稿，确保对应栏目选用 `real`，或临时运行 `npm run site -- preview --real --drafts`。[写作、试读和转入正式目录](docs/writing.md#在本机试读草稿)
 
 ### 直接在正式目录新建
 
-以下命令均在 `content/` 中创建条目，默认保留 `draft: true`。**提交到公开仓库后，源文件和素材仍然可见。**
+原有的 `npm run new` 命令在 `content/` 中创建条目，默认保留 `draft: true`。新入口 `npm run site -- new` 只在本机 `drafts/` 中创建。**提交到公开仓库后，源文件和素材仍然可见。**
 
 ```sh
 npm run new -- blog my-first-post --title "第一篇文章"
@@ -110,9 +112,10 @@ npm run preflight -- --html
 
 ## 维护项目
 
+- **日常更新**见[保存与发布](docs/maintenance.md#保存与发布)。`npm run site -- status` 查看公开范围，`save` 保存指定路径到本地 Git，`push` 上传开发分支，`publish` 从 `main` 发布。先用 `npm run site -- publish --dry-run` 离线预演。
 - **编程智能体**从 [AGENTS.md](AGENTS.md) 起步。里面列出阅读顺序、修改边界和验证方法。
 - **开发者**先看 [目录与分层](docs/architecture.md)，调整主题时再看 [图像与字体](docs/assets.md)。
 - **性能测量**见 [桌面性能对照](docs/performance.md)，包括双向预加载、长列表和测量限制。
-- **发布维护**见 [部署、检查与回退](docs/deployment.md)。`npm run verify` 执行类型检查、自动化测试和生产构建。`npm run preview` 在本地查看构建结果。
+- **发布维护**见 [部署、检查与回退](docs/deployment.md)。`npm run verify` 包含类型检查、Node 测试、生产构建和浏览器回归。请先[准备 Chrome 或 Chromium](docs/maintenance.md#预览与测试)。`npm run preview` 在本地查看构建结果。
 
 网站基于 Astro 生成静态 HTML。字体许可与来源保存在 [licenses/fonts](licenses/fonts/SOURCES.md)。
