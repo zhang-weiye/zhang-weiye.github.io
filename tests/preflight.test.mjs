@@ -89,6 +89,7 @@ test('同一清单区分新增、换图、换附件、撤下、仍为草稿与�
 
 test('一次指出多项漏图、附件、模板及未跟踪问题，修正后清除错误', t => {
   const { write, commit, git, check } = fixture(t);
+  write('content/settings/share.md', '---\norigin: https://author.example.edu\ntitle: Site\ndescription: Notes\n---\n');
   commit();
   const file = 'content/blog/entry/index.md';
   const body = '![插图](./figures/new.png)\n\n[表格](./files/data.csv)\n\n`![示例](./figures/test.png)`';
@@ -202,6 +203,7 @@ test('检查站内旧链接、首页锚点与公开素材，兼容 index.html �
 
 test('换域名后按当前分享设置检查本项目，区分同域相邻站点、部署前缀和站内相对路径', t => {
   const { write, commit, check } = fixture(t);
+  assert.match(check({ initial: true }).warnings.join(''), /share\.md.*占位域名/);
   commit();
   write('content/settings/share.md', '---\norigin: https://Author.example.edu/\ntitle: Author\ndescription: Notes\n---\n');
   write('public/assets/valid.png', 'asset');
@@ -213,6 +215,7 @@ test('换域名后按当前分享设置检查本项目，区分同域相邻站�
     '[错误根路径](/work/)',
   ].join('\n\n')));
   const report = check({ siteBase: ' /preview/ ' });
+  assert.doesNotMatch(report.warnings.join(''), /占位域名/);
   assert.equal(report.errors.length, 3, report.errors.join('\n'));
   for (const item of ['/preview/blog/obsolete/', '/preview/work/absent/', '不在当前部署路径 /preview/ 内']) {
     assert.ok(report.errors.some(e => e.includes(item)), item);

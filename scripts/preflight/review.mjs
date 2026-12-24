@@ -158,6 +158,9 @@ export function review(root, { base = 'origin/main', initial = false, override, 
     if (mode === 'demo') warnings.push('content/settings/sources.md · ' + label + ' 仍展示演示内容。准备好后将 ' + name + ' 改为 real。');
   }
   const share = current.settings.share;
+  if (share.origin === 'https://example.org') {
+    warnings.push('content/settings/share.md · origin 仍为占位域名，首次上线前请换成你的正式 HTTPS 域名。');
+  }
   const prefix = siteBase.trim().replace(/^\/+|\/+$/g, '');
   const site = new URL(prefix ? '/' + prefix + '/' : '/', share.origin);
   const images = new Set([share, share.home, share.work, share.blog].map(s => s?.image).filter(s => s?.startsWith('./figures/')));
