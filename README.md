@@ -6,11 +6,13 @@
 
 ## 第一次使用
 
+**[一页上手指南](docs/quickstart.md)**　从试写第一篇博客到核对公开范围，也可以从 Home 或 Work 单独开始。
+
 **默认三栏都展示演示内容。** [examples/](examples/) 保存示例简介、生活照、履历、兴趣、Work 和 Blog 各三篇示例及列表附加区块。Rowan Lin、学校、履历和成果均为虚构。
 
 1. 先在 `content/` 填写准备好的栏目。Home 从[首页简介](content/about/index.md)开始，其他条目从[模板](templates/)复制，写好后将 `draft` 改为 `false`。
 2. 打开 [sources.md](content/settings/sources.md)，把对应的 `home`、`work` 或 `blog` 从 `demo` 改为 `real`。例如仅改 `work: real`，首页和博客仍展示示例。每栏只读一套内容，正式栏留空时也不会补入示例。
-3. 提交内容和设置。若正在本地开发，改完来源后重启预览。以后更新同一栏只需改内容。[切换与临时预览](docs/writing.md#选择各栏的内容来源)
+3. 在本机先[核对发布清单](docs/deployment.md#发布前清单)，运行 `npm run verify` 通过后再提交内容和设置。改完来源后重启预览。以后更新同一栏只需改内容。[切换与临时预览](docs/writing.md#选择各栏的内容来源)
 
 ## 从哪里改
 
@@ -93,6 +95,16 @@ npm run new -- page travel --title "旅行"
 [更多类型与命令](docs/writing.md#用命令生成目录) · [区块和分页](docs/writing.md#页面文字和区块)
 
 `npm run dev` 只显示已启用的公开条目。`npm run dev:drafts` 额外显示所选来源中的草稿和本机草稿。两种预览都不会更改文件里的发布状态。
+
+## 公开前快速核对
+
+```sh
+npm run preflight -- --html
+```
+
+打开终端给出的本机清单，可以看到新增、更新、撤下、草稿和可能失效的旧网址。清单会提示遗漏的图片、附件和演示资料。只看终端时用 `npm run preflight`。首次使用且没有可比较的本地历史时，加 `--initial`。
+
+清单默认对比本机的 `origin/main` 和当前工作区，包括尚未提交的编辑。它不会联网、推送或改动文章。发布前仍需核对将提交的文件并运行 `npm run verify`。[如何读懂和处理提示](docs/deployment.md#发布前清单)
 
 ## 维护项目
 

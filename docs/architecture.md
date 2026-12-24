@@ -26,7 +26,8 @@
 | `src/assets/artwork/` | 绘画原件 | 三张 WebP 主画和三张 PNG 纹理，构建时由 Astro 导出用于网页的版本 |
 | `src/assets/nav/`、`panels/`、`marks/` | 轻量 SVG | 导航笔触和卡片底板由 CSS 引用。条目插图和首页枝叶作为局部 SVG 嵌入 |
 | `public/assets/` | 静态装饰和光影 | SVG 左饰与分隔线、光影和分隔线样式。这里的文件会原样公开 |
-| `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建条目，`preview-drafts.mjs` 在本机预览草稿，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
+| `scripts/` | 本地与持续集成工具 | `new-entry.mjs` 创建条目，`preview-drafts.mjs` 在本机预览草稿，`preflight.mjs` 核对发布范围，`build.mjs` 先在临时目录生成待验收版本，`verify-build.mjs` 归档字体许可并核对生成结果 |
+| `scripts/preflight/` | 仅供本机的清单模块 | `snapshot.mjs` 读取内容与 Git 快照，`review.mjs` 计算变化及失效地址，`examples.mjs` 识别示例，`html.mjs` 输出可打印的离线报告 |
 | `tests/` | 自动化回归 | 创建命令、模板与手册、附件、预热、子路径与回退。project.mjs 隔离集成测试，fixtures/settings 固定文案基线 |
 | `docs/` | 作者和维护手册 | 内容格式、架构、视觉约定、部署和回退 |
 | `.github/workflows/` | GitHub Actions | 检查改动，主分支产物通过 Pages 发布 |
@@ -54,6 +55,14 @@
 3. `content-check.mjs` 在专用预览时才检查本机草稿区，拒绝发布状态错误、符号链接和与当前来源同名的条目。`src/content.config.ts` 按栏目加载原有来源和本机条目。文件夹名仍决定网址，不能通过同名草稿覆盖原条目。
 4. `src/lib/draft-preview.ts` 提供 `visibleEntry`，供小节、列表、附加区块、详情和下载路由共用。`SiteLayout` 加入本机提示、标题前缀和 `noindex`。`DraftLabel` 只标记当前是草稿的条目。两类提示均不产生公开脚本或样式。
 5. 正式构建时，预检查按物理目录记录草稿入口。集合加载器先排除这些路径，再解析 Markdown 及其图片，避免正文未展示却打包了配图原件。`tests/draft-preview.test.mjs` 用临时站点检查首次构建、发布、撤回和预览模式切换。
+
+## 发布清单的边界
+
+`scripts/preflight.mjs` 只调用本地工具。默认基线解析为 `refs/remotes/origin/main`。从 Git 树中批量读取历史 Markdown，旧版未提供 `sources.md` 时读取原来的 `content/`。工作区与基线按相同的 `inspectEntry`、字段规则和设置解析。正文与实际引用的素材共同决定变化，切换到同内容的另一套目录不会制造重复条目。附件只比对内容标识，不解压或执行历史文件。
+
+`review.mjs` 按公开路由区分小节、独立页、列表附加图文和下载。增加新路由或更改可见性时同步检查 `inventory`、`address` 和 `checkLinks`。浏览器不加载这些模块。示例警告只用于人工复核。报告使用纯文本转义，不读取本机草稿正文，不能进入部署产物。
+
+在临时 Git 仓库运行的 `tests/preflight.test.mjs` 验证旧版切换、改名、草稿、只换图、链接、首次发布和隔离。模板提示与识别规则由 `tests/preflight-examples.test.mjs` 单独验证。编写和发布前的操作见[清单说明](deployment.md#发布前清单)。
 
 ## 一篇文章怎样成为网页
 

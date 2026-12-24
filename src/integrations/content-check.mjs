@@ -65,14 +65,15 @@ function readHeader(source, file, schema) {
 }
 
 /** 遍历真正渲染出的链接与配图，避免把代码块、注释里的示例误当成作者附件。 */
-function checkReferences(body, firstLine, file, assets) {
+function inspectReferences(body, firstLine, file, report) {
+  const refs = [];
   function visit(node) {
     const image = node.tagName === 'img';
     const value = image ? node.properties.src : node.tagName === 'a' && node.properties.href;
     if (value) {
       const location = file + ' 第 ' + (firstLine + (node.position?.start.line ?? 1) - 1) + ' 行';
       if (/^https?:/i.test(value) ? !isWebAddress(value) : /^(?:javascript|data|vbscript|file):/i.test(value)) {
-        throw new Error(location + '：链接地址无效，请用完整的 HTTP 或 HTTPS 网址。');
+        return report(location + '：链接地址无效，请用完整的 HTTP 或 HTTPS 网址。');
       }
       let path;
       try {
@@ -88,15 +89,28 @@ function checkReferences(body, firstLine, file, assets) {
           path = decodeURIComponent(value.split(/[?#]/)[0].replace(/^\.\//, ''));
         }
       } catch (error) {
-        throw new Error(location + '：' + error.message);
+        return report(location + '：' + error.message);
       }
-      if (path && !assets.has(path.normalize())) {
-        throw new Error(location + '：找不到 ' + path + '，请检查当前条目内的文件名、大小写和位置。');
-      }
+      refs.push({ location, path: path?.normalize(), value, image });
     }
     for (const child of node.children ?? []) visit(child);
   }
   visit(markdownToHast(body));
+  return refs;
+}
+
+function stop(message) { throw new Error(message); }
+
+/**
+ * 工作区和 Git 基线都按相同规则解析。只返回有效 Markdown 引用，代码示例不算附件。
+ * 默认立即报错。清单可以收集多个缺失引用，但格式错误的条目不会被当成已撤下。
+ */
+export function inspectEntry(file, type, source, report = stop) {
+  const { data, body, firstLine } = readHeader(source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'), file, schemas[type]);
+  if (data.format === 'records') parseProfileRows(body, file, firstLine);
+  const refs = data.format === 'records' ? [] : inspectReferences(body, firstLine, file, report);
+  if (data.portrait) refs.push({ path: data.portrait.slice(2).normalize(), location: file, image: true, value: data.portrait });
+  return { file, type, data, body, refs };
 }
 
 /**
@@ -104,9 +118,11 @@ function checkReferences(body, firstLine, file, assets) {
  * @param {string} root 项目根目录。只读本地文件，不发出网络请求。
  * @param {import('../lib/content-sources.ts').ContentSources} [sources] 与集合共用的来源，独立检查时读取设置文件。
  * @param {boolean} preview 是否额外读取本机草稿区。默认构建甚至不扫描该目录。
+ * @param {{onEntry?: Function, onIssue?: Function}} [review] 只读清单可接收条目和素材问题，不改动构建的默认校验。
  * @returns {Record<string, string[]>} 每个物理集合内应在正式构建前排除的相对路径。
  */
-export function validateContent(root, sources, preview = false) {
+export function validateContent(root, sources, preview = false, review = {}) {
+  const report = review.onIssue ?? stop;
   const hidden = Object.create(null);
   const selected = sources ?? contentSources(readFileSync(join(root, 'content/settings/sources.md'), 'utf8'));
   const roots = collectionRoots(selected);
@@ -133,8 +149,8 @@ export function validateContent(root, sources, preview = false) {
     // 允许先上传图片或附件。没有 index.md 的素材目录不生成任何页面。
     if (!markdown && type !== 'about' && assets.size) return;
     if (!markdown) fail(folder, '找不到 index.md，请从相应模板复制。');
-    const source = readFileSync(join(root, markdown), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-    const { data, body, firstLine } = readHeader(source, markdown, schemas[type]);
+    const item = inspectEntry(markdown, type, readFileSync(join(root, markdown), 'utf8'), report);
+    const { data } = item;
     if (folder.startsWith('drafts/')) {
       if (!data.draft) fail(markdown, '本地草稿必须保留 draft: true。准备发布时先移入正式内容目录。');
       const other = roots[type] + '/' + markdown.slice('drafts/'.length);
@@ -143,11 +159,15 @@ export function validateContent(root, sources, preview = false) {
       const cut = folder.lastIndexOf('/');
       (hidden[folder.slice(0, cut)] ??= []).push(markdown.slice(cut + 1));
     }
-    if (data.portrait && !assets.has(data.portrait.slice(2).normalize())) {
-      fail(markdown, 'portrait 找不到 ' + data.portrait + '，请核对文件名和大小写，或删除 portrait 行。');
+    for (const { path, location } of item.refs) {
+      if (!path || assets.has(path)) continue;
+      if (data.portrait?.slice(2).normalize() === path) {
+        report(markdown + '：portrait 找不到 ' + data.portrait + '，请核对文件名和大小写，或删除 portrait 行。');
+      } else {
+        report(location + '：找不到 ' + path + '，请检查当前条目内的文件名、大小写和位置。');
+      }
     }
-    if (data.format === 'records') parseProfileRows(body, markdown, firstLine);
-    else checkReferences(body, firstLine, markdown, assets);
+    review.onEntry?.({ ...item, assets });
   }
 
   // 父目录从集合映射中推导。空列表无须占位文章。

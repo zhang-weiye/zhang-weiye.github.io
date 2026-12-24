@@ -10,6 +10,7 @@
     "dev": "astro dev --host 127.0.0.1",
     "dev:drafts": "node scripts/preview-drafts.mjs",
     "draft": "node scripts/new-entry.mjs --local",
+    "preflight": "node scripts/preflight.mjs",
     "check": "astro check",
     "build": "node scripts/build.mjs",
     "preview": "astro preview --host 127.0.0.1",

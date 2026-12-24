@@ -12,6 +12,7 @@
 
 | 任务 | 优先阅读 |
 | --- | --- |
+| 发布前清单与一页上手指南 | [快速开始](docs/quickstart.md) → [清单说明](docs/deployment.md#发布前清单) → `scripts/preflight.mjs` → `scripts/preflight/{snapshot,review,examples,html}.mjs` → `src/integrations/content-check.mjs` → `tests/preflight*.test.mjs` |
 | 切换或修改演示、正式内容来源 | [来源设置](content/settings/sources.md) → `src/lib/content-sources.ts`、`astro.config.mjs` → `src/content.config.ts`、`src/integrations/content-check.mjs`、`src/integrations/attachments.mjs` → `tests/content-sources.test.mjs` |
 | 新建、试读与隔离本机草稿 | [草稿指南](docs/writing.md#在本机试读草稿) → `scripts/new-entry.mjs`、`scripts/preview-drafts.mjs` → `src/integrations/draft-mode.mjs`、`content-check.mjs` → `src/content.config.ts`、`src/lib/draft-preview.ts`、`src/lib/content.ts` → `DraftPreview`、`DraftLabel` → `tests/draft-preview.test.mjs` |
 | 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
@@ -44,6 +45,8 @@
 - 发布需要作者明确授权。已有的发布授权只针对当次任务。不要强制推送或覆盖他人的新提交。
 
 ## 验收
+
+涉及发布范围时先运行 `npm run preflight`。对照的是本机保存的 `origin/main` 和当前工作区。看不到准确基线时说明限制，禁止悄悄改用 HEAD 或把未比较说成没有改动。`--initial` 只适合明确查看首次发布的完整列表。普通核验不读取私人草稿区，Git 跟踪情况只读索引。不要提交 `.astro/preflight.html` 或带作者资料的清单。完整测试与上传授权仍分别处理。
 
 修改来源时，在同一工作区从演示切到空白、在临时副本仅新增一个正式 Work 项目，再切回演示。检查无示例照片、旧详情、同名附件串用或其他两栏变动。运行 `node --test tests/content-sources.test.mjs`。当桌面测试需要示例而当前来源已改为正式时，可用 `SITE_CONTENT=demo npm run dev` 临时覆盖，不能为测试修改作者设置。
 

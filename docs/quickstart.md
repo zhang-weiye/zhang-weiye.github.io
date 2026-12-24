@@ -1,0 +1,35 @@
+# 一页上手指南
+
+第一次使用时，安装 Node.js 24，在仓库根目录打开终端，运行 `npm ci`。以下命令都在这里执行。
+
+## 1. 选一个栏目动笔
+
+| 想更新什么 | 从哪里开始 |
+| --- | --- |
+| Blog 文章 | `npm run draft -- blog first-note --title "第一篇笔记"` |
+| Work 项目 | `npm run draft -- work my-project --title "项目名称"` |
+| Home 简介、照片和联系方式 | 直接编辑[首页简介](../content/about/index.md)，保留 `sample: false`。新增[成果或经历](writing.md#首页和履历)放在 `content/about/sections/` |
+
+以 Blog 为例，打开 `drafts/blog/first-note/index.md`，核对标题和日期，在第二个 `---` 下方写正文。保留 `draft: true`。配图放同级 `figures/`，下载附件放 `files/`。[查看插图和附件写法](writing.md#插图和附件)
+
+## 2. 在本机试读
+
+运行 `npm run dev:drafts`，打开终端显示的网址。点进标有 **Draft** 的文章，检查正文、图片和下载。按 `Ctrl+C` 停止预览。
+
+如果 Home 还在展示示例，在 macOS 或 Linux 上可改用 `SITE_CONTENT=real npm run dev:drafts` 临时查看三栏正式内容和草稿。
+
+**仅自己可看的材料请留在本机。** `drafts/` 默认不进入 Git，请另行备份。文件一旦推送到公开仓库，即使网页隐藏了草稿，其他人仍可查看源码和历史。
+
+## 3. 选定要公开的内容
+
+确认目标目录没有同名文件夹，将整个 `first-note/` 从 `drafts/blog/` 移到 `content/blog/`。Work 对应的是 `drafts/research/` 和 `content/research/`。准备公开后，把条目改为 `draft: false`。首页简介无需这一步。
+
+在[来源设置](../content/settings/sources.md)中只将准备好的栏目改为 `real`。例如 `blog: real` 会用你的文章替换整栏演示，Home 和 Work 保持原样。修改已有文章时保留原目录名，网址就不会变。
+
+## 4. 核对清单，再发布
+
+1. 运行 `npm run preflight -- --html`，打开终端显示的[本机清单](deployment.md#发布前清单)。核对新增、更新、撤下和草稿。留意示例残留、旧网址变化、缺图及附件提示。按提示修正后重新检查。
+2. 运行 `npm run verify`。通过后运行 `npm run preview`，打开本机地址，确认公开效果。
+3. 按[发布指南](deployment.md#发布)仅提交准备公开的内容、素材和改过的设置。推送到 GitHub 的 `main` 分支后，自动检查通过才会部署。
+
+只看终端可用 `npm run preflight`。清单对比当前工作区与本机保存的 `origin/main`，不会联网或发布。可用 `--base <提交号>` 换参照版本。首次发布或无历史时用 `npm run preflight -- --initial --html`。
