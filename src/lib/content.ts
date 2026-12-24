@@ -30,13 +30,15 @@ export async function getAboutPage() {
     getEntry('about', 'index'),
     getCollection('aboutSections', ({ data }) => !data.draft),
   ]);
-  if (!intro) throw new Error('Missing the Home introduction at content/about/index.md.');
+  if (!intro) throw new Error('当前 Home 来源缺少 about/index.md，请检查 content/settings/sources.md。');
 
   sections.sort((a, b) => a.data.order - b.data.order || byId(a, b));
   const withPlacement = (placement: AboutSection['data']['placement']) =>
     sections.filter(section => section.data.placement === placement);
   return {
     intro, sections,
+    empty: !intro.body?.trim() && !intro.data.role && !intro.data.portrait &&
+      !Object.keys(intro.data.contacts ?? {}).length && !sections.length,
     chapters: sections.filter(section => section.data.placement !== 'page'),
     pages: withPlacement('page'),
     cv: withPlacement('card'),

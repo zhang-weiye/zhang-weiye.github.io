@@ -5,12 +5,14 @@
 ## 阅读顺序
 
 1. 先读本文件和 [README.md](README.md)，了解目前面向作者的操作和公开范围。检查 `git status --short`，保留作者已有的改动。
-2. 读 [docs/architecture.md](docs/architecture.md) 的目录与依赖表，确定要改的最小层。根据下表选读相关指南和源码，按从左到右的顺序。
-3. 查看同类组件、模板或测试，再修改。若变更作者操作或目录约定，同步更新文档、模板与相应检查。
-4. 按下方验收方法核对。交接时写清已改内容、实测结果、尚未验证的环境以及有没有发布。
+2. 先查[当前验收记录](docs/acceptance.md)与[开发计划](docs/roadmap.md)。每次只交付当前编号，新增、删除和修复各自留下本地 Git 记录。个人验收与公开发布分开，未经作者确认不推进下一项。
+3. 读 [docs/architecture.md](docs/architecture.md) 的目录与依赖表，确定要改的最小层。根据下表选读相关指南和源码，按从左到右的顺序。
+4. 查看同类组件、模板或测试，再修改。若变更作者操作或目录约定，同步更新文档、模板与相应检查。
+5. 按下方验收方法核对。交接时写清已改内容、实测结果、尚未验证的环境以及有没有发布。
 
 | 任务 | 优先阅读 |
 | --- | --- |
+| 切换或修改演示、正式内容来源 | [来源设置](content/settings/sources.md) → `src/lib/content-sources.ts`、`astro.config.mjs` → `src/content.config.ts`、`src/integrations/content-check.mjs`、`src/integrations/attachments.mjs` → `tests/content-sources.test.mjs` |
 | 写入或调整文章、研究、经历 | [写作手册](docs/writing.md) → `templates/<类型>/index.md` → 目标 `content/` 目录 |
 | Home 简介与履历 | [写作手册](docs/writing.md) → `src/content.config.ts` → `src/lib/content.ts`、`src/lib/profile.ts` → `src/pages/index.astro`、`src/pages/about/` → `ProfileBiography`、`ProfileContacts`、`ProfilePortrait`、`profile-portrait.ts`、`ProfileSection`、`ExperienceTimeline` → `tests/publishing.test.mjs` |
 | 栏目名、按钮、区块排序 | `content/settings/*.md` → `src/lib/settings.ts` → `src/lib/site.ts` → `src/layouts/CollectionLayout.astro` → `tests/authoring.test.mjs` |
@@ -25,7 +27,7 @@
 
 ## 修改边界
 
-- 一般内容变更只动对应的 `content/` 条目。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
+- 正式资料只写 `content/`，演示资料只写 `examples/`。先看 `content/settings/sources.md`，三个栏目分别选用 demo 或 real，列表附加图文与栏目同源。不要复制或合并两套记录。保持已发布的目录名稳定。不要补写未经作者提供的履历、成果或引用。公开仓库中的草稿也可被访问。
 - 字段定义集中在 `src/lib/content-schemas.ts` 中，过滤与排序集中在查询层。列表、详情和下载都使用同一组已发布条目。作者已选择公开 Work 和 Blog 各三篇示例，按已发布条目维护。临时测试数据另放。正文配图使用 `figures/`，下载使用 `files/`。
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
 - Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。当前明确公开的 Rowan Lin 及履历均为虚构示例，保留标注和个人页的 noindex，直到作者提供真实资料。
@@ -33,13 +35,15 @@
 - 调整预热或分页前先读 [性能对照](docs/performance.md)。在相同网络和内容规模下比较首开、反向、改选以及每次最长帧间隔，不将模拟结果当成线上保证。
 - 三页导航顺序、主画裁切和主题字体是现有设计约定。首页与详情页通过普通网址互通。保留键盘焦点、减少动效、无脚本导航、后退恢复和响应式阅读。
 - 三个入口只有一个常驻的 `.hero-artboard`，内部使用同一个 `.hero-rotor` 和 `.hero-art`。替换 `.hero-scene` 时不得复制或搬移主画。对齐依据是实际彩绘主环。任何新动画均要检查重影、归位跳动和文字遮挡。
-- 除简介和四个设置文件外，内容都要显式声明 `draft`。不允许把无效或漏填状态恢复为默认公开。模板、手册中的可复制示例和 `tests/authoring.test.mjs` 保持同步。测试用 `tests/fixtures/settings/` 保留稳定的英文场景，作者正常修改 `content/settings/` 不应导致测试报错。
+- 除简介和五个设置文件外，内容都要显式声明 `draft`。不允许把无效或漏填状态恢复为默认公开。模板、手册中的可复制示例和 `tests/authoring.test.mjs` 保持同步。测试用 `tests/fixtures/settings/` 保留稳定的英文场景，作者正常修改 `content/settings/` 不应导致测试报错。
 - 卡片和详情共用 `work-resource.ts`。在 `content/blocks/{work,blog}/` 添加图文无需改组件。分页后的详情回链来自完整列表中的索引。分页样本至少验证末页不足一页、跨页返回、隐藏区块及其下载、站点前缀。
 - `npm run build` 在临时目录完成构建和检查后替换 `dist/`。不能把未完成的临时产物传给 Pages。用一次无效草稿和一个缺失站内目标测试两类失败时的回退。
 - `dist/`、`.astro/`、`node_modules/` 是生成物。不要手改或纳入版本库。依赖变更同步更新锁文件。不要上传私钥、访问令牌、私密草稿、缓存、截图或测试数据。
 - 发布需要作者明确授权。已有的发布授权只针对当次任务。不要强制推送或覆盖他人的新提交。
 
 ## 验收
+
+修改来源时，在同一工作区从演示切到空白、在临时副本仅新增一个正式 Work 项目，再切回演示。检查无示例照片、旧详情、同名附件串用或其他两栏变动。运行 `node --test tests/content-sources.test.mjs`。当桌面测试需要示例而当前来源已改为正式时，可用 `SITE_CONTENT=demo npm run dev` 临时覆盖，不能为测试修改作者设置。
 
 使用 `.node-version` 指定的 Node 版本。首次或锁文件变化后执行 `npm ci`，然后执行 `npm run verify`。构建使用临时测试内容验证有条目时的行为，正式站点允许空列表。修改正文后确认新内容确实在预期页面出现，且没有误发草稿。
 

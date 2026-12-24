@@ -5,6 +5,7 @@ blocks: [intro, sections]
 showContacts: true
 showRole: true
 introLabel: About me
+empty: A personal introduction will appear here.
 openPortrait: "View full portrait of {name}"
 closePortrait: Close portrait
 more: More about me

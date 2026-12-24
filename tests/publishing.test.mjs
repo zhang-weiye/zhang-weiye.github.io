@@ -17,7 +17,7 @@ test('Markdown 在子路径生成首页小节、研究项目、博客、图片�
     writeFileSync(file, text);
   };
   const read = (route) => readFileSync(join(cwd, 'dist', route, 'index.html'), 'utf8');
-  const options = { cwd, env: { ...process.env, SITE_BASE: '/preview', ASTRO_TELEMETRY_DISABLED: '1' } };
+  const options = { cwd, env: { ...process.env, SITE_CONTENT: 'real', SITE_BASE: '/preview', ASTRO_TELEMETRY_DISABLED: '1' } };
   const build = () => {
     execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], options);
     execFileSync(process.execPath, ['scripts/verify-build.mjs'], options);

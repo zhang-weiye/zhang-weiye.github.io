@@ -15,23 +15,23 @@ import '../styles/profile.css';
 import '../styles/profile-portrait.css';
 import '../styles/profile-botany.css';
 
-const { intro, chapters, pages } = await getAboutPage();
+const { intro, chapters, pages, empty } = await getAboutPage();
 const { Content } = await render(intro);
 ---
 
-<SiteLayout title={intro.data.title} description={intro.data.description} world="nature" noindex={intro.data.sample}>
+<SiteLayout title={intro.data.title} description={intro.data.description} world="nature" noindex={intro.data.sample || empty}>
   <HeroFrame title={intro.data.title} world="nature" sample={intro.data.sample}>
     <BotanicalVine slot="vine" />
     {homePage.showRole && intro.data.role && <p slot="byline" class="profile-role">{intro.data.role}</p>}
     <div class="profile">
       {homePage.blocks.map(block => block === 'intro' ? (
         <section class="profile-intro" aria-label={homePage.introLabel} data-emblem="branch">
-          <BotanicalVine variant="margin" />
+          {!empty && <BotanicalVine variant="margin" />}
           {intro.data.portrait && (
             <ProfilePortrait photo={intro.data.portrait} name={intro.data.title} alt={intro.data.portraitAlt} frame={intro.data.portraitFrame} />
           )}
           {homePage.showContacts && <ProfileContacts data={intro.data} />}
-          <ProfileBiography pages={pages}><Content /></ProfileBiography>
+          {empty ? <p class="entry-copy">{homePage.empty}</p> : <ProfileBiography pages={pages}><Content /></ProfileBiography>}
         </section>
       ) : chapters.map(entry => (
         <section class="profile-chapter" id={entry.id} data-display={recordDisplay(entry)} data-emblem={entry.data.emblem} aria-labelledby={entry.id + '-label'}>

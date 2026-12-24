@@ -9,7 +9,8 @@ import '../../styles/profile.css';
 
 /** 履历汇总与独立页面分开生成，避免把个人兴趣写进 CV。 */
 export async function getStaticPaths() {
-  const { intro, cv, pages } = await getAboutPage();
+  const { intro, cv, pages, empty } = await getAboutPage();
+  if (empty) return [];
   return [
     { params: { slug: undefined }, props: { intro, parts: cv, full: true } },
     ...[...cv, ...pages].map(entry => ({

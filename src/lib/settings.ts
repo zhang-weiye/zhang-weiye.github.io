@@ -18,7 +18,10 @@ const list = {
   pageSize: z.number().int().min(1).max(100), empty: text,
 };
 
+const source = z.enum(['demo', 'real'], { error: '请选择 demo（演示）或 real（正式）。' });
+
 export const settingsSchemas = {
+  sources: z.strictObject({ home: source, work: source, blog: source }),
   site: z.strictObject({
     title: text, language: locale, dateLocale: locale, navigationLabel: text, skip: text,
     back: withTokens('page'), nextWorld: withTokens('page'), pagination: withTokens('page'),
@@ -26,7 +29,7 @@ export const settingsSchemas = {
   }),
   home: z.strictObject({
     label: text, blocks: blocks(['intro', 'sections']), showContacts: z.boolean(), showRole: z.boolean(),
-    introLabel: text, more: text, less: text, sampleLabel: text, sampleCV: text, cv: text,
+    introLabel: text, empty: text.default('A personal introduction will appear here.'), more: text, less: text, sampleLabel: text, sampleCV: text, cv: text,
     openPortrait: withTokens('name').default('View full portrait of {name}'), closePortrait: text.default('Close portrait'),
     timelineLabel: withTokens('title'), contactLabel: text, previewLabel: withTokens('value'),
     contacts: z.strictObject({ email: text, github: text, kaggle: text, scholar: text }),
@@ -51,7 +54,7 @@ export function readSettings<T extends keyof typeof settingsSchemas>(name: T, so
     const messages = result.error.issues.map(issue => {
       const key = issue.path.join('.') || name;
       if (issue.code === 'unrecognized_keys') return key + ' 有未知字段 ' + issue.keys.join('、') + '，请核对拼写。';
-      if (issue.code === 'custom') return key + ' · ' + issue.message;
+      if (issue.code === 'custom' || name === 'sources') return key + ' · ' + issue.message;
       if (key === 'pageSize') return 'pageSize 请填写 1 至 100 之间的整数，例如 12。';
       if (issue.path[0] === 'blocks') {
         const choices = name === 'home' ? '[intro, sections]' : '[before, entries, after]';

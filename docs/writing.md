@@ -2,21 +2,44 @@
 
 在 `content/` 里编辑个人简介、首页小节、Work 项目和博客文章。模板保存在 [templates](../templates/) 中，复制到自己的条目后再改。直接修改模板只会影响以后创建的草稿。
 
+## 选择各栏的内容来源
+
+**第一次发布某一栏时，先写内容，再切换来源。** 打开 [content/settings/sources.md](../content/settings/sources.md)。默认三栏都是 `demo`，读取 `examples/`。把准备好的栏目改为 `real`，它就会读取 `content/`。例如只发布自己的 Work，保留首页和博客演示，可写成下面这样。
+
+```yaml
+---
+home: demo
+work: real
+blog: demo
+---
+```
+
+每栏独立选择，空白处不会混入另一套内容。首页照片、小节、兴趣页和履历跟随 `home`，列表前后的图文跟随 `work` 或 `blog`。页面文案和布局始终使用 `content/settings/`。切回 `demo` 即可恢复该栏演示，无需移动或删除文件。
+
+**本地预览**　手动改完来源后，请停止并重新运行 `npm run dev`。在 macOS 或 Linux 上，也可以任选下面一条命令临时覆盖三栏，仅对这次预览有效，不会改写设置。下次直接运行 `npm run dev` 即恢复文件里的选择。
+
+```sh
+SITE_CONTENT=real npm run dev
+SITE_CONTENT=demo npm run dev
+```
+
+临时切换仍遵守 `draft`。线上发布使用提交到 `main` 的设置。两套目录都在公开仓库里，构建时也会检查两套内容的格式与素材引用。
+
 ## 先选模板
 
 | 想做什么 | 复制哪个文件夹 | 副本放到哪里 |
 | --- | --- | --- |
 | 改姓名、简介、联系方式 | [introduction](../templates/introduction/index.md) | 对照填写现有的 `content/about/index.md`，不要替换整个 about 文件夹 |
-| 增加一条成果或经历 | [records](../templates/records/index.md) 或 [experience](../templates/experience/index.md) | 在现有的 [成果](../content/about/sections/achievements/index.md) 或 [经历](../content/about/sections/experience/index.md) 加一行即可 |
+| 增加一条成果或经历 | [records](../templates/records/) 或 [experience](../templates/experience/) | 第一次复制到 `content/about/sections/` 并命名为 `achievements` 或 `experience`，以后在对应的 `index.md` 加一行 |
 | 新增整组记录、图文小节、独立页面或兴趣页 | [records](../templates/records/)、[experience](../templates/experience/)、[section](../templates/section/)、[page](../templates/page/)、[interests](../templates/interests/) | `content/about/sections/<英文短名>/` |
 | 新增项目、论文 | [research](../templates/research/) | `content/research/<英文短名>/`，显示在 Work |
 | 新增文章 | [blog](../templates/blog/) | `content/blog/<英文短名>/` |
 | 在 Work 或 Blog 列表上方或下方写一段文字 | [block](../templates/block/) | `content/blocks/work/<英文短名>/` 或 `content/blocks/blog/<英文短名>/` |
-| 改栏目名、按钮、列表顺序、分页 | [四个设置文件](../content/settings/) | 直接修改对应文件，见[页面文字和区块](#页面文字和区块) |
+| 改内容来源、栏目名、按钮、列表顺序、分页 | [五个设置文件](../content/settings/) | 直接修改对应文件，见[页面文字和区块](#页面文字和区块) |
 
 **一项内容一个文件夹。** 名字只用小写英文字母、数字和单个连字符，例如 `my-project`。每个文件夹只有一份 `index.md`，图片与下载分别放在同级的 `figures/`、`files/`。两个条目可以有同名文件。引用的素材必须与正文同时或提前提交。正文写在第二条 `---` 之后。
 
-**先用草稿。** 除主页简介和设置外，每份内容都要写 `draft: true` 或 `draft: false`，不可加引号。前者不生成公开条目，后者参与下一次发布。漏写、拼错、重复字段和找不到的本地素材都会阻止构建。公开仓库的源码和历史仍可访问，私密材料不要上传。
+**先用草稿。** 除主页简介和设置外，每份内容都要写 `draft: true` 或 `draft: false`，不可加引号。前者不生成公开条目，后者在该栏选用这套内容时参与发布。漏写、拼错、重复字段和找不到的本地素材都会阻止构建。公开仓库的源码和历史仍可访问，私密材料不要上传。
 
 ## 不装软件，直接用 GitHub
 
@@ -28,7 +51,7 @@
 
 1. 在电脑上复制 [`templates/research/`](../templates/research/) 文件夹，把副本改名为 `my-project`。保留其中的 `index.md`，把配图放入已有的 `figures/`，附件放入 `files/`。空白的 `.gitkeep` 只为保留目录，可忽略。
 2. 编辑 `index.md`，复制下方示例并替换标题、摘要、网址和正文。草稿阶段保留 `draft: true`。模板中的 `kind` 可省略，当前页面不显示它。
-3. 到 [`content/research/`](../content/research/) 选择 **Add file → Upload files**，拖入整个 `my-project/`。确认文件名为 `my-project/index.md`。准备发布时将 `draft` 改为 `false`，提交到 `main`。发布成功后查看 Work 卡片和 `/work/my-project/` 详情页。
+3. 到 [`content/research/`](../content/research/) 选择 **Add file → Upload files**，拖入整个 `my-project/`。确认文件名为 `my-project/index.md`。准备发布时将 `draft` 改为 `false`，确认 [`work: real`](../content/settings/sources.md)，提交到 `main`。发布成功后查看 Work 卡片和 `/work/my-project/` 详情页。
 
 ```text
 content/research/my-project/
@@ -99,20 +122,19 @@ draft: false
 [下载完整笔记（PDF）](./files/notes.pdf)
 ```
 
-最后确认 `draft: false`，提交到 `main`。查看 [发布记录](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)，等检查和发布都通过后打开 [Blog](https://zhang-weiye.github.io/blog/)。新文章地址是 `/blog/first-note/`。
+最后确认 `draft: false` 和 [`blog: real`](../content/settings/sources.md)，提交到 `main`。查看 [发布记录](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)，等检查和发布都通过后打开 [Blog](https://zhang-weiye.github.io/blog/)。新文章地址是 `/blog/first-note/`。
 
 ## 首页和履历
 
-当前示例中的 Rowan Lin、学校和履历均为虚构。替换个人资料时，先改[首页简介](../content/about/index.md)，再改[成果](../content/about/sections/achievements/index.md)和[经历](../content/about/sections/experience/index.md)。首页直接展示简介、成果与经历。个人爱好单独写在 [Interests](../content/about/sections/interests/index.md)。
+正式[首页简介](../content/about/index.md)初始只有 `title: About me` 和 `sample: false` 两个有效字段，正文留空。把标题改为姓名，按需添加身份、简介、照片、联系方式和小节。启用 [`home: real`](../content/settings/sources.md) 后，若尚无正文、身份、照片、联系方式或已发布小节，首页显示空白提示，不生成 CV。虚构的 Rowan Lin 资料和示例生活照保存在 `examples/about/`。
 
 ### 简介与联系方式
 
-`title` 是姓名，`role` 是身份或单位，`description` 是网页摘要。正文按空行分段，直接显示在 Home。要折叠长介绍，在正文里另写一行 `---`，前后各留一个空行。点击 **More about me** 即可在简介下方展开第一条分隔线后的内容。补充内容的末尾是同一行的 **Show less** 与 **Interests**，发光藤蔓在两者下方。点击 **Show less** 即可收起。分隔线前后都支持 Markdown 链接、图片和附件。删掉这条分隔线可显示全文。首页简介没有草稿开关。
+`title` 是姓名，`role` 是身份或单位，`description` 是网页摘要。正文按空行分段，直接显示在 Home。要折叠长介绍，在正文里另写一行 `---`，前后各留一个空行。点击 **More about me** 即可在简介下方展开第一条分隔线后的内容，点击 **Show less** 收起。若已发布兴趣页，**Interests** 入口与展开或收起按钮同排。分隔线前后都支持 Markdown 链接、图片和附件。删掉这条分隔线可显示全文。首页简介没有草稿开关。
 
-在文件顶部两行 `---` 之间填写联系方式。下面沿用虚构示例。
+在文件顶部两行 `---` 之间加上 `contacts`，将下面的示例替换成自己的信息。正式简介已写好 `sample: false`，不必重复添加。
 
 ```yaml
-sample: true
 contacts:
   email: rowan.lin@example.org
   github: rowan-lin-demo
@@ -122,7 +144,7 @@ contacts:
 
 - `sample: true` 或省略该字段时，联系按钮只显示示例值。再次点击或按 Esc 收起。示例模式会给首页、CV 和履历详情加上 `noindex`，请求搜索引擎跳过这些页面。**这些值仍会公开**，CV 也会列出填写的邮箱。
 - `email` 填完整邮箱，`github` 和 `kaggle` 填用户名，`scholar` 填 Google Scholar 个人网址中 `user=` 后、下一个 `&` 前的标识。删除不用的字段即可隐藏入口。
-- 换好自己的资料后，显式写 `sample: false` 启用真实链接。研究和博客示例需要分别替换或撤下。
+- `sample: false` 启用真实链接。它不切换首页来源，也不影响 Work 或 Blog。若从 [introduction](../templates/introduction/index.md) 复制字段，注意该模板使用 `sample: true`。
 
 ### 首页个人照与正文配图
 
@@ -133,7 +155,7 @@ portrait: ./figures/portrait.jpg
 portraitAlt: "在窗边捧着生日蛋糕"
 ```
 
-首页支持 JPG、JPEG、PNG 和 WebP。`portraitAlt` 是供屏幕阅读器使用的照片说明，省略时使用姓名。想沿用当前布局，可以直接替换简介目录下的 `figures/portrait.png`，并按新照片更新或删除说明。
+首页支持 JPG、JPEG、PNG 和 WebP。`portraitAlt` 是供屏幕阅读器使用的照片说明，省略时使用姓名。若想沿用示例中的生活照，把 `examples/about/figures/portrait.png` 复制到 `content/about/figures/`，并写 `portrait: ./figures/portrait.png`。只切换内容来源不会复制照片。
 
 竖幅生活照推荐 4∶5，人物和主体放在画面内侧，四角稍留背景。高度超过宽度 1.08 倍时自动使用竖幅布局，其他竖幅比例的缩略图会有少量裁切。方形近照保留方形笔触。悬停或键盘聚焦会点亮边缘、藤蔓与姓名旁的新芽，减少动效时保持静止。点击照片或按 Enter 打开完整原图，按 Esc、点关闭按钮或点图外空白返回。发布后原文件也能被下载，请先移除不希望公开的定位等信息。
 
@@ -151,20 +173,22 @@ portraitFrame: { width: 67, background: "#cecbbe" }
 
 ### 成果、经历和 CV
 
-成果和经历的文件头保留 `format: records` 与 `placement: card`。正文用纯文本，每项占一行，按 **年份或时段、名称、简述、可选的完整说明** 排列。分隔符是两边有空格的 ` | `。前三列均需填写，不写长说明时也删掉最后一个分隔符。
+首次添加时，将[成果模板](../templates/records/)和[经历模板](../templates/experience/)按需复制到 `content/about/sections/`，分别命名为 `achievements`、`experience`。编辑各自的 `index.md`，保留 `format: records` 与 `placement: card`，完成后设 `draft: false`。
+
+正文每项占一行，按 **年份或时段、名称、简述、可选的完整说明** 排列。分隔符是两边有空格的 ` | `。前三列均需填写，不写长说明时也删掉最后一个分隔符。
 
 ```markdown
 - **2026** | Desk Hours | Library question dataset | Released paired questions and evidence annotations
 - **2023–present** | Ternwick University | PhD student, Language and Reading Lab
 ```
 
-Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮当前行，鼠标在行间移动不会改选。花朵和蝴蝶随当前小节展开。示例中有八项成果和六段经历，可直接增删行。用 `display: timeline` 为每行生成一个时间轴叶节，用 `display: list` 生成紧凑简表。两种展示只适用于 `format: records`。旧的 `experience` 目录省略 display 时仍会生成时间线。履历使用第四列的长说明，缺省时沿用第三列。
+Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮当前行，鼠标在行间移动不会改选。花朵和蝴蝶随当前小节展开。用 `display: timeline` 为每行生成一个时间轴叶节，用 `display: list` 生成紧凑简表。两种展示只适用于 `format: records`。旧的 `experience` 目录省略 display 时仍会生成时间线。履历使用第四列的长说明，缺省时沿用第三列。
 
-**打印履历**　首页不再显示 **View CV**。直接访问 [`/about/`](https://zhang-weiye.github.io/about/) 即可打印或另存为 PDF。本地预览时，在本地站点地址后加 `/about/`。知道地址的人仍可访问此页。
+**打印履历**　有个人资料或已发布小节后，直接访问 [`/about/`](https://zhang-weiye.github.io/about/) 即可打印或另存为 PDF。本地预览时，在本地站点地址后加 `/about/`。首页没有 CV 按钮，知道地址的人仍可访问此页。
 
 ### 编辑个人兴趣
 
-打开 [Interests 的 index.md](../content/about/sections/interests/index.md)。该文件同时控制首页入口的名字和 `/about/interests/` 的内容。四项爱好共用一个页面，不加入首页正文或 CV。当前具体偏好为虚构示例。换成真实内容后删除 `summary` 里的示例提示，或将小节设为 `draft: true` 隐藏入口和页面。
+将 [interests 模板](../templates/interests/) 复制到 `content/about/sections/interests/`。在该目录的 `index.md` 中用 `title` 设置首页入口的名字，按需增删兴趣、替换示例偏好，完成后设 `draft: false`。所有兴趣共用 `/about/interests/` 页面，不加入首页正文或 CV。
 
 在文件头已有的 `topics:` 下面复制一项，改文字即可。列表按书写顺序显示。每条 `- title` 前有两个空格，`icon`、`note` 前有四个空格，段落各行前有六个空格。不要重复添加 `topics:`。
 
@@ -199,16 +223,17 @@ Home 按原文顺序展示全部记录。成果与经历只随页面滚动点亮
 
 | 设置文件 | 能改什么 |
 | --- | --- |
+| [sources.md](../content/settings/sources.md) | 为 Home、Work、Blog 分别[选择演示或正式内容](#选择各栏的内容来源) |
 | [site.md](../content/settings/site.md) | 站点名、语言、日期地区、跳转与返回、分页按钮、404。中文可用 `language: zh-CN` 和 `dateLocale: zh-CN` |
-| [home.md](../content/settings/home.md) | 导航名、展开收起、示例和联系按钮、履历及辅助标签。用 `showRole` 和 `showContacts` 控制首页身份与联系方式 |
+| [home.md](../content/settings/home.md) | 导航名、空白提示、展开收起、示例和联系按钮、履历及辅助标签。用 `showRole` 和 `showContacts` 控制首页身份与联系方式 |
 | [work.md](../content/settings/work.md) | 栏目名、空列表提示、贡献标题、资源标题与检索提示、区块顺序及每页数量 |
 | [blog.md](../content/settings/blog.md) | 栏目名、空列表提示、区块顺序及每页数量 |
 
-改译文时保留原有的 `{page}`、`{title}`、`{label}`、`{query}` 或 `{value}`。它们会自动替换成栏目、小节、链接、检索词或联系方式。带冒号的整句用双引号包起来。
+改译文时保留原有的 `{page}`、`{name}`、`{title}`、`{label}`、`{query}` 或 `{value}`。它们会自动替换成栏目、姓名、小节、链接、检索词或联系方式。带冒号的整句用双引号包起来。
 
 - Home 默认 `blocks: [intro, sections]`。调换顺序可先列小节。移除 `intro` 也会隐藏联系方式和独立页入口。每个小节用 `order` 控制顺序，用 `draft` 控制发布。
 - Work 和 Blog 默认 `blocks: [before, entries, after]`。三组依次是前置图文、卡片列表、后置图文。可以重排或省略，至少保留一组，每组最多一次。只想暂时隐藏前置图文，就写 `blocks: [entries, after]`。
-- 每栏有一份 `content/blocks/<栏目>/overview/index.md` 草稿。替换正文并设 `draft: false` 即可。也可复制 `block` 模板新建另一项。填写 `title` 和 `draft`，用 `placement: before` 或 `after` 分组，组内按 `order` 升序，同序按文件夹名排列。附加图文只出现在第一页，可放图片、链接和下载。
+- 将 [block 模板](../templates/block/) 复制到 `content/blocks/work/` 或 `content/blocks/blog/`，把副本命名为 `overview` 等短名。填写 `title` 和正文，设 `draft: false`。用 `placement: before` 或 `after` 分组，组内按 `order` 升序，同序按文件夹名排列。附加图文只出现在第一页，可放图片、链接和下载。示例草稿保留在 `examples/blocks/`。
 - 默认 `pageSize: 12`，可填 1 到 100 的整数。超过容量才显示翻页。第 2 页的地址是 `/work/page/2/` 或 `/blog/page/2/`。详情页的返回链接指向该条目所在的分页。
 - **隐藏展示区不等同于撤回发布。** 删除 `entries` 或 `sections` 只影响列表，已发布的详情、履历或附件仍可访问。撤下内容应在该条目的文件头写 `draft: true`。首页和设置始终生效。全新的交互类型需先由开发者增加组件。
 
@@ -268,7 +293,7 @@ links:
 
 ## 用命令生成目录
 
-在仓库根目录运行 `npm run new` 可查看帮助。下面的命令自动创建 `index.md`、`figures/` 和 `files/`，遇到同名目录会安全退出。
+在仓库根目录运行 `npm run new` 可查看帮助。下面的命令在 `content/` 下自动创建 `index.md`、`figures/` 和 `files/`，遇到同名目录会安全退出，不会改变栏目来源。
 
 ```sh
 npm run new -- blog first-note --title "第一篇笔记" --date 2026-12-21
@@ -286,6 +311,7 @@ npm run new -- blog-block topics --title "写在前面"
 
 ## 页面没有更新时
 
-1. 先看 [Actions](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)。若失败，点开失败步骤，先查报错指向的文件名和行号。上一版通常仍可访问。
-2. 确认提交已到 `main`，文件叫 `index.md`，目录层次正确。模板生成的草稿要将 `draft` 改为布尔值 `false`。若首页记录报错，逐行核对列数和竖线两边的空格。若联系方式只显示样例值，检查 `sample`。
-3. 图片或附件不显示时，核对目录位置、扩展名、大小写、空格写法和文件是否一同提交。构建通过后强制刷新一次浏览器。
+1. 仍看到演示内容时，检查 [sources.md](../content/settings/sources.md) 里对应的栏目是否为 `real`。本地预览先停掉临时覆盖命令，重新运行 `npm run dev`。
+2. 确认提交已到 `main`，查看 [Actions](https://github.com/zhang-weiye/zhang-weiye.github.io/actions/workflows/pages.yml)。若失败，先查报错指向的文件和行号。上一版通常仍可访问。
+3. 检查条目是否叫 `index.md`、目录层次是否正确、草稿是否已设 `draft: false`。若首页记录报错，逐行核对列数和竖线两边的空格。若联系方式只显示样例值，检查 `sample`。
+4. 图片或附件不显示时，核对目录位置、扩展名、大小写、空格写法和文件是否一同提交。构建通过后强制刷新一次浏览器。

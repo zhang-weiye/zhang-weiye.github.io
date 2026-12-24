@@ -1,13 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { contentSources } from './src/lib/content-sources.ts';
 import { defineConfig } from 'astro/config';
 import { contentCheck } from './src/integrations/content-check.mjs';
 import { attachments } from './src/integrations/attachments.mjs';
 
 const projectPath = (process.env.SITE_BASE ?? '/').trim().replace(/^\/+|\/+$/g, '');
 
+// 同名条目可并存。缓存随栏目来源隔离，切换时不复用另一套图片、正文或附件清单。
+const selection = readFileSync(new URL('./content/settings/sources.md', import.meta.url), 'utf8');
+const sources = contentSources(selection, process.env.SITE_CONTENT);
+const variant = [sources.home, sources.work, sources.blog].join('-');
+
 export default defineConfig({
+  cacheDir: './node_modules/.astro/' + variant,
+  vite: { define: { __CONTENT_SOURCES__: JSON.stringify(sources) } },
   base: projectPath ? `/${projectPath}` : '/',
   output: 'static',
-  integrations: [contentCheck(), attachments()],
+  integrations: [contentCheck(sources), attachments()],
   trailingSlash: 'always',
   markdown: {
     shikiConfig: { theme: 'github-dark' },

@@ -1,5 +1,5 @@
 /** 只把正文中实际引用的本地文档交给下载路由，图片继续由 Astro 原生处理。 */
-import { dirname, join, relative, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { openAsBlob } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -26,11 +26,16 @@ export function parseAttachment(href) {
   return { name, suffix: match[2] };
 }
 
-/** @param {string} entryPath 相对于项目根目录的 Markdown 文件名。 */
+/** 从已选条目的实际路径分离内容来源与公开目录。磁盘读取始终保留来源，不能跨库回退。 */
+function entryLocation(entryPath) {
+  const match = /^(content|examples)\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)\/index\.md$/.exec(entryPath.split(sep).join('/'));
+  if (!match) throw new Error(`附件目录无效：${entryPath}`);
+  return { source: match[1], folder: match[2] };
+}
+
+/** 去掉来源前缀，切换示例与正式内容时保持相同的下载网址。 */
 export function entryDirectory(entryPath) {
-  const folder = dirname(entryPath).split(sep).join('/');
-  if (!/^content(?:\/[a-z0-9-]+)+$/.test(folder)) throw new Error(`附件目录无效：${entryPath}`);
-  return folder.slice('content/'.length);
+  return entryLocation(entryPath).folder;
 }
 
 /**
@@ -76,7 +81,7 @@ export function attachments() {
             res.statusCode = 400;
             return res.end();
           }
-          if (/\/content\/.+\/files(?:\/|$)/i.test(path)) {
+          if (/\/(?:content|examples)\/.+\/files(?:\/|$)/i.test(path)) {
             res.statusCode = 404;
             return res.end();
           }
@@ -97,12 +102,12 @@ export function attachments() {
  * @returns {Promise<Blob>} 本地开发或静态构建使用的文件。
  */
 export async function openAttachment(root, entryPath, name) {
-  const folder = entryDirectory(entryPath);
+  const { source, folder } = entryLocation(entryPath);
   if (parseAttachment(`./files/${name}`)?.name !== name) throw new Error(`无效的附件名：${name}`);
-  const file = join(await realpath(root), 'content', folder, 'files', name);
+  const file = join(await realpath(root), source, folder, 'files', name);
   const actual = await realpath(file).catch(() => null);
   if (!actual || actual.normalize() !== file.normalize()) {
-    throw new Error(`请检查 content/${folder}/files/${name} 是否存在，附件目录和文件不能使用符号链接。`);
+    throw new Error(`请检查 ${source}/${folder}/files/${name} 是否存在，附件目录和文件不能使用符号链接。`);
   }
   const type = /\.pdf$/i.test(name) ? 'application/pdf' : 'application/octet-stream';
   return openAsBlob(file, { type });

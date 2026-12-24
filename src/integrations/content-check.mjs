@@ -6,6 +6,7 @@ import { LineCounter, parseDocument } from 'yaml';
 import { markdownToHast } from 'satteri';
 import { entryFolders, isWebAddress, schemas, slugPattern } from '../lib/content-schemas.ts';
 import { readSettings, settingsSchemas } from '../lib/settings.ts';
+import { contentSources } from '../lib/content-sources.ts';
 import { parseProfileRows } from '../lib/profile.ts';
 import { parseAttachment } from './attachments.mjs';
 
@@ -94,8 +95,9 @@ function checkReferences(body, firstLine, file, assets) {
 /**
  * 逐层检查作者目录及条目文件。设置页由单独的文案读取器校验内容。
  * @param {string} root 项目根目录。只读本地文件，不发出网络请求。
+ * @param {import('../lib/content-sources.ts').ContentSources} [sources] 与集合共用的来源，独立检查时读取设置文件。
  */
-export function validateContent(root) {
+export function validateContent(root, sources) {
   const read = (path) => readdirSync(join(root, path), { withFileTypes: true }).filter(item => !ignored.has(item.name));
   const fail = (path, hint) => { throw new Error(`${path}：${hint}`); };
 
@@ -129,43 +131,50 @@ export function validateContent(root) {
   }
 
   // 父目录从集合映射中推导。空列表无须占位文章。
-  function scan(path) {
+  function scan(base, path) {
     const type = Object.keys(entryFolders).find(name => entryFolders[name] === path);
-    const folder = path ? 'content/' + path : 'content';
+    const folder = path ? base + '/' + path : base;
     for (const item of read(folder)) {
       const rel = path ? path + '/' + item.name : item.name;
-      const current = 'content/' + rel;
+      const current = base + '/' + rel;
       if (type) {
         if (!item.isDirectory() || !slugPattern.test(item.name)) fail(current, '请使用小写英文、数字和单个连字符的目录，例如 ' + folder + '/my-entry/index.md。');
         entry(current, type);
       } else if (path === 'settings') {
-        if (!item.isFile() || !settings.has(item.name)) fail(current, '设置目录只允许 site.md、home.md、work.md 和 blog.md。');
+        if (!item.isFile() || !settings.has(item.name)) fail(current, '设置目录只允许 sources.md、site.md、home.md、work.md 和 blog.md。');
         readSettings(item.name.slice(0, -3), readFileSync(join(root, current), 'utf8'));
       } else if (rel === 'about' && item.isDirectory()) {
         entry(current, 'about');
-        if (existsSync(join(root, current, 'sections'))) scan('about/sections');
-      } else if (item.isDirectory() && (rel === 'settings' || Object.values(entryFolders).some(base => base === rel || base.startsWith(rel + '/')))) {
-        scan(rel);
+        if (existsSync(join(root, current, 'sections'))) scan(base, 'about/sections');
+      } else if (item.isDirectory() && ((base === 'content' && rel === 'settings') || Object.values(entryFolders).some(dir => dir === rel || dir.startsWith(rel + '/')))) {
+        scan(base, rel);
       } else {
         fail(current, '目录或文件名错误。项目放在 content/research/，文章放在 content/blog/，附加区块放在 content/blocks/work/ 或 content/blocks/blog/。');
       }
     }
   }
   if (!existsSync(join(root, 'content/about/index.md'))) fail('content/about/index.md', '请保留首页简介。');
-  scan('');
+  scan('content', '');
+  if (existsSync(join(root, 'examples'))) scan('examples', '');
   for (const name of settings) {
     const path = 'content/settings/' + name;
     if (!existsSync(join(root, path))) fail(path, '缺少页面设置文件。');
   }
+  const selected = sources ?? contentSources(readFileSync(join(root, 'content/settings/sources.md'), 'utf8'));
+  for (const [section, dir] of [['home', 'about/index.md'], ['work', 'research'], ['blog', 'blog']]) {
+    if (selected[section] === 'examples' && !existsSync(join(root, 'examples', dir))) {
+      fail('examples/' + dir, '缺少所选演示内容。请恢复该目录或将 sources.md 中的 ' + section + ' 改为 real。');
+    }
+  }
 }
 
 /** 挂在 Astro 本身，保证开发预览、检查与直接执行 astro build 均经过同一关。 */
-export function contentCheck() {
+export function contentCheck(sources) {
   return {
     name: 'three-worlds-content-check',
     hooks: {
       'astro:config:setup'({ config }) {
-        validateContent(fileURLToPath(config.root));
+        validateContent(fileURLToPath(config.root), sources);
       },
     },
   };

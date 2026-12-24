@@ -6,14 +6,15 @@
 
 | 目录或文件 | 职责 | 约定 |
 | --- | --- | --- |
+| `examples/` | 独立的演示内容 | 与正式资料目录同构，不放第二套设置，生活照和虚构履历仅在这里维护 |
 | `content/about/` | 简介、联系方式和首页小节 | `placement` 控制是否纳入履历，`format` 区分普通 Markdown 和按行填写的记录 |
-| `content/settings/` | 全站与各页的文字和布局设置 | 只含 site、home、work、blog 四份 Markdown。显示名与 URL、主题标识分开 |
+| `content/settings/` | 全站与各页的文字和布局设置 | sources 决定内容来源，site、home、work、blog 决定文字与布局。显示名与 URL、主题标识分开 |
 | `content/blocks/` | 列表的可选图文 | work、blog 下分别放首尾介绍、公告或资料，草稿及隐藏组不生成下载 |
 | `content/research/`、`content/blog/` | 研究与文章 | 每个 `<slug>/index.md` 同时驱动列表和详情 |
 | 条目下的 `figures/`、`files/` | 图片与下载材料 | 路径以各自的 Markdown 为起点。空目录中的 `.gitkeep` 用于保留入口 |
 | `templates/` | 九份作者模板 | 唯一简介只作填写参考，其他模板由网页复制与创建命令共用，默认草稿 |
 | `src/content.config.ts` | 文件发现与字段校验 | 目录名生成条目标识，字段规则复用 `lib/content-schemas.ts` |
-| `src/lib/` | 公共配置、查询与地址 | `settings.ts` 校验四份设置，`site.ts` 组合文案、网址和主题，`work-resource.ts` 按域名识别资源，`content.ts` 处理公开范围、排序、日期，`paths.ts` 统一部署前缀，`world-art.ts` 生成网页用图和地址表，`emblems.ts` 定义卡片插图选项和默认选择 |
+| `src/lib/` | 公共配置、查询与地址 | `settings.ts` 校验五份设置，`content-sources.ts` 把三栏来源映射为固定根目录，`site.ts` 组合文案、网址和主题，`work-resource.ts` 按域名识别资源，`content.ts` 处理公开范围、排序、日期，`paths.ts` 统一部署前缀，`world-art.ts` 生成网页用图和地址表，`emblems.ts` 定义卡片插图选项和默认选择 |
 | `src/pages/` | 首页、404 和内容路由 | `index.astro` 组织 Home，`about/[...slug].astro` 生成 CV 和小节详情。`blog/`、`work/` 的 `index.astro` 管列表第一页，`page/[page].astro` 生成后续页，`[slug].astro` 生成详情。`downloads/` 生成下载地址 |
 | `src/layouts/` | 全站文档和阅读框架 | `SiteLayout` 管导航、页面信息和主题。`CollectionLayout` 编排可选图文和分页，`ReadingLayout` 管返回链接、标题、元数据及正文列 |
 | `src/components/` | 可复用展示 | `WorldMark` 绘制导航徽记，`CardArt` 放入插画，`EntryTitle` 提供详情链接和主题箭头，`CardInlay` 绘制可进入详情的卡片边缘，`HeroFrame` 放主画与场景，`ProfileBiography`、`ProfileSection`、`ResearchCard`、`BlogEntry` 渲染各页内容 |
@@ -30,6 +31,20 @@
 | `.github/workflows/` | GitHub Actions | 检查改动，主分支产物通过 Pages 发布 |
 | 根目录配置 | 工具与版本 | `.node-version`、`package.json` 和锁文件固定环境，`astro.config.mjs` 配置构建，`tsconfig.json` 开启严格检查，`.editorconfig` 约定格式 |
 | 生成目录 | 本地缓存与产物 | `node_modules/` 安装依赖，`.astro/` 保存构建类型，`dist/` 为可部署网站，均忽略提交 |
+
+## 一栏只读取一个来源
+
+`content/settings/sources.md` 的 home、work、blog 三项均为必填，分别选择 demo 或 real。Home 的简介、照片和小节共用一个来源。Work 的项目与列表区块共用一个来源，Blog 同理。来源与条目的 `draft`、简介的 `sample` 是三个独立概念。前者选目录，`draft` 决定是否生成条目，`sample` 控制虚构身份说明、个人页搜索标记和联系按钮。
+
+`astro.config.mjs` 读取选项并按三个来源的组合隔离 Astro 缓存。临时环境变量 `SITE_CONTENT` 可以仅为本次命令统一选择 demo 或 real。设置文件始终要合法。选项通过 Vite 注入内容集合，构建时只枚举所选来源的 Markdown。两套目录都做格式校验，不把另一套内容拼入查询结果。开发中更改来源后重启预览。
+
+| 栏目 | demo | real | 公开地址 |
+| --- | --- | --- | --- |
+| Home | `examples/about/` | `content/about/` | `/`、有资料时的 `/about/` 及所属小节 |
+| Work | `examples/research/`、`examples/blocks/work/` | `content/research/`、`content/blocks/work/` | `/work/` |
+| Blog | `examples/blog/`、`examples/blocks/blog/` | `content/blog/`、`content/blocks/blog/` | `/blog/` |
+
+两套同名条目可以有不同正文和附件。下载 URL 省略物理根目录，磁盘读取保留构建选中条目的真实路径。正式版没有个人资料时，保留标题和可编辑的空白提示，不加载示例照片，不显示正文侧边藤蔓，也不生成空履历。没有条目的列表仍有入口。下文中的写作路径均以 real 为例。
 
 ## 一篇文章怎样成为网页
 

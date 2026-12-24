@@ -27,7 +27,7 @@ test('直接上传真实模板、手册双链接项目和博客，改栏目、�
   }
   function build(failure) {
     const result = spawnSync(process.execPath, ['scripts/build.mjs'], {
-      cwd, encoding: 'utf8', env: { ...process.env, SITE_BASE: '/preview', ASTRO_TELEMETRY_DISABLED: '1' },
+      cwd, encoding: 'utf8', env: { ...process.env, SITE_CONTENT: 'real', SITE_BASE: '/preview', ASTRO_TELEMETRY_DISABLED: '1' },
     });
     const log = result.stdout + result.stderr;
     if (failure) {
