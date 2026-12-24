@@ -37,6 +37,7 @@ test('三种模板创建草稿，保留中文、标点和合法闰日', (t) => {
     for (const dir of ['figures', 'files']) {
       assert.ok(existsSync(join(root, 'templates', type, dir)), '复制文件夹和命令创建的材料目录应当一致');
       assert.ok(existsSync(join(item, dir)));
+      assert.equal(readFileSync(join(item, dir, '.gitkeep'), 'utf8'), '');
     }
   }
 });

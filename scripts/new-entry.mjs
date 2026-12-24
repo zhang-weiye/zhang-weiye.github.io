@@ -105,8 +105,11 @@ export function createDraft(base, folder, slug, markdown) {
     if (error.code !== 'EEXIST') throw error;
     throw new Error(`${folder}/${slug} 已存在。请换一个目录名，已有内容不会被覆盖。`);
   }
-  mkdirSync(join(target, 'figures'));
-  mkdirSync(join(target, 'files'));
+  // 与手工复制模板一致。Git 能在换机、切分支和回退时一并恢复或移走素材目录。
+  for (const folder of ['figures', 'files']) {
+    mkdirSync(join(target, folder));
+    writeFileSync(join(target, folder, '.gitkeep'), '', { flag: 'wx' });
+  }
   writeFileSync(join(target, 'index.md'), markdown, { flag: 'wx' });
 }
 

@@ -1,7 +1,7 @@
 /** 发布命令只访问临时工作区与同目录的裸仓库。用替身检查顺序，避免递归启动整套测试。 */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { devNull, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -75,6 +75,32 @@ function fixture(t) {
   });
   return { git, head, write, remote, initial, change, run, calls, dir };
 }
+
+test('回退旧条目只收起本次遗留的空目录，保留忽略的文件、目录链接和无关目录', async t => {
+  const { dir, git, write, run, remote, initial } = fixture(t);
+  const site = join(dir, 'site');
+  const folders = ['about/sections/job', 'research/study', 'blog/read', 'blocks/work/intro', 'blocks/blog/intro'];
+  write('.gitignore', '*.local\n');
+  for (const folder of folders) {
+    write('content/' + folder + '/index.md', 'example');
+    for (const child of ['files', 'figures']) mkdirSync(join(site, 'content', folder, child));
+  }
+  git('add', '--', 'content', '.gitignore');
+  git('commit', '-qm', 'Add entries');
+  const spare = join(site, 'content/blog/spare/files');
+  mkdirSync(spare, { recursive: true });
+  const link = join(site, 'content/blocks/blog/intro/files');
+  rmSync(link, { recursive: true });
+  symlinkSync(spare, link, 'junction');
+  write('content/blocks/work/intro/figures/data.local', 'keep');
+  // 忽略规则在真实项目中随基线保留，此处也把它写进本地排除表。
+  write('.git/info/exclude', '*.local\nfiles\n');
+  await run('rollback', [git('rev-parse', 'HEAD')]);
+  for (const folder of folders.slice(0, 3)) assert.equal(existsSync(join(site, 'content', folder)), false);
+  assert.equal(realpathSync(link), spare);
+  assert.equal(readFileSync(join(site, 'content/blocks/work/intro/figures/data.local'), 'utf8'), 'keep');
+  assert.equal(remote(), initial);
+});
 
 test('保存只提交点名的文件，原有暂存区和远端不变', async t => {
   const { git, write, remote, initial, run, calls } = fixture(t);

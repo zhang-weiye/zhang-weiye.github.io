@@ -1,8 +1,10 @@
 /** 本地记录、分支上传和公开发布分开执行。所有对外写入只推送本次实际通过检查的提交。 */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { realpathSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
+import { realpathSync, rmdirSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { entryFolders, slugPattern } from '../../src/lib/content-schemas.ts';
+import { directory } from './entries-files.mjs';
 
 function run(root, program, args) {
   const result = spawnSync(program, args, { cwd: root, encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024 });
@@ -24,6 +26,25 @@ function clean(root) {
 function commitId(root, value) {
   if (!/^[0-9a-f]{4,64}$/i.test(value)) throw new Error('请提供明确的 Git 提交号。');
   return git(root, 'rev-parse', '--verify', value + '^{commit}');
+}
+
+/** 兼容早期没有 .gitkeep 的条目。仅处理本次反向提交实际移除正文的目录，绝不递归删除。 */
+function tidyRollback(root, log) {
+  const deleted = git(root, 'diff', '--no-renames', '--name-only', '-z', '--diff-filter=D', 'HEAD^', 'HEAD', '--', 'content');
+  for (const file of deleted.split('\0')) {
+    const parts = file.split('/');
+    if (parts.pop() !== 'index.md' || parts.shift() !== 'content') continue;
+    const slug = parts.pop();
+    if (!slug || !slugPattern.test(slug) || !Object.values(entryFolders).includes(parts.join('/'))) continue;
+    const folder = file.slice(0, -'/index.md'.length);
+    for (const path of [folder + '/figures', folder + '/files', folder]) {
+      try {
+        if (directory(root, path)) rmdirSync(join(root, path));
+      } catch (error) {
+        if (!['ENOTEMPTY', 'EEXIST', 'ENOENT'].includes(error.code)) log('已回退，保留无法安全清理的路径 ' + path);
+      }
+    }
+  }
 }
 
 /** 不隐式暂存整库。--only 避免把此前暂存的其他改动混进作者本次提交。 */
@@ -99,6 +120,7 @@ export async function release(root, command, args, services = {}) {
     git(root, 'merge-base', '--is-ancestor', sha, 'HEAD');
     try { git(root, 'revert', '--no-edit', sha); }
     catch (error) { throw new Error('反向提交未完成，请用 git status 核对冲突。需要取消时可用 git revert --abort。\n' + error.message); }
+    tidyRollback(root, log);
     return log('已创建本地反向提交 ' + head(root).slice(0, 10) + '，尚未上传。');
   }
   const dry = args.length === 1 && args[0] === '--dry-run';
