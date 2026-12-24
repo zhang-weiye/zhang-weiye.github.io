@@ -41,7 +41,8 @@
 - 页面只做路由与编排，组件接收明确的类型化参数。站内地址使用 `sitePath()` 或等价的部署前缀逻辑。公共模块和非显然的函数、属性接口补 JSDoc，说明输入、输出、行为约束或副作用。
 - Home 的简介和联系方式直接展示。只有 `sample: false` 才使用真实资料链接。当前明确公开的 Rowan Lin 及履历均为虚构示例，保留标注和个人页的 noindex，直到作者提供真实资料。
 - 记录类型由 `display: list | timeline` 决定，不能新增按目录名判断的特例。普通小节使用 Markdown，`format: records` 按行解析。`placement: section` 只进入首页正文，`card` 同时进入首页、CV 和独立详情，`page` 只在简介末尾保留入口，内容仅在独立子页显示。详情地址沿用原目录名。示例和正式资料都不要写死在组件中。
-- 调整预热或分页前先读 [性能对照](docs/performance.md)。在相同网络和内容规模下比较首开、反向、改选以及每次最长帧间隔，不将模拟结果当成线上保证。
+- 调整预热或分页前先读 [性能对照](docs/performance.md)。根路径构建后可运行 `node tests/browser/measure.mjs` 单独采样。在相同网络和内容规模下比较首开、反向、改选以及每次最长帧间隔。内存压力、切换标签与真机唤醒分开记录。发布前的 `test performance` 只判断功能和资源约束，不按本机毫秒数放行。
+- 修改底纹编码先看 `src/lib/world-art.ts` 和 `src/integrations/world-images.mjs`，核对原尺寸、遮罩和主画悬停，其他图片必须走默认编码。首页缩略图地址由 `src/lib/portrait.ts` 统一生成，`HeroFrame.astro` 只向另两处场景提供被选中的 Home 来源的缩略图提示。核对无图、隐藏简介、正式或演示来源、子路径、原图按需加载。首次访客路径和返回焦点见 `tests/browser/visitors.mjs`。
 - 三页导航顺序、主画裁切和主题字体是现有设计约定。首页与详情页通过普通网址互通。保留键盘焦点、减少动效、无脚本导航、后退恢复和响应式阅读。
 - 三个入口只有一个常驻的 `.hero-artboard`，内部使用同一个 `.hero-rotor` 和 `.hero-art`。替换 `.hero-scene` 时不得复制或搬移主画。对齐依据是实际彩绘主环。任何新动画均要检查重影、归位跳动和文字遮挡。
 - 除简介和六个设置文件外，内容都要显式声明 `draft`。不允许把无效或漏填状态恢复为默认公开。模板、手册中的可复制示例和 `tests/authoring.test.mjs` 保持同步。测试用 `tests/fixtures/settings/` 保留稳定的英文场景，作者正常修改 `content/settings/` 不应导致测试报错。

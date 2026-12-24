@@ -35,6 +35,8 @@ npm run site -- preview --drafts
 
 ## 预览与测试
 
+想对照修改前后的转场速度时，先运行 `npm run build`，再运行 `node tests/browser/measure.mjs`。使用根路径构建，输出 12 组本机数据。只想检查功能可用 `npm run site -- test performance`。阅读和操作路径分别用 `npm run site -- test reading` 与 `npm run site -- test interaction`。计时不作为发布门槛。见[读懂转场数据](performance.md#615-复测方法)。
+
 - `npm run site -- preview` 按[栏目来源](../content/settings/sources.md)显示可公开条目。`--demo` 和 `--real` 二选一，临时查看三栏演示或正式内容。都不改设置。
 - `npm run site -- preview --real --drafts --port 4322` 同时试读正式目录中的草稿和本机稿件。`--drafts` 和 `--port` 都可单独使用。预览仅监听 `127.0.0.1`，普通预览默认端口 4321，草稿预览默认 4322。以终端输出的地址为准。
 - `npm run preview` 查看最近一次成功构建的静态网站。它不会随编辑自动更新。
