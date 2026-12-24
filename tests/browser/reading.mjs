@@ -52,6 +52,13 @@ async function swipeLeft(page, region) {
   } finally { await touch.detach(); }
 }
 
+/** 原生 dialog 可能先归还焦点，之后才派发 close。等阅读器完成清理和阅读位置恢复。 */
+async function viewerClosed(page) {
+  await page.locator('.image-viewer').waitFor({ state: 'hidden' });
+  await page.locator('.viewer-canvas img').waitFor({ state: 'detached' });
+  await page.locator('.figure-zoom:focus').waitFor();
+}
+
 async function imageViewer(page) {
   const source = page.locator('.figure-zoom');
   const image = page.locator('.viewer-canvas img');
@@ -74,13 +81,12 @@ async function imageViewer(page) {
   await image.click();
   assert.ok(Math.abs(await width() - fit * 2.5) < 1, '点图也应放大');
   await page.keyboard.press('Escape');
-  await page.locator('.image-viewer').waitFor({ state: 'hidden' });
-  await page.locator('.figure-zoom:focus').waitFor();
+  await viewerClosed(page);
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 2, '关闭图片应恢复阅读位置');
   await source.click();
   assert.equal(await scale.getAttribute('aria-pressed'), 'false');
   await page.locator('.viewer-close').click();
-  await page.locator('.figure-zoom:focus').waitFor();
+  await viewerClosed(page);
 }
 
 /** check 为每个用例提供已打开目标地址的独立 Playwright 页面。 */
@@ -214,9 +220,10 @@ export async function reading({ check }) {
     await page.waitForFunction(() => innerWidth < innerHeight && document.querySelector('.viewer-canvas').scrollWidth > innerWidth);
     assert.equal(await page.locator('.viewer-scale').getAttribute('aria-pressed'), 'true');
     await page.locator('.viewer-close').tap();
-    await page.locator('.figure-zoom:focus').waitFor();
+    await viewerClosed(page);
     const image = await figure.boundingBox();
-    assert.ok(image.y > 44 && image.y + image.height < phone.viewport.height);
+    assert.ok(image.y > 44 && image.y + image.height < phone.viewport.height,
+      '转向后插图应完整出现在目录下方，实测 ' + JSON.stringify(image));
   }, { ...phone, viewport: { width: 568, height: 320 } });
 
   await check('附件下载和原文件一致', work, async page => {
