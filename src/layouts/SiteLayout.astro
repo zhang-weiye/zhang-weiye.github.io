@@ -5,6 +5,7 @@ import WorldMark from '../components/WorldMark.astro';
 import { ClientRouter } from 'astro:transitions';
 import { sitePath } from '../lib/paths';
 import { site, type World } from '../lib/site';
+import { absolute, sharePage, shareSettings } from '../lib/sharing';
 import '../styles/foundation.css';
 import '../styles/navigation.css';
 import '../styles/reading.css';
@@ -22,6 +23,8 @@ interface Props {
 
 const { title, description, world, typography } = Astro.props;
 const { navigation } = site;
+const card = previewDrafts ? undefined : await sharePage(Astro.url.pathname);
+const summary = description ?? card?.description;
 const isWorldIndex = Astro.props.collectionPage || navigation.some(({ path }) => sitePath(path) === Astro.url.pathname);
 ---
 
@@ -29,10 +32,31 @@ const isWorldIndex = Astro.props.collectionPage || navigation.some(({ path }) =>
 <html lang={site.language}>
   <head>
     <meta charset="utf-8" />
-    {(previewDrafts || Astro.props.noindex) && <meta name="robots" content="noindex" />}
+    {(!card?.indexable || Astro.props.noindex) && <meta name="robots" content="noindex" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{previewDrafts && '[Local] '}{title} · {site.title}</title>
-    {description && <meta name="description" content={description} />}
+    {summary && <meta name="description" content={summary} />}
+    <link rel="icon" href={sitePath('favicon.ico')} sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href={sitePath('favicon.svg')} type="image/svg+xml" />
+    {card && <>
+      <link rel="canonical" href={card.url} />
+      <link rel="alternate" type="application/rss+xml" title={shareSettings.title} href={absolute('rss.xml')} />
+      <meta property="og:site_name" content={shareSettings.title} />
+      <meta property="og:type" content={card.section === 'blog' && card.kind === 'detail' ? 'article' : 'website'} />
+      <meta property="og:url" content={card.url} />
+      <meta property="og:title" content={card.title} />
+      <meta property="og:description" content={card.description} />
+      <meta property="og:image" content={card.imageUrl} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={card.imageAlt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={card.title} />
+      <meta name="twitter:description" content={card.description} />
+      <meta name="twitter:image" content={card.imageUrl} />
+      <meta name="twitter:image:alt" content={card.imageAlt} />
+    </>}
     {isWorldIndex && <ClientRouter fallback="swap" />}
     <style is:inline media="(prefers-reduced-motion: no-preference)">
       :root { view-transition-name: none; }

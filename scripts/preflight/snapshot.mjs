@@ -26,13 +26,15 @@ function git(cwd, args, input) {
   });
 }
 
-function settings(read) {
-  return Object.fromEntries(['site', 'home', 'work', 'blog'].map(key => [key, readSettings(key, read(configPath(key)))]));
+function settings(read, hasShare = true) {
+  const keys = ['site', 'home', 'work', 'blog'];
+  if (hasShare) keys.push('share');
+  return Object.fromEntries(keys.map(key => [key, readSettings(key, read(configPath(key)))]));
 }
 
 /** 按对象 ID 批量读取文本，严格依照字节长度切分，不读取历史中的图片或附件原件。 */
 function readMarkdown(root, files) {
-  const entries = [...files].filter(([file]) => entryType(file) || file.startsWith('content/settings/'));
+  const entries = [...files].filter(([file]) => entryType(file) || (file.startsWith('content/settings/') && file.endsWith('.md')));
   const input = entries.map(([, id]) => id + '\n').join('');
   const bytes = git(root, ['cat-file', '--batch'], input);
   const result = new Map();
@@ -80,7 +82,7 @@ export function baseline(root, ref) {
     if (type) entries.push(inspectEntry(path, type, text));
   }
   if (!texts.has(sources.home + '/about/index.md')) throw new Error('基线缺少首页，请用 --base 选择可比较的主页版本。');
-  return { ref, commit, sources, entries, legacy: !texts.has(configPath('sources')), settings: settings(read), asset: path => files.get(path) };
+  return { ref, commit, sources, entries, legacy: !texts.has(configPath('sources')), settings: settings(read, texts.has(configPath('share'))), asset: path => files.get(path) };
 }
 
 /** 即使按首次发布核对，也要检查被强制加入索引的本机草稿。不读取文件内容。 */
@@ -97,6 +99,7 @@ export function workspace(root, base, issues, override) {
   validateContent(root, sources, false, { onEntry: entry => entries.push(entry), onIssue: message => issues.push(message) });
   const algorithm = base?.commit.length === 64 ? 'sha256' : 'sha1';
   function asset(path) {
+    if (!existsSync(join(root, path))) return;
     const bytes = readFileSync(join(root, path));
     return createHash(algorithm).update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
   }

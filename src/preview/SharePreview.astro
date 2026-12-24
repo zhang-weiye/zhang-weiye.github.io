@@ -1,0 +1,188 @@
+---
+/** 只由本机预览服务注册。GET 换页只生成选中的一张图，不向浏览器下发整站元数据。 */
+import WorldMark from '../components/WorldMark.astro';
+import { getSharePages, shareSettings } from '../lib/sharing';
+import './share-preview.css';
+
+export const prerender = false;
+const pages = await getSharePages();
+const sections = [
+  { id: 'home', name: 'Home', world: 'nature' },
+  { id: 'work', name: 'Work', world: 'technology' },
+  { id: 'blog', name: 'Blog', world: 'magic' },
+] as const;
+const groups = sections.map(section => {
+  const items = pages.filter(page => page.section === section.id);
+  return { ...section, items, index: items.find(page => page.kind === 'index') };
+});
+const requested = Astro.url.searchParams.get('page');
+const current = pages.find(page => page.path === requested) ?? groups[0].index ?? pages[0];
+if (!current) throw new Error('没有可预览的页面，请检查分享设置。');
+
+// 正式网址仅用于展示和复制。所有可打开的页面和图片都必须来自本机服务。
+function local(path: string) {
+  const url = new URL(path, Astro.url);
+  if (!path.startsWith('/') || url.origin !== Astro.url.origin) throw new Error('分享预览只接受站内路径。');
+  return path;
+}
+const link = (path: string) => '?page=' + encodeURIComponent(path);
+const pagePath = local(current.path);
+const imagePath = local(current.imagePath);
+const domain = new URL(shareSettings.origin).host;
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <link rel="icon" href="data:," />
+    <title>分享预览 · {current.title}</title>
+  </head>
+  <body data-section={current.section}>
+    <header class="masthead">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 30 30" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M15 1 29 15 15 29 1 15Z M15 0V30 M0 15H30" />
+          <path d="M15 4 17 13 26 15 17 17 15 26 13 17 4 15 13 13Z" fill="currentColor" />
+        </svg>
+        <span>{shareSettings.title}</span>
+      </div>
+      <span class="local">仅本机预览</span>
+    </header>
+    <main>
+      <div class="page-heading">
+        <h1>分享预览</h1>
+        <nav aria-label="栏目首页">
+          {groups.map(({ name, id, world, index }) => index && (
+            <a href={link(index.path)} data-section={id} aria-current={current.section === id ? current.kind === 'index' ? 'page' : 'true' : undefined}>
+              <WorldMark world={world} />{name}
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div class="workspace">
+        <form class="picker" method="get">
+          <label for="share-page">预览页面</label>
+          {pages.length > 16 && (
+            <input type="search" id="page-filter" aria-label="查找页面" placeholder="查找标题或路径" autocomplete="off" hidden />
+          )}
+          <select id="share-page" name="page" autocomplete="off">
+            {groups.map(group => group.items.length > 0 && (
+              <optgroup label={group.name}>
+                {group.items.map(item => (
+                  <option value={item.path} selected={item.path === current.path}>
+                    {item.kind === 'index' ? group.name + ' 首页' : item.entryTitle || item.title} · {item.path}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <noscript><button type="submit">查看预览</button></noscript>
+        </form>
+        <section class="stage" aria-label="分享卡片">
+          <article class="share-card">
+            <a href={imagePath} target="_blank" rel="noopener" aria-label="在新标签页查看分享图">
+              <img src={imagePath} alt={current.imageAlt} width="1200" height="630" decoding="async" />
+            </a>
+            <div class="card-text">
+              <span>{domain}</span>
+              <h2>{current.title}</h2>
+              <p>{current.description}</p>
+            </div>
+          </article>
+          <div class="caption">
+            <span>1200 × 630 像素</span>
+            <a href={imagePath} target="_blank" rel="noopener">查看分享图 <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+        <dl class="details">
+          <div>
+            <dt>正式网址 <button id="copy-url" type="button" hidden aria-live="polite">复制网址</button></dt>
+            <dd><code id="page-url">{current.url}</code></dd>
+          </div>
+          <div>
+            <dt>搜索收录 <strong data-indexable={String(current.indexable)}>{current.indexable ? '允许收录' : '不允许收录'}</strong></dt>
+            <dd>{current.reason}</dd>
+          </div>
+          <div>
+            <dt>分享图来源</dt>
+            <dd>{current.imageNote}</dd>
+          </div>
+          <div>
+            <dt>图片替代文字</dt>
+            <dd>{current.imageAlt || '未填写'}</dd>
+          </div>
+        </dl>
+      </div>
+    </main>
+    <footer>
+      <p>修改 <code>content/settings/share.md</code> 或单篇 <code>index.md</code> 后刷新。各平台的裁切和缓存时间可能不同。</p>
+      <a href={pagePath} target="_blank" rel="noopener">查看本机页面 <span aria-hidden="true">↗</span></a>
+    </footer>
+    <script>
+      const picker = document.querySelector<HTMLSelectElement>('#share-page')!;
+      picker.addEventListener('change', () => picker.form?.requestSubmit());
+      const filter = document.querySelector<HTMLInputElement>('#page-filter');
+      if (filter) {
+        // 只复用服务端已转义的选项，不读取文章或加载其他图片。
+        const groups = Array.from(picker.querySelectorAll('optgroup'), group => ({
+          group, options: Array.from(group.querySelectorAll('option')),
+        }));
+        const selected = picker.value;
+        const hint = new Option('', '');
+        hint.disabled = true;
+        filter.hidden = false;
+        filter.addEventListener('input', () => {
+          const term = filter.value.trim().toLowerCase();
+          const matches = [];
+          for (const { group, options } of groups) {
+            const visible = options.filter(item => item.text.toLowerCase().includes(term));
+            group.replaceChildren(...visible);
+            if (visible.length) matches.push(group);
+          }
+          picker.replaceChildren(...matches);
+          picker.disabled = !matches.length;
+          if (term) {
+            hint.textContent = matches.length ? '从 ' + picker.length + ' 个匹配页面中选择' : '没有匹配的页面';
+            picker.prepend(hint);
+          }
+          picker.value = term ? '' : selected;
+        });
+        filter.addEventListener('keydown', event => {
+          if (event.key !== 'Enter' || event.isComposing) return;
+          event.preventDefault();
+          const first = picker.querySelector<HTMLOptionElement>('optgroup option');
+          if (first) {
+            picker.value = first.value;
+            picker.form?.requestSubmit();
+          }
+        });
+      }
+
+      const copy = document.querySelector<HTMLButtonElement>('#copy-url')!;
+      const address = document.querySelector<HTMLElement>('#page-url')!;
+      copy.hidden = false;
+      let reset = 0;
+      copy.addEventListener('click', async () => {
+        window.clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(address.textContent || '');
+          copy.textContent = '已复制';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(address);
+          const selection = getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          copy.textContent = '请手动复制';
+        }
+        reset = window.setTimeout(() => { copy.textContent = '复制网址'; }, 2200);
+      });
+    </script>
+  </body>
+</html>

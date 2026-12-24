@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { LineCounter, parseDocument } from 'yaml';
 import { markdownToHast } from 'satteri';
 import { entryFolders, isWebAddress, schemas, slugPattern } from '../lib/content-schemas.ts';
+import { shareFile } from '../lib/share-settings.ts';
 import { readSettings, settingsSchemas } from '../lib/settings.ts';
 import { collectionRoots, contentSources } from '../lib/content-sources.ts';
 import { parseProfileRows } from '../lib/profile.ts';
@@ -24,6 +25,8 @@ function fieldMessage(issue) {
   }
   if (issue.code === 'invalid_value') return '请填写以下值之一：' + issue.values.join('、') + '。';
   if (issue.code === 'custom' || key === 'draft' || (key === 'portrait' && issue.code === 'invalid_format')) return issue.message;
+  if (key === 'focusX' || key === 'focusY') return '请填 0 至 100 的整数，指定裁切焦点。';
+  if (key === 'index') return '请填写 true 或 false。';
   if (key === 'width') return '请填 1 到 100 的整数，表示照片宽度占圆框直径的百分比。';
   if (key === 'background') return '请用引号包住六位十六进制背景色，例如 "#cecbbe"。';
   if (key === 'toc' || key === 'id') return issue.message;
@@ -182,7 +185,13 @@ export function validateContent(root, sources, preview = false, review = {}) {
         if (!item.isDirectory() || !slugPattern.test(item.name)) fail(current, '请使用小写英文、数字和单个连字符的目录，例如 ' + folder + '/my-entry/index.md。');
         entry(current, type);
       } else if (path === 'settings') {
-        if (!item.isFile() || !settings.has(item.name)) fail(current, '设置目录只允许 sources.md、site.md、home.md、work.md 和 blog.md。');
+        if (item.name === 'figures' && item.isDirectory()) {
+          for (const asset of read(current)) {
+            if (!asset.isFile() || !shareFile.test(asset.name)) fail(current + '/' + asset.name, '分享图请直接放入 PNG、JPG 或 WebP 文件，不能使用链接或嵌套目录。');
+          }
+          continue;
+        }
+        if (!item.isFile() || !settings.has(item.name)) fail(current, '设置目录只允许 sources.md、site.md、home.md、work.md、blog.md、share.md 和 figures/。');
         readSettings(item.name.slice(0, -3), readFileSync(join(root, current), 'utf8'));
       } else if (rel === 'about' && base !== 'drafts' && item.isDirectory()) {
         entry(current, 'about');

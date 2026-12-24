@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Three Worlds, One Universe">
+  <circle cx="32" cy="32" r="31.5" fill="#0b1720"/>
+  <defs>
+    <path id="arc" d="M6.23 42.68A27.9 27.9 0 0 1 28.36 4.34Q26.4 10.7 17.5 19.4L21.6 18.3Q11.2 27.2 6.23 42.68Z"/>
+  </defs>
+  <use href="#arc" fill="#b4de74"/>
+  <use href="#arc" transform="rotate(120 32 32)" fill="#ff8a56"/>
+  <use href="#arc" transform="rotate(240 32 32)" fill="#6ccaff"/>
+  <path fill="#fff0bf" d="M32 14C35 26 37 28 48 32C37 35 35 38 32 48C29 38 27 35 16 32C27 28 29 26 32 14Z"/>
+</svg>

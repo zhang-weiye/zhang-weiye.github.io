@@ -57,12 +57,18 @@ function inventory(snapshot, report) {
       continue;
     }
     const used = [...new Set(refs.map(ref => ref.path).filter(Boolean))].sort();
+    if (data.share?.image?.startsWith('./figures/')) {
+      const image = data.share.image.slice(2).normalize();
+      if (item.assets && !item.assets.has(image)) report?.warnings.push(file + ' · 找不到分享图 ' + image + '，将使用三界主画。');
+      if (!used.includes(image)) used.push(image);
+    }
     const media = [];
     for (const path of used) {
       if (item.assets && !item.assets.has(path)) continue; // 预检查已给出文件与行号
       const asset = key + '/' + path;
       const full = source + '/' + asset;
-      media.push([path, snapshot.asset(full)]);
+      const id = snapshot.asset(full);
+      if (id) media.push([path, id]);
       if (path.startsWith('files/') && refs.some(ref => ref.path === path && !ref.image)) routes.add('/downloads/' + key + '/' + encodeURIComponent(path.slice(6)));
     }
     if (!entry.url) {
@@ -144,10 +150,19 @@ export function review(root, { base = 'origin/main', initial = false, override }
     }
     if (mode === 'demo') warnings.push('content/settings/sources.md · ' + label + ' 仍展示演示内容。准备好后将 ' + name + ' 改为 real。');
   }
+  const share = current.settings.share;
+  const images = new Set([share, share.home, share.work, share.blog].map(s => s?.image).filter(s => s?.startsWith('./figures/')));
+  for (const image of images) {
+    const path = 'content/settings/' + image.slice(2).normalize();
+    const id = current.asset(path);
+    if (!id) warnings.push('找不到分享图 ' + path + '，将使用三界主画。');
+    if (previous && id !== previous.asset(path)) report.settings.push(path + ' · 分享图已变化');
+  }
   if (previous) {
     for (const key of Object.keys(current.settings)) {
-      const fields = Object.keys(current.settings[key]).filter(k =>
-        JSON.stringify(current.settings[key][k]) !== JSON.stringify(previous.settings[key][k]));
+      const keys = new Set([...Object.keys(current.settings[key]), ...Object.keys(previous.settings[key] ?? {})]);
+      const fields = [...keys].filter(k =>
+        JSON.stringify(current.settings[key][k]) !== JSON.stringify(previous.settings[key]?.[k]));
       if (fields.length) report.settings.push('content/settings/' + key + '.md · ' + fields.join('、'));
     }
   }

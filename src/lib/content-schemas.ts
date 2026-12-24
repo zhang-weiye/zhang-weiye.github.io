@@ -1,5 +1,6 @@
 /** Astro 与发布前检查共用一套字段规则。目录、网址、草稿策略相互独立。 */
 import { z } from 'astro/zod';
+import { shareOverride } from './share-settings.ts';
 import { blogEmblems, natureEmblems, researchEmblems } from './emblems.ts';
 
 const text = z.string().trim().min(1);
@@ -15,6 +16,7 @@ export function isWebAddress(value: string): boolean {
 }
 
 const about = z.strictObject({
+  share: shareOverride.optional(),
   title: text, description: text.optional(),
   sample: z.boolean().default(true),
   portrait: text.regex(/^\.\/figures\/[^/\\?#]+\.(?:jpe?g|png|webp)$/i,
@@ -35,6 +37,7 @@ const about = z.strictObject({
 });
 
 const aboutSections = z.strictObject({
+  share: shareOverride.optional(),
   title: text, summary: text.optional(), order: z.number().int().default(0), draft,
   placement: z.enum(['card', 'section', 'page']).default('section'),
   topics: z.array(z.strictObject({
@@ -61,6 +64,7 @@ const researchEmblem = z.preprocess(value => {
 
 // 文章与项目各自保存目录选择和文献。省略 toc 时按正文章节数决定是否显示。
 const articleFields = {
+  share: shareOverride.optional(),
   toc: z.boolean({ error: '请填写 toc: true 或 toc: false，省略时自动判断。' }).optional(),
   references: z.array(z.strictObject({
     id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, '文献 id 请使用小写字母、数字和单连字符。'),

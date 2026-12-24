@@ -37,5 +37,6 @@ export async function preview(args) {
       await delay(150);
     }
   }
+  console.log('分享预览 · ' + url + 'share-preview/');
   console.log('本机预览 · ' + (source ?? '当前设置') + (drafts ? ' + 草稿' : '') + ' · ' + url + ' · Ctrl+C 停止');
 }

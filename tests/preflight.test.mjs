@@ -210,3 +210,21 @@ test('图片与附件写法混用时给出行号和可复制的修正语法', t 
   assert.ok(result.errors[0].includes('第 6 行') && result.errors[0].includes('![说明](./figures/a.png)'));
   assert.ok(result.errors[1].includes('第 8 行') && result.errors[1].includes('[下载](./files/b.csv)'));
 });
+
+test('发布清单识别同名换图，缺少独立分享图只提示回退，不将其误报为正文错误', t => {
+  const { write, path, commit, check } = fixture(t);
+  const setting = 'content/settings/figures/cover.jpg';
+  const entry = 'content/blog/note/figures/cover.jpg';
+  write('content/settings/share.md', '---\norigin: https://example.org\ntitle: Brand\ndescription: Tagline\nimage: ./figures/cover.jpg\n---\n');
+  write('content/blog/note/index.md', post('Note').replace('draft: false', 'draft: false\nshare:\n  image: ./figures/cover.jpg'));
+  for (const image of [setting, entry]) write(image, 'old');
+  commit();
+  for (const image of [setting, entry]) write(image, 'replacement');
+  const updated = check();
+  assert.match(updated.settings.join(''), /cover.jpg.*分享图已变化/);
+  assert.deepEqual(names(updated.updated), ['Note']);
+  for (const image of [setting, entry]) rmSync(path(image));
+  const missing = check();
+  assert.deepEqual(missing.errors, []);
+  assert.equal(missing.warnings.filter(item => item.includes('三界主画')).length, 2);
+});

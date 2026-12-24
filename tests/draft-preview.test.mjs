@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { validateContent } from '../src/integrations/content-check.mjs';
 import { localDraftPreview } from '../src/integrations/draft-mode.mjs';
 import { project } from './project.mjs';
+import sharp from 'sharp';
 
 const photo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 const env = { ...process.env, SITE_BASE: '', SITE_CONTENT: 'real', ASTRO_TELEMETRY_DISABLED: '1' };
@@ -26,6 +27,9 @@ title: ${key}Title
 description: ${key}Summary
 date: "2026-01-01"
 draft: ${draft}
+share:
+  image: ./figures/${key}.png
+  imageAlt: ${key}Cover
 ---
 ${key}Body
 
@@ -87,6 +91,7 @@ test('冷构建和已发布文章撤下后，正文、摘要、详情、附件�
     cwd, env: { ...env, LOCAL_DRAFT_PREVIEW: '1' }, stdio: 'pipe',
   });
   function checkHidden() {
+    assert.ok(!existsSync(join(dist, 'share/cards')), '撤下最后一篇后不得残留任何自选分享图');
     for (const route of ['blog/notebook', 'blog/hidden', 'work/device', 'about/travel', 'downloads']) {
       assert.ok(!existsSync(join(dist, route)), route);
     }
@@ -146,6 +151,17 @@ test('专用预览显示两种草稿、配图和下载，关闭后普通预览�
   const settings = join(cwd, 'content/settings/sources.md');
   const before = readFileSync(settings, 'utf8');
   await withServer(cwd, true, async (get, list) => {
+    assert.doesNotMatch(list, /property="og:|rel="canonical"/);
+    for (const path of ['sitemap.xml', 'rss.xml']) {
+      assert.doesNotMatch(await (await get(path)).text(), /<loc>|<item>|OnlyLocal|TrackedDraft/);
+    }
+    for (const slug of ['notebook', 'hidden']) {
+      const preview = await get('share-preview/?page=/blog/' + slug + '/');
+      assert.match(preview.headers.get('x-robots-tag'), /noindex/);
+      const card = await preview.text();
+      assert.match(card, /本地草稿预览不参与收录/);
+      assert.match(card, /<img src="\/share\/cards\/[a-f0-9]+\.jpg"/);
+    }
     for (const marker of ['Local draft preview', 'draft-label', 'OnlyLocalTitle', 'TrackedDraftTitle', 'LocalLead']) {
       assert.ok(list.includes(marker), marker);
     }
@@ -173,6 +189,8 @@ test('专用预览显示两种草稿、配图和下载，关闭后普通预览�
     assert.equal(await csv.text(), readFileSync(join(sample, 'files/ranking.csv'), 'utf8'));
   });
   await withServer(cwd, false, async (get, list) => {
+    const preview = await (await get('share-preview/')).text();
+    assert.doesNotMatch(preview, /OnlyLocal|TrackedDraft|LocalTravel|DraftDevice/);
     assert.equal((await get('.site-trash.local/drafts/blog/removed/figures/removed.png')).status, 404);
     assert.equal((await get('blog/near-duplicates/')).status, 404);
     assert.equal((await get('downloads/blog/near-duplicates/ranking.csv')).status, 404);
@@ -183,4 +201,26 @@ test('专用预览显示两种草稿、配图和下载，关闭后普通预览�
   });
   assert.equal(readFileSync(settings, 'utf8'), before);
   assert.match(readFileSync(join(cwd, 'drafts/blog/notebook/index.md'), 'utf8'), /draft: true/);
+});
+
+test('本机分享预览同名换图立即生效，旧图不再可访问', { timeout: 60000 }, async t => {
+  const { cwd, write } = fixture(t);
+  const file = 'content/settings/figures/card.png';
+  write(file, photo);
+  write('content/settings/share.md', '---\norigin: https://example.org\ntitle: Try\ndescription: First\nimage: ./figures/card.png\n---\n');
+  await withServer(cwd, false, async get => {
+    async function current() {
+      const page = await (await get('share-preview/')).text();
+      const src = page.match(/<img src="(\/share\/cards\/[a-f0-9]+\.jpg)"/)?.[1];
+      assert.ok(src);
+      const response = await get(src);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), 'image/jpeg');
+      return src;
+    }
+    const before = await current();
+    write(file, await sharp({ create: { width: 32, height: 32, channels: 3, background: 'red' } }).png().toBuffer());
+    assert.notEqual(await current(), before);
+    assert.equal((await get(before)).status, 404);
+  });
 });

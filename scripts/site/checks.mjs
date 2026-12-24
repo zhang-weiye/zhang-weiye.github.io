@@ -7,7 +7,7 @@ import { contentSources } from '../../src/lib/content-sources.ts';
 
 export const groups = {
   content: ['内容', ['attachments', 'content-check', 'content-sources', 'new-entry', 'preflight', 'preflight-examples', 'site-entries', 'work-resource']],
-  build: ['构建', ['authoring', 'draft-preview', 'publishing', 'site-checks', 'site-release']],
+  build: ['构建', ['authoring', 'draft-preview', 'publishing', 'sharing', 'site-index', 'site-checks', 'site-release']],
   interaction: ['页面交互', ['profile-records', 'world-motion', 'world-paint', 'world-timing']],
   reading: ['Markdown 阅读', ['article-references', 'markdown-reading', 'math-assets']],
   performance: ['性能', ['world-prefetch', 'world-resolution']],

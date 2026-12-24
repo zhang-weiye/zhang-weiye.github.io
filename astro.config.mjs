@@ -18,7 +18,21 @@ export default defineConfig({
   vite: { define: { __CONTENT_SOURCES__: JSON.stringify(sources) } },
   base: projectPath ? `/${projectPath}` : '/',
   output: 'static',
-  integrations: [contentCheck(sources), attachments(), mathAssets()],
+  integrations: [contentCheck(sources), attachments(), mathAssets(), {
+    name: 'share-routes',
+    hooks: {
+      'astro:config:setup'({ command, config, injectRoute }) {
+        const dev = command === 'dev';
+        injectRoute({
+          pattern: '/share/cards/[id].jpg',
+          entrypoint: dev ? './src/endpoints/share-card.ts' : './src/endpoints/static-cards.ts',
+          prerender: !dev,
+        });
+        const local = !config.server.host || ['localhost', '127.0.0.1', '::1'].includes(config.server.host);
+        if (dev && local) injectRoute({ pattern: '/share-preview/', entrypoint: './src/preview/SharePreview.astro', prerender: false });
+      },
+    },
+  }],
   trailingSlash: 'always',
   markdown: {
     processor: articleMarkdown(),

@@ -1,5 +1,6 @@
 /** 只在构建或本地开发时读取设置。未知键、错误占位符或重复区块不静默回退。 */
 import { z } from 'astro/zod';
+import { shareSchema } from './share-settings.ts';
 import { parse } from 'yaml';
 
 const text = z.string().trim().min(1);
@@ -37,6 +38,7 @@ const reading = z.strictObject({
 });
 
 export const settingsSchemas = {
+  share: shareSchema,
   sources: z.strictObject({ home: source, work: source, blog: source }),
   site: z.strictObject({
     reading: reading.prefault({}),
@@ -72,6 +74,8 @@ export function readSettings<T extends keyof typeof settingsSchemas>(name: T, so
       const key = issue.path.join('.') || name;
       if (issue.code === 'unrecognized_keys') return key + ' 有未知字段 ' + issue.keys.join('、') + '，请核对拼写。';
       if (issue.code === 'custom' || name === 'sources') return key + ' · ' + issue.message;
+      if (/focus[XY]$/.test(key)) return key + ' 请填写 0 至 100 之间的整数。';
+      if (key.endsWith('index')) return key + ' 请填写 true 或 false。';
       if (key === 'pageSize') return 'pageSize 请填写 1 至 100 之间的整数，例如 12。';
       if (issue.path[0] === 'blocks') {
         const choices = name === 'home' ? '[intro, sections]' : '[before, entries, after]';
