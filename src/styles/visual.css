@@ -195,7 +195,7 @@
 }
 
 /* 三个世界共用标题行框和分隔线位置。矮屏只收紧留白，长标题仍能自然换行。 */
-@media (min-width: 701px) {
+@media (min-width: 701px), (min-width: 540px) and (max-height: 500px) {
   .hero-content {
     --heading-inset: clamp(40px, calc(var(--viewport-block) * .44 - 294px), min(150px, calc(var(--hero-height) * .105)));
     padding-block: var(--heading-inset) clamp(10px, calc(100svh - 54rem), 52px);
@@ -206,27 +206,13 @@
   }
 }
 
-@media (max-width: 700px) {
-  .assembly-page {
-    /* 导航下方是一幅横向构图。按短视口高度安排首卡，细长屏再按宽度收紧。 */
-    --mobile-scene-end: clamp(144px, calc(var(--viewport-block) * .51 - var(--header-height)), min(94vw, 480px));
-    --mobile-axis: calc(var(--mobile-scene-end) / 2);
-    --ornament-width: min(44px, 9.5vw, calc(var(--mobile-scene-end) * .115));
-    --copy-start: clamp(32px, 10vw, 62px);
-    --copy-end: 16px;
-    --copy-minimum: 0px;
-    --art-center: 95.5%;
-    --art-painted-radius: min(36.5vw, calc(var(--mobile-scene-end) * .425));
-    --art-gap: clamp(10px, 3.5vw, 20px);
-    --mobile-reading-inset: clamp(20px, 6vw, 34px);
-    --mobile-reading-surface: color-mix(in srgb, var(--base) 94%, transparent);
-  }
+@media (540px <= width <= 960px) and (max-height: 500px) {
+  .hero-content { --heading-inset: clamp(30px, 8svh, 40px); }
+  .hero-title { line-height: 1.07; }
+  .hero-content .hero-divider { margin-block: 6px 12px; }
+}
 
-  .assembly-page[data-world] {
-    /* 标题最多用 44vw，给右侧主环留出间距。 */
-    --title-size: clamp(min(1.75rem, 10.4vw), min(10.3vw, calc(var(--mobile-scene-end) * .207)), 3.65rem);
-  }
-
+@media (width < 701px) and ((width < 540px) or (height > 500px)) {
   /* 主环与触控区同轴。保留全屏背景的测量范围，转场仍能移到整个屏幕的中央。 */
   .hero-rotor, .world-portal {
     top: calc(var(--header-height) + var(--mobile-axis));
@@ -245,7 +231,7 @@
 
   .hero-content .hero-divider {
     width: min(100%, 17rem);
-    margin-block: 9px 0;
+    margin: 12px 0 0;
   }
 
   .hero-content {
@@ -263,13 +249,16 @@
     width: var(--copy-width);
     min-height: var(--mobile-scene-end);
     margin-inline-start: var(--copy-start);
-    padding-block-start: calc(var(--mobile-scene-end) * .215);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 14px calc(var(--mobile-scene-end) * .16);
   }
 
   .page-content,
   .about-sections {
     position: relative;
-    padding: 8px var(--mobile-reading-inset) 54px;
+    padding: 8px var(--mobile-reading-inset) max(44px, env(safe-area-inset-bottom));
     background: var(--mobile-reading-surface);
   }
 

@@ -103,8 +103,9 @@
   .profile-chapter[data-display]:has(.profile-record[data-lit]) > .chapter-heading,
   .profile-chapter:not([data-display]):has(:focus-visible),
   .hero-content:has(.profile-intro :focus-visible:not([data-framed], .portrait-viewer *)) :is(.profile-intro, .hero-heading) { --engaged: 1; }
-  .hero-scene:has(.world-portal:is(:hover,:focus-visible)) .name-sprig { --engaged: 1; }
+  .hero-scene:has(.world-portal:is(:active,:focus-visible)) .name-sprig { --engaged: 1; }
   @media (hover: hover) and (pointer: fine) {
+    .hero-scene:has(.world-portal:hover:not([data-resting])) .name-sprig,
     body:not([data-crossing]) .profile-chapter:not([data-display]):hover,
     body:not([data-crossing]) .hero-content:not(:has(.profile-portrait[data-framed]:hover, .portrait-viewer[open])):has(.profile-intro:hover, .name-sprig:hover, .profile-role:hover) :is(.profile-intro, .hero-heading) { --engaged: 1; }
   }
@@ -118,8 +119,8 @@
 @media (max-width: 1000px) {
   .vine-margin { left: -28px; width: 24px; }
 }
-@media (max-width: 700px) {
-  .name-sprig { width: min(96px,19.8vw); bottom: 1px; right: 2%; transform: rotate(10deg); }
+@media (width < 701px) and ((width < 540px) or (height > 500px)) {
+  .name-sprig { width: clamp(42px, 13.7vw, 72px); bottom: 0; right: 2%; transform: rotate(10deg); }
   .profile-signature .vine-line { width: 76%; height: 21px; }
   .profile-intro::before, .chapter-heading::before { inset-inline: 0; }
   .vine-margin { left: calc(0px - var(--mobile-reading-inset) + 2px); width: calc(var(--mobile-reading-inset) - 5px); height: min(100%, 450px); }

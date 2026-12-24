@@ -107,5 +107,42 @@
 }
 
 @media (max-width: 700px) {
-  .assembly-page { --header-height: 72px; }
+  .assembly-page { --header-height: 64px; }
+}
+
+
+/* 由同一份几何规则定义标题可用宽度、可见主环与触控区。首屏与详情的 CSS
+   会被构建器分组，避免让另一份同优先级的样式决定实际布局。 */
+@media (max-width: 960px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+}
+@media (width < 701px) and ((width < 540px) or (height > 500px)) {
+  .assembly-page {
+    --mobile-scene-end: clamp(192px, min(71vw, calc(var(--viewport-block) * .345)), 380px);
+    --mobile-axis: calc(var(--mobile-scene-end) / 2);
+    --ornament-width: min(42px, 8vw, calc(var(--mobile-scene-end) * .113));
+    --copy-start: clamp(30px, 10vw, 54px);
+    --copy-end: 16px;
+    --copy-minimum: 0px;
+    --art-center: 94%;
+    --art-painted-radius: min(32vw, calc(var(--mobile-scene-end) * .435));
+    --art-gap: clamp(12px, 3.7vw, 20px);
+    --mobile-reading-inset: clamp(18px, 5.6vw, 34px);
+    --mobile-reading-surface: color-mix(in srgb, var(--base) 96%, transparent);
+  }
+  .assembly-page[data-world] { --title-size: clamp(2.45rem, 13.4vw, 4rem); }
+  .assembly-page[data-world="nature"] { --title-size: clamp(1.88rem, 10.3vw, 3.65rem); }
+}
+
+/* 横屏手机沿用桌面的左右构图，整枚主环的上下沿留在导航与视口底边之间。 */
+@media (540px <= width <= 960px) and (max-height: 500px) {
+  .assembly-page {
+    --header-height: 58px;
+    --ornament-width: min(35px, calc(var(--hero-height) * .11));
+    --copy-start: max(5.8vw, env(safe-area-inset-left), 36px);
+    --art-gap: clamp(14px, 2.6vw, 22px);
+    --art-center: 95%;
+    --art-painted-radius: min(calc(var(--hero-height) * .435), 26vw);
+  }
+  .assembly-page[data-world] { --title-size: clamp(2rem, 5.4vw, 2.9rem); }
 }

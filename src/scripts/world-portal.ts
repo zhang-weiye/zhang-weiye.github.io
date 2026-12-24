@@ -3,10 +3,12 @@ let ignition: Animation | undefined;
 
 /** 主画位于阅读区后方。窄屏反向 Tab 时使可能被正文遮住的焦点回到可见位置。 */
 document.addEventListener('focusin', ({ target }) => {
-  if (!(target instanceof Element) || !target.matches('.world-portal:focus-visible') ||
-      !matchMedia('(max-width: 700px)').matches) return;
+  if (!(target instanceof Element) || !target.matches('.world-portal:focus-visible')) return;
   const copy = document.querySelector('.page-content');
-  if (copy && copy.getBoundingClientRect().top < target.getBoundingClientRect().bottom) {
+  if (!copy) return;
+  const text = copy.getBoundingClientRect();
+  const circle = target.getBoundingClientRect();
+  if (text.right > circle.left && text.top < circle.bottom) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 });

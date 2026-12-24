@@ -33,6 +33,11 @@
   outline-offset: 4px;
 }
 
+/* 键盘或辅助功能定位到正文时，给固定在顶端的导航留出空间。 */
+@media (max-width: 960px) {
+  .stage-hero :is(a,button,summary) { scroll-margin-top: calc(var(--header-height) + .65rem); }
+}
+
 /* 导航滑块和详情页返回按钮共用一笔主题底色。 */
 body[data-world="nature"] { --world-brush: url('../assets/nav/canopy.svg'); }
 body[data-world="technology"] { --world-brush: url('../assets/nav/alloy.svg'); }
@@ -230,6 +235,9 @@ body[data-world="magic"] { --world-brush: url('../assets/nav/cinder.svg'); }
 @media (max-width: 700px) {
   .site-header { container: phone-nav / inline-size; }
   .site-nav {
+    /* 从横屏旋回竖屏时，滑块可能仍从较宽的 Blog 位置向内移动。
+       只裁去导航自身越过屏幕的笔触，防止手机浏览器缩小整张页面。 */
+    overflow-x: clip;
     --nav-left: clamp(14px, 5vw, 32px);
     --space: clamp(5px, 1.8vw, 10px);
     --unit: min(120px, (100vw - 2 * var(--nav-left) - 2 * var(--space)) / 3);
@@ -237,6 +245,7 @@ body[data-world="magic"] { --world-brush: url('../assets/nav/cinder.svg'); }
     --marker-height: 4px;
   }
   .site-nav a {
+    touch-action: manipulation;
     gap: .32em;
     font-size: min(clamp(1rem, 4.5vw, 1.1875rem), calc(var(--unit) * .2));
   }
@@ -249,6 +258,10 @@ body[data-world="magic"] { --world-brush: url('../assets/nav/cinder.svg'); }
   }
 }
 
+@media (540px <= width <= 960px) and (max-height: 500px) {
+  .site-nav { --nav-left: var(--copy-start); --tab-height: 44px; --marker-height: 4px; }
+  .site-nav a { font-size: 1.0625rem; touch-action: manipulation; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-nav :is(a, .site-nav-backing, .world-mark, .mark-core, .nav-label) {
     transition: none;

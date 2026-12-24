@@ -106,6 +106,8 @@
   width: 30px;
 }
 .research-card .research-resources {
+  --resource-ink: #a9cee0;
+  --resource-icon: #69c6f6;
   margin-top: auto;
   padding-top: .48em;
   column-gap: clamp(.8em,2.5cqi,1.5em);
@@ -113,12 +115,8 @@
 }
 .research-card .research-resources .entry-link {
   font-size: .93rem;
-  color: #a9cee0;
   gap: .38em;
 }
-.research-card .entry-link svg { color: #69c6f6; }
-.research-card .research-resources .entry-link:is(:hover,:focus-visible,:active) { color: #ffda98; }
-.research-card .entry-link:is(:hover,:focus-visible,:active) svg { color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .research-card .entry-emblem::after { transition: opacity 280ms; }
   .research-card .entry-emblem::before {
@@ -127,50 +125,63 @@
   }
 }
 @container hero-copy (max-width: 42rem) {
+  /* 资源整格可点，格间留白也不让触碰穿透到卡片的详情链接。 */
   .research-card .research-resources {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
     gap: 0 .65rem;
     max-width: 18.2rem;
   }
+  .research-card .research-resources > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .research-card .research-resources .entry-link { display: flex; height: 100%; }
   .research-card .entry-arrow { right: 15px; width: 26px; }
   .research-card > article { padding-block: 21px 18px; }
 }
+/* 窄卡首行放设备与状态，长标题与摘要各自使用完整行宽。 */
 @container hero-copy (max-width: 35rem) {
   .research-card {
-    padding: 20px clamp(17px,5cqi,24px) 18px;
-    grid-template-columns: clamp(62px,19cqi,84px) minmax(0,1fr);
-    gap: 0 .95rem;
+    --device-size: clamp(56px, 17.5cqi, 68px);
+    --top-inset: 16px;
+    padding: var(--top-inset) var(--entry-gutter) 15px;
+    grid-template-columns: var(--device-size) minmax(0, 1fr);
+    gap: 0 .8rem;
     align-items: center;
   }
   .research-card .instrument-bay, .research-card > article, .research-heading { display: contents; }
   .instrument-bay::before, .instrument-bay::after { display: none; }
-  .research-card .entry-emblem { width: 100%; grid-area: 1 / 1 / 3 / 2; }
+  .research-card .entry-emblem { grid-area: 1 / 1; width: 100%; }
   .research-card .entry-emblem::before { inset: -5% -14%; }
-  .research-card .entry-meta { grid-area: 1 / 2; align-self: end; flex-wrap: wrap; padding-right: 29px; }
-  .research-heading time { flex: initial; }
-  .research-status + time { border: 0; padding-inline-start: 0; }
-  .research-card .entry-title { grid-area: 2 / 2; align-self: start; margin-top: .22em; font-size: 1.37rem; }
-  .research-card:not(:has(.entry-meta)) .entry-title { grid-row: 1 / 3; padding-right: 29px; align-self: center; }
-  .research-card .entry-arrow { top: 20px; right: 16px; width: 24px; }
-  .research-card .entry-copy { grid-area: 3 / 1 / 4 / -1; margin-top: .92em; }
-  .research-card .research-resources { grid-area: 4 / 1 / 5 / -1; }
-  .research-card .research-resources .entry-link { min-height: 44px; font-size: 1rem; }
-  /* 多排资源使卡面变高，避开顶部与底部的金属斜切边。 */
-  .research-card:has(.research-resources > li:nth-child(5)) { padding-block: 38px 30px; }
-  .research-card:has(.research-resources > li:nth-child(5)) .entry-arrow { top: 39px; }
-}
-@container hero-copy (max-width: 23rem) {
-  .research-card .entry-emblem { grid-row: 1; }
-  .research-card .entry-meta { align-self: center; padding-right: 30px; }
-  .research-card .entry-title, .research-card:not(:has(.entry-meta)) .entry-title {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-top: .62em;
-    padding-right: 0;
+  .research-card .entry-meta {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline-end: 32px;
   }
-  .research-card .entry-copy { margin-top: .48em; }
-  .research-card .entry-arrow { top: 39px; }
+  .research-card .entry-meta > * { max-width: 100%; }
+  .research-status + time { border: 0; padding-inline-start: 0; }
+  .research-card .entry-arrow {
+    top: calc(var(--top-inset) + var(--device-size) / 2 - 10px);
+    right: var(--entry-gutter);
+    width: 26px;
+  }
+  .research-card .entry-title {
+    grid-area: 2 / 1 / 3 / -1;
+    margin-top: .36em;
+    font-size: 1.37rem;
+    line-height: 1.2;
+  }
+  .research-card .entry-copy { grid-area: 3 / 1 / 4 / -1; }
+  .research-card .research-resources {
+    grid-area: 4 / 1 / 5 / -1;
+    max-width: none;
+    padding-top: .44rem;
+  }
+  .research-card .research-resources .entry-link { font-size: 1rem; min-height: 44px; }
+  .research-card:not(:has(.research-resources)) { padding-bottom: 23px; }
+  /* 多排资源拉长金属切角，为靠近边缘的字与箭头多留一笔。 */
+  .research-card:has(.research-resources > li:nth-child(5)) { --top-inset: 25px; padding-bottom: 24px; }
 }
 
 /* 矮屏压缩卡片内部留白，实际高度仍由内容决定。 */

@@ -98,3 +98,12 @@ html:has(.portrait-viewer[open]) { overflow: hidden; }
 .portrait-viewer button:is(:hover,:focus-visible) { color: #f1d08b; }
 .portrait-viewer button:focus-visible { outline: 1px solid currentColor; }
 @media print { .portrait-viewer, .profile-portrait::after { display: none; } }
+
+/* 短横屏把关闭键挪到照片右侧，纵向空间留给完整原图。 */
+@media (540px <= width <= 960px) and (max-height: 500px) {
+  .portrait-viewer > img {
+    max-width: calc(100vw - 128px);
+    max-height: calc(100dvh - 28px);
+  }
+  .portrait-viewer form { inset: 0 auto auto calc(100% + 6px); }
+}

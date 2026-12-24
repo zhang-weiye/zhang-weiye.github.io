@@ -5,9 +5,9 @@
 
 /* 列表和详情共用资源入口，阅读页无需依赖整套卡片动效。 */
 .entry-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-body .entry-link:is(:focus-visible, :active) { color: #ffda98; }
+body .entry-link:is(:focus-visible, :active) { color: #ffda98; --resource-icon: currentColor; }
 @media (hover: hover) and (pointer: fine) {
-  body:not([data-crossing]) .entry-link:hover { color: #ffda98; }
+  body:not([data-crossing]) .entry-link:hover { color: #ffda98; --resource-icon: currentColor; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .entry-link { transition: color 135ms; }
@@ -31,7 +31,7 @@ ul.research-resources {
   max-width: 100%;
   min-height: 2rem;
   margin: 0;
-  color: #afdff7;
+  color: var(--resource-ink, #afdff7);
   line-height: 1.25;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -40,9 +40,8 @@ ul.research-resources {
   flex: none;
   width: 1.08em;
   height: 1.08em;
-  color: #77caff;
+  color: var(--resource-icon, #77caff);
 }
-.research-resources .entry-link:is(:hover, :active, :focus-visible) svg { color: inherit; }
 .work-contribution > strong {
   display: block;
   margin-block-end: .25em;
@@ -72,5 +71,6 @@ ul.research-resources {
     gap: 0 .5rem;
     max-width: 19rem;
   }
-  .reading-prose .research-resources .entry-link { min-height: 44px; }
+  .reading-prose .research-resources > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .reading-prose .research-resources .entry-link { display: flex; min-height: 44px; height: 100%; }
 }

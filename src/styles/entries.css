@@ -142,16 +142,25 @@
 }
 .entry-title a:focus-visible { outline: none; }
 
+/* 手机上整幅场景比左右留白内的卡片更宽。让卡片按列表实际行宽选择版式。 */
+@media (max-width: 700px) {
+  .research-grid, .blog-list { container: hero-copy / inline-size; }
+}
+
 @container hero-copy (max-width: 35rem) {
+  .research-card, .blog-entry {
+    --entry-gutter: clamp(17px, 5.8cqi, 26px);
+  }
+  :is(.research-card, .blog-entry) .entry-title { text-wrap: balance; }
   .blog-entry {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 20px 21px 23px;
+    padding: 20px var(--entry-gutter) 23px;
   }
-  .blog-entry .entry-emblem { position: absolute; top: 13px; left: 16px; width: 54px; }
-  .blog-entry .entry-meta { padding: 10px 28px 13px 58px; }
+  .blog-entry .entry-emblem { position: absolute; top: 13px; left: calc(var(--entry-gutter) - 5px); width: 54px; }
+  .blog-entry .entry-meta { padding: 10px 34px 13px 58px; }
   .blog-entry .entry-title { margin-block-start: 10px; }
-  .blog-entry .entry-arrow { top: 30px; right: 19px; width: 28px; }
+  .blog-entry .entry-arrow { top: 30px; right: var(--entry-gutter); width: 28px; }
   .entry-title, .blog-entry .entry-title { font-size: 1.4375rem; }
   .entry-copy { line-height: 1.5; }
 }
