@@ -8,7 +8,7 @@ import { performance } from './performance.mjs';
 const suites = { interaction, reading, performance };
 
 /** 可指定本机程序，默认依次尝试 Playwright 的 Chromium 和系统 Chrome。 */
-async function launch() {
+export async function launch() {
   const settings = {
     headless: true,
     args: ['--force-effective-connection-type=4G', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],

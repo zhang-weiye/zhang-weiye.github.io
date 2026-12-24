@@ -14,7 +14,7 @@ const types = {
 };
 
 /** 只允许读取本次测试产物。给静态资源设置缓存，以复现翻页时的资源复用。 */
-async function serve(folder) {
+export async function serve(folder, { cachePages = false } = {}) {
   const server = createServer(async (request, response) => {
     try {
       const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -25,7 +25,7 @@ async function serve(folder) {
       response.writeHead(200, {
         'Content-Type': types[ext] ?? 'application/octet-stream',
         'Content-Length': bytes.length,
-        'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=600',
+        'Cache-Control': ext === '.html' && !cachePages ? 'no-cache' : 'public, max-age=600',
       });
       response.end(bytes);
     } catch {

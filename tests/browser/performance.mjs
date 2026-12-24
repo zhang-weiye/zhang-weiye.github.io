@@ -38,6 +38,49 @@ async function portrait(page) {
 
 /** 入口按画板档位检查，阅读页独立验证不加载三套绘画。 */
 export async function performance({ check }) {
+  await check('重选当前栏目只回页首，保留展开的简介和同一主画', '/', async page => {
+    const bio = page.locator('#profile-bio');
+    await bio.locator('summary').click();
+    const result = await page.evaluate(async () => {
+      const hero = document.querySelector('.hero-art');
+      let actions = 0;
+      document.addEventListener('astro:before-preparation', () => actions++);
+      scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      const before = scrollY;
+      document.querySelector('.site-nav [aria-current]').click();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      return { before, y: scrollY, actions, same: hero === document.querySelector('.hero-art') };
+    });
+    assert.ok(result.before > 0 && result.y === 0 && result.same && !result.actions);
+    assert.equal(await bio.getAttribute('open'), '');
+  }, { viewport: { width: 390, height: 640 } });
+
+  await check('回 Home 时缩略图与页面并行，慢响应前保留原页，首次显示时照片完整', '/work/', async page => {
+    const hint = await page.locator('.hero-scene').evaluate(scene => JSON.parse(scene.dataset.homeThumbnail));
+    const urls = hint.srcset.split(',').map(part => new URL(part.trim().split(' ')[0], page.url()).href);
+    assert.ok(!(await downloads(page)).some(url => urls.includes(url)));
+    const gate = Promise.withResolvers();
+    const held = Promise.withResolvers();
+    await page.route('/', async route => {
+      held.resolve();
+      await gate.promise;
+      await route.continue();
+    });
+    const image = page.waitForRequest(req => urls.includes(req.url()));
+    try {
+      await page.locator('.site-nav [data-nav-world="nature"]').evaluate(link => link.click());
+      await Promise.all([held.promise, image]);
+      assert.equal(await page.locator('body').getAttribute('data-crossing'), null);
+      assert.ok(await page.locator('.research-card').first().isVisible());
+      assert.equal(await page.locator('.site-nav [data-destination]').getAttribute('href'), '/');
+    } finally { gate.resolve(); }
+    // Playwright 的路由拦截会关闭 HTTP 缓存。单次实际下载由独立的非拦截用例核对。
+    await page.waitForFunction(() => document.querySelector('.hero-artboard')?.dataset.paint === 'nature');
+    const photo = page.locator('.portrait-window img');
+    assert.ok(await photo.evaluate(img => img.complete && img.naturalWidth > 0));
+    assert.equal(await photo.evaluate(img => img.currentSrc), (await image).url());
+  });
+
   for (const dpr of [1, 2]) {
     await check('桌面 ' + dpr + '× 首屏与预热共用一档主画' + (dpr === 1 ? '，切页不重复下载' : '，原照按需加载'), '/', async page => {
       const { selected, layers, candidates } = await artwork(page, dpr === 1);
